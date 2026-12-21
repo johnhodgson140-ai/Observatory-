@@ -1,0 +1,113 @@
+{
+  "data": {
+    "events": [
+      {
+        "id": "evt_Y2MMM3AVAMX54RUSTKAW4AYE",
+        "domain": "sky",
+        "type": "fireball",
+        "title": "Fireball at 41.8°S 173.1°W",
+        "summary": "A very bright meteor was brightest at 03:14 UTC on 4 October 2026, at 41.8°S 173.1°W, 26.9 km up. Its energy was about 0.18 kilotons of TNT. US government sensors recorded it, and reports can be published long afterwards.",
+        "status": "confirmed",
+        "started_at": null,
+        "peak_at": "2026-10-04T03:14:45Z",
+        "ended_at": null,
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": {
+          "lat": -41.8,
+          "lon": -173.1,
+          "place": null
+        },
+        "sky": null,
+        "excitement": 0.28,
+        "excitement_reasons": [
+          "about 0.18 kilotons",
+          "strongest fireball in 22 days",
+          "it was too far away to be seen from your location"
+        ],
+        "favourite": false,
+        "source": "NASA JPL CNEOS",
+        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
+        "details": {
+          "energy_kt": 0.18,
+          "radiated_joules": 54000000000.0,
+          "altitude_km": 26.9,
+          "speed_km_s": 15.2
+        }
+      },
+      {
+        "id": "evt_W3572KBXLS3F43KMN5HTH34N",
+        "domain": "sky",
+        "type": "fireball",
+        "title": "Fireball at 37.6°S 161.6°W",
+        "summary": "A very bright meteor was brightest at 11:26 UTC on 15 September 2026, at 37.6°S 161.6°W, 37 km up. Its energy was about 0.079 kilotons of TNT. US government sensors recorded it, and reports can be published long afterwards.",
+        "status": "confirmed",
+        "started_at": null,
+        "peak_at": "2026-09-15T11:26:13Z",
+        "ended_at": null,
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": {
+          "lat": -37.6,
+          "lon": -161.6,
+          "place": null
+        },
+        "sky": null,
+        "excitement": 0.07,
+        "excitement_reasons": [
+          "about 0.079 kilotons",
+          "strongest fireball in 4 days",
+          "it was too far away to be seen from your location"
+        ],
+        "favourite": false,
+        "source": "NASA JPL CNEOS",
+        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
+        "details": {
+          "energy_kt": 0.079,
+          "radiated_joules": 22000000000.0,
+          "altitude_km": 37.0,
+          "speed_km_s": null
+        }
+      },
+      {
+        "id": "evt_Z432TLVY3ICXQXOM7VWZUEQO",
+        "domain": "sky",
+        "type": "fireball",
+        "title": "Fireball at 0.2°S 129.6°W",
+        "summary": "A very bright meteor was brightest at 10:18 UTC on 11 September 2026, at 0.2°S 129.6°W, 70 km up. Its energy was about 0.2 kilotons of TNT. US government sensors recorded it, and reports can be published long afterwards.",
+        "status": "confirmed",
+        "started_at": null,
+        "peak_at": "2026-09-11T10:18:03Z",
+        "ended_at": null,
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": {
+          "lat": -0.2,
+          "lon": -129.6,
+          "place": null
+        },
+        "sky": null,
+        "excitement": 0.31,
+        "excitement_reasons": [
+          "about 0.2 kilotons",
+          "stronger than 65% of the 26 earlier ones in the log",
+          "it was too far away to be seen from your location"
+        ],
+        "favourite": false,
+        "source": "NASA JPL CNEOS",
+        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
+        "details": {
+          "energy_kt": 0.2,
+          "radiated_joules": 61000000000.0,
+          "altitude_km": 70.0,
+          "speed_km_s": null
+        }
+      }
+    ],
+    "next_cursor": "MjAyNi0wOS0xMVQxMDoxODowM1p8ZXZ0X1o0MzJUTFZZM0lDWFFYT003VldaVUVRTw=="
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": "2026-12-21T22:05:00Z",
+    "stale": false
+  }
+}

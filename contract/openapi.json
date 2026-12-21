@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Observatory engine",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "servers": [
     {
@@ -893,9 +893,10 @@
     "/api/v1/asteroids/approaches": {
       "get": {
         "tags": [
-          "Stage 4 (draft)"
+          "Stage 4: asteroids and observing sites"
         ],
-        "summary": "Asteroids passing Earth",
+        "summary": "Approaches",
+        "description": "Asteroids passing within 0.05 au (19 Moon distances), soonest first.",
         "operationId": "approaches_api_v1_asteroids_approaches_get",
         "parameters": [
           {
@@ -952,17 +953,16 @@
               }
             }
           }
-        },
-        "x-stage": 4,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/sites/best": {
       "get": {
         "tags": [
-          "Stage 4 (draft)"
+          "Stage 4: asteroids and observing sites"
         ],
-        "summary": "Observatory sites ranked for an object",
+        "summary": "Sites",
+        "description": "Big observatories ranked by height, darkness and forecast cloud, right now.",
         "operationId": "sites_api_v1_sites_best_get",
         "parameters": [
           {
@@ -971,6 +971,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
               "title": "Object"
             }
           }
@@ -1016,9 +1018,7 @@
               }
             }
           }
-        },
-        "x-stage": 4,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/radio/spectrograms": {
@@ -1441,19 +1441,42 @@
                 "type": "null"
               }
             ],
-            "title": "Name"
+            "title": "Name",
+            "description": "Only a few asteroids have one"
           },
           "closest_at": {
             "type": "string",
             "title": "Closest At"
           },
+          "time_uncertainty_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Uncertainty Minutes"
+          },
           "distance_km": {
             "type": "number",
-            "title": "Distance Km"
+            "title": "Distance Km",
+            "description": "Between the centres of the asteroid and the Earth"
+          },
+          "distance_min_km": {
+            "type": "number",
+            "title": "Distance Min Km",
+            "description": "The nearest that fits the measurements (3 sigma)"
+          },
+          "distance_max_km": {
+            "type": "number",
+            "title": "Distance Max Km"
           },
           "distance_lunar": {
             "type": "number",
-            "title": "Distance Lunar"
+            "title": "Distance Lunar",
+            "description": "1 is the Moon's average distance, 384,400 km"
           },
           "speed_km_s": {
             "type": "number",
@@ -1481,6 +1504,22 @@
             ],
             "title": "Diameter Max M"
           },
+          "size_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "estimated"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Source",
+            "description": "estimated: a rough guess from its brightness"
+          },
           "event_id": {
             "anyOf": [
               {
@@ -1499,17 +1538,29 @@
           "designation",
           "name",
           "closest_at",
+          "time_uncertainty_minutes",
           "distance_km",
+          "distance_min_km",
+          "distance_max_km",
           "distance_lunar",
           "speed_km_s",
           "diameter_min_m",
           "diameter_max_m",
+          "size_source",
           "event_id"
         ],
         "title": "Approach"
       },
       "ApproachesData": {
         "properties": {
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "until": {
+            "type": "string",
+            "title": "Until"
+          },
           "approaches": {
             "items": {
               "$ref": "#/components/schemas/Approach"
@@ -1525,6 +1576,8 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "since",
+          "until",
           "approaches",
           "note"
         ],
@@ -3284,6 +3337,11 @@
             "type": "number",
             "title": "Elevation M"
           },
+          "possible": {
+            "type": "boolean",
+            "title": "Possible",
+            "description": "High enough and dark there now. Look at the cloud too"
+          },
           "score": {
             "type": "number",
             "maximum": 1.0,
@@ -3329,7 +3387,8 @@
           },
           "source_url": {
             "type": "string",
-            "title": "Source Url"
+            "title": "Source Url",
+            "description": "Where the position of the observatory comes from"
           }
         },
         "additionalProperties": false,
@@ -3338,6 +3397,7 @@
           "name",
           "place",
           "elevation_m",
+          "possible",
           "score",
           "reasons",
           "object_altitude",
@@ -3354,12 +3414,58 @@
             "type": "string",
             "title": "Object"
           },
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
           "sites": {
             "items": {
               "$ref": "#/components/schemas/Site"
             },
             "type": "array",
-            "title": "Sites"
+            "title": "Sites",
+            "description": "Best first"
+          },
+          "cloud_fetched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Fetched At"
+          },
+          "cloud_credit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Credit",
+            "description": "Must be shown with cloud_credit_url"
+          },
+          "cloud_credit_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Credit Url"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Warning_"
+            },
+            "type": "array",
+            "title": "Warnings"
           },
           "note": {
             "type": "string",
@@ -3370,7 +3476,12 @@
         "type": "object",
         "required": [
           "object",
+          "time",
           "sites",
+          "cloud_fetched_at",
+          "cloud_credit",
+          "cloud_credit_url",
+          "warnings",
           "note"
         ],
         "title": "SitesData"

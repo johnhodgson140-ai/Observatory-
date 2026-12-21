@@ -10,12 +10,18 @@
 | NOAA SWPC, `services.swpc.noaa.gov` | Flares, X-ray level and alerts | Every 5 minutes | Public domain. Do not claim it as your own, imply NOAA's approval, or present changed content as official ([terms](https://www.weather.gov/disclaimer)) |
 | NOAA SWPC | Kp index | Every 15 minutes | As above |
 | CelesTrak, `celestrak.org` | Satellite orbits | Each group at most every 2 hours | Credit: CelesTrak, Dr T.S. Kelso. Free. Its [usage policy](https://celestrak.org/usage-policy.php) asks programs to stop on any error, so the engine does |
+| NASA JPL CNEOS, `ssd-api.jpl.nasa.gov` | Fireballs | Once a day | Credit: NASA/JPL-Caltech, CNEOS. [Fair use policy](https://ssd-api.jpl.nasa.gov/): one request at a time, no needless repeats, and a User-Agent with contact details. **Contact details are only sent if you fill in `contact` in `config.toml`** |
+| NASA JPL CNEOS | Asteroid close approaches | Every 12 hours | As above |
+| NASA GCN, `kafka.gcn.nasa.gov` | Cosmic alerts | One lasting connection | Free account. GCN asks for one client that stays connected. Alerts come from LIGO/Virgo/KAGRA, IceCube, Einstein Probe and SNEWS, so credit them too |
+| Open-Meteo, `api.open-meteo.com` | Cloud over the observatories | Only when asked, at most every 3 hours | **CC BY 4.0**: "Weather data by Open-Meteo.com", with a link wherever it is shown. Free for non-commercial use, under 10,000 calls a day ([terms](https://open-meteo.com/en/terms)) |
+| JPL Horizons' observatory list, from the Minor Planet Center | `engine/astro/data/observatories.json` | Bundled | Credit: NASA/JPL, IAU Minor Planet Center. Rebuilt with `scripts/build_sites.py` |
 
 The link between Kp and how far south aurora can be seen comes from NOAA's
 [Tips on Viewing the Aurora](https://www.spaceweather.gov/content/tips-viewing-aurora).
 
 Used only for testing, with saved replies in `tests/fixtures/`: JPL Horizons (NASA/JPL),
-Stellarium 23.4 (GPL) and NASA's published space station trajectory (NASA Johnson Space Center).
+Stellarium 23.4 (GPL) and NASA's published space station trajectory (NASA Johnson Space Center), LIGO/Virgo/KAGRA alerts from GraceDB, and the example
+alerts in NASA's `gcn-schema`.
 
 ## Changes found in December 2026
 
@@ -23,6 +29,17 @@ Stellarium 23.4 (GPL) and NASA's published space station trajectory (NASA Johnso
 - NOAA's Kp list is now a list of objects, with times that do not say they are UTC.
 - NOAA's web pages have moved to `www.spaceweather.gov`. The data addresses have not moved.
 - NOAA sometimes repeats an alert, or sends a changed one with the same serial number.
+
+- JPL's fireball list is at version 1.2, and the name of the speed fields has changed.
+- GCN stopped sending VOEvent messages over its old protocol in April 2026. IceCube and SNEWS alerts now
+  use its new JSON layout, which this engine reads.
+
+## Not tested against the real thing
+
+- **Open-Meteo** refused the test computer, whose shared address had used up its daily limit. The code
+  follows its documentation, and is tested with a made-up reply.
+- **GCN's live connection** needs an account. It is tested with the real client and a stand-in server, and
+  the alerts are real ones replayed.
 
 ## Known problem: SIMBAD, December 2026
 

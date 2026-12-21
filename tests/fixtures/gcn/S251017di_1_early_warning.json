@@ -1,0 +1,35 @@
+{
+ "alert_type": "EARLYWARNING",
+ "time_created": "2025-10-17T21:08:17Z",
+ "superevent_id": "S251017di",
+ "urls": {
+  "gracedb": "https://gracedb.ligo.org/superevents/S251017di/view/"
+ },
+ "event": {
+  "significant": true,
+  "time": "2025-10-17T21:08:10.105Z",
+  "far": 7.041725023589097e-08,
+  "instruments": [
+   "H1",
+   "L1"
+  ],
+  "group": "CBC",
+  "pipeline": "gstlal",
+  "search": "EarlyWarning",
+  "properties": {
+   "HasNS": 1.0,
+   "HasRemnant": 1.0,
+   "HasMassGap": 0.0
+  },
+  "classification": {
+   "BNS": 0.018672371839934483,
+   "BBH": 0.0,
+   "NSBH": 0.0,
+   "Terrestrial": 0.9813276281600655
+  },
+  "duration": null,
+  "central_frequency": null,
+  "skymap": null
+ },
+ "external_coinc": null
+}

@@ -71,6 +71,7 @@ def request(
     params: dict[str, str] | None = None,
     etag: str | None = None,
     last_modified: str | None = None,
+    headers: dict[str, str] | None = None,
     to_file: Path | None = None,
     max_seconds: float = 30,
     timeout: float = 12,
@@ -78,14 +79,14 @@ def request(
     """GET with size and time limits. With `to_file` the body goes to disk instead."""
     deadline = time.monotonic() + max_seconds
     host = httpx.URL(url).host
-    headers = {}
+    headers = dict(headers or {})
     if etag:
         headers["If-None-Match"] = etag
     if last_modified:
         headers["If-Modified-Since"] = last_modified
     try:
         with client.stream("GET", url, params=params, headers=headers, timeout=timeout) as reply:
-            if reply.status_code == 304 and headers:
+            if reply.status_code == 304 and (etag or last_modified):
                 return Fetched(changed=False)
             if reply.status_code != 200:
                 raise SourceError(

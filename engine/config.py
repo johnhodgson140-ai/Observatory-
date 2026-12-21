@@ -72,6 +72,10 @@ class Sources(Section):
     sdo: bool = True
     noaa: bool = True
     celestrak: bool = True
+    jpl: bool = True
+    gcn: bool = True
+    open_meteo: bool = True
+    contact: str = Field("", max_length=100, pattern=r"^[ -~]*$")
 
 
 SUN_IMAGES = {
@@ -129,6 +133,13 @@ class Favourites(Section):
 class Alerts(Section):
     minimum_flare_class: str = Field("M1.0", pattern=r"^[ABCMX]\d+(\.\d+)?$")
     minimum_kp: float = Field(5, ge=0, le=9)
+    maximum_asteroid_distance: float = Field(1, ge=0, le=19)
+    cosmic: list[Literal["gravitational_waves", "neutrinos", "x_rays", "supernovae"]] = [
+        "gravitational_waves",
+        "neutrinos",
+        "x_rays",
+        "supernovae",
+    ]
 
 
 class Storage(Section):
@@ -141,7 +152,7 @@ class Config(Section):
     location: Location = Location()  # type: ignore[call-arg]
     api: Api = Api()  # type: ignore[call-arg]
     sky: Sky = Sky()  # type: ignore[call-arg]
-    sources: Sources = Sources()
+    sources: Sources = Sources()  # type: ignore[call-arg]
     favourites: Favourites = Favourites()
     alerts: Alerts = Alerts()  # type: ignore[call-arg]
     sun: Sun = Sun()

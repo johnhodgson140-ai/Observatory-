@@ -1,0 +1,45 @@
+{
+  "data": {
+    "id": "evt_LFNVPIF57NQL4VTS4YA336KN",
+    "domain": "sky",
+    "type": "cosmic_alert",
+    "title": "Possible gravitational wave",
+    "summary": "The people who sent this alert have withdrawn it.",
+    "status": "retracted",
+    "started_at": "2025-07-20T02:15:08Z",
+    "peak_at": null,
+    "ended_at": null,
+    "detected_at": "2026-12-21T22:05:00Z",
+    "earth": null,
+    "sky": null,
+    "excitement": 0.0,
+    "excitement_reasons": [
+      "withdrawn by its source"
+    ],
+    "favourite": false,
+    "source": "NASA GCN",
+    "source_url": "https://gracedb.ligo.org/superevents/S250720j/view/",
+    "details": {
+      "messenger": "gravitational_wave",
+      "name": "S250720j",
+      "notice": "preliminary",
+      "notice_time": "2025-07-20T02:16:55Z",
+      "checked_by_people": false,
+      "detectors": [
+        "LIGO Hanford",
+        "LIGO Livingston"
+      ],
+      "false_alarm_every_years": 22.7,
+      "classification": null,
+      "area_90_square_degrees": null,
+      "containment": null
+    }
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": "2026-12-21T22:05:00Z",
+    "stale": false
+  }
+}

@@ -59,6 +59,28 @@
 - **The sgp4 library refuses catalogue numbers above 339999.** It only uses them as a label, so it is
   given 0 and the real number is kept beside it.
 
+## Stage 4
+
+- **Fireballs have no ID at JPL**, so the time is used. A time changed by up to 10 minutes is taken as a
+  correction to the same event.
+- **Events missing from JPL's list are withdrawn**, but not if more than 3 vanish at once, because that
+  looks like a faulty reply.
+- **An asteroid keeps its event when it is given a number**, because its first designation is used.
+- **Only asteroids within 1 Moon distance become events.** The rest are in `/asteroids/approaches`.
+- **"Not an impact risk" is only written when JPL's own error limits say so.**
+- **Four kinds of cosmic alert to begin with**: LIGO/Virgo/KAGRA, IceCube, Einstein Probe and SNEWS. All
+  are documented and use JSON. Fermi and Swift, which find most gamma-ray bursts, still use older formats
+  and can be added later.
+- **Cosmic alerts are never `confirmed`.** LIGO itself still says "candidate" after people have checked one.
+- **Alerts are put in order by when they were sent**, so a late message cannot undo a withdrawal.
+- **LIGO's weak alerts are ignored.** There are several a day, nearly all noise.
+- **LIGO's sky maps are not kept.** They are over 1 MB each. The log keeps their size and fingerprint, the
+  place and area worked out from them, and a link to LIGO's own copy.
+- **A refused GCN key stops the connection at once**, because the client would ask again every 10 seconds.
+- **Astropy** was added to read those maps. Stage 5 needs it too.
+- **Cloud is asked for only when somebody wants the ranking.** My own location is never sent.
+- **No forecast counts as half cloudy**, and the reasons say so.
+
 ## Decided early for stage 7
 
 - **Jarvis will use the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):

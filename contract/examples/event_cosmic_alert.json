@@ -1,0 +1,52 @@
+{
+  "data": {
+    "id": "evt_UUPDXQV4LHADOHIMJE6L4HFU",
+    "domain": "sky",
+    "type": "cosmic_alert",
+    "title": "Possible gravitational wave",
+    "summary": "Detectors may have felt a ripple in space itself. Chance alone gives an alert like this about once in 6 years. People have checked it, but it is still called a candidate.",
+    "status": "candidate",
+    "started_at": "2025-11-12T15:18:45Z",
+    "peak_at": null,
+    "ended_at": null,
+    "detected_at": "2026-12-21T22:05:00Z",
+    "earth": null,
+    "sky": {
+      "ra": 148.974609375,
+      "dec": 6.579592944977629,
+      "error_radius": 159.51
+    },
+    "excitement": 0.28,
+    "excitement_reasons": [
+      "chance alone gives this about once in 6 years",
+      "rarity from fixed thresholds until the log has 20 earlier events of this type (now 0)",
+      "scored lower because it is not confirmed"
+    ],
+    "favourite": false,
+    "source": "NASA GCN",
+    "source_url": "https://gracedb.ligo.org/superevents/S251112cm/view/",
+    "details": {
+      "messenger": "gravitational_wave",
+      "name": "S251112cm",
+      "notice": "update",
+      "notice_time": "2025-11-15T00:30:32Z",
+      "checked_by_people": true,
+      "detectors": [
+        "LIGO Hanford",
+        "LIGO Livingston",
+        "Virgo"
+      ],
+      "false_alarm_every_years": 6.21,
+      "classification": null,
+      "area_90_square_degrees": 1681,
+      "containment": 0.9
+    }
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": "2026-12-21T22:05:00Z",
+    "stale": false
+  }
+}

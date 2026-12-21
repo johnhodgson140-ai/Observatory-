@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0: stage 4, phenomena and observing sites
+
+- `/asteroids/approaches` and `/sites/best`
+- Fireballs, asteroid approaches and cosmic alerts as events, with updates and withdrawals
+- Optional NASA GCN account in `.env`
+- New settings: `jpl`, `gcn`, `open_meteo` and `contact` under `[sources]`, and
+  `maximum_asteroid_distance` and `cosmic` under `[alerts]`
+
+Contract changes to stage 4, which was a draft until now:
+
+- Approaches have `since`, `until`, `distance_min_km`, `distance_max_km`, `time_uncertainty_minutes` and
+  `size_source`
+- Sites have `possible`, and the reply has `time`, `warnings`, `cloud_fetched_at`, `cloud_credit` and
+  `cloud_credit_url`
+
 ## 0.3.0: stage 3, satellites
 
 - `/satellites`, `/satellites/{norad_id}/track` and `/satellites/{norad_id}/passes`

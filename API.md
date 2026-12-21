@@ -20,6 +20,8 @@ Browsers may only read it from addresses listed under `allowed_origins` in `conf
 | `GET /satellites?group=` | Where each one is now. `stations` (default), `visual` (bright ones) or `weather`. Works without a location |
 | `GET /satellites/{norad_id}/track?minutes=` | Its path from now. 1 to 1440 minutes, default 90. A point every 30 seconds, or every 60 above 180 minutes. Works without a location |
 | `GET /satellites/{norad_id}/passes?days=` | Passes you could see. 1 to 10 days, default 3 |
+| `GET /asteroids/approaches?days=` | Asteroids passing within 0.05 au (19 Moon distances), soonest first. 1 to 60 days, default 7. Works without a location |
+| `GET /sites/best?object=` | 26 big observatories, best first, for right now. Works without a location |
 | `GET /stream` | Live updates, described below |
 
 Everything else in the contract is described as a draft and returns 404 `not_available_yet`.
@@ -60,6 +62,23 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
 - **Predictions change**, most of all for the space station, which fires its engines. Ask again each day.
 - **`note`** is `orbit_too_high` for satellites above about 2,000 km, which never have passes listed.
 
+### Asteroids
+
+- **Show `note`.** Most entries are millions of km away. `distance_min_km` is the nearest path that still
+  fits the measurements.
+- **Sizes** are rough guesses from brightness unless `size_source` is `measured`.
+- **`event_id`** is only set for the few that pass within `maximum_asteroid_distance` in `config.toml`.
+
+### Observing sites
+
+- **These are suggestions of places with a good view.** The UI must not suggest that the engine, or the
+  user, can control those telescopes.
+- **`possible`** means at least 15 degrees up, in a dark sky. It says nothing about cloud: see
+  `cloud_percent`. `null` means there is no forecast, not that it is clear.
+- **When `cloud_credit` is set, show it as a link to `cloud_credit_url`** next to the results. The licence
+  requires this.
+- The first request in 3 hours also fetches the forecast, so it can take a few seconds.
+
 ### Events
 
 - **An event keeps its `id` for good.** When NOAA revises something, the same event changes.
@@ -69,10 +88,23 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
   figures as official, so the UI must not put its name on the score.
 - **The first start** adds NOAA's last month or so of alerts, so events can be old when they are created.
   Look at `started_at`, not `detected_at`, before calling something new.
+- **Events can be in the future.** An asteroid's `peak_at` is when it will be closest. Newest first means
+  these come first, so use `until` to leave them out.
+- **Fireballs can be reported weeks late.** Use `peak_at`, and never call an old one live. `earth` is
+  `null` when the place was not reported.
+- **`cosmic_alert`** is always a `candidate` or `retracted`, even after people have checked it.
+  `sky.error_radius` is the circle, in degrees, with the chance in `details.containment` (usually 0.9)
+  of holding the source. For gravitational waves the real area is a long thin shape, so this circle can
+  cover most of the sky. Use `details.area_90_square_degrees` to say how well the place is known.
 - **`details`** depends on the type:
   - `solar_flare`: `class`, `satellite`
   - `geomagnetic_storm`: `kp` (`null` if only an alert reported it), `g_scale`, `strongest_period_start`
   - `aurora_chance`: `expected_k`, `g_scale`, `days`, `noaa_message`
+  - `fireball`: `energy_kt`, `radiated_joules`, `altitude_km`, `speed_km_s`
+  - `asteroid_approach`: `designation`, `distance_km`, `distance_lunar`, `speed_km_s`, `diameter_min_m`,
+    `diameter_max_m`, `size_source`
+  - `cosmic_alert`: `messenger` (`gravitational_wave`, `neutrino` or `x_ray`), `name`, `notice`,
+    `notice_time`, `containment`, and more that depend on the messenger
 
 ### The live stream
 
@@ -101,5 +133,5 @@ If no heartbeat comes for 60 seconds, treat the connection as lost. See `contrac
 | 503 | `location_not_set` | `config.toml` has no latitude and longitude |
 | 503 | `not_ready` | The planet file is still downloading |
 | 503 | `lookup_unavailable` | Not built in, and SIMBAD cannot be reached |
-| 503 | `source_unavailable` | Nothing has arrived from NASA, NOAA or CelesTrak yet |
+| 503 | `source_unavailable` | Nothing has arrived from that source yet |
 | 500 | `internal_error` | A fault in the engine. See its log |

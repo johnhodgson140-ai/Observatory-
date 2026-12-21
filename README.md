@@ -4,11 +4,13 @@ A private astronomy engine for one person. It works out where things are in the 
 rise and set, and what is worth looking at tonight, and answers questions through an API. It has no
 screens of its own. The Atlas app will provide those.
 
-**Built so far:** stage 1, the sky, stage 2, the live Sun, and stage 3, satellites. See `CHANGELOG.md`.
+**Built so far:** stage 1, the sky, stage 2, the live Sun, stage 3, satellites, and
+stage 4, fireballs, asteroids, cosmic alerts and observing sites. See `CHANGELOG.md`.
 
 ## Set it up
 
-You need about 500 MB of free space, plus room for pictures of the Sun (see below). No graphics card, account or key is needed.
+You need about 500 MB of free space, plus room for pictures of the Sun (see below). No graphics card is needed.
+Only cosmic alerts need an account, which is free and optional.
 
 1. **Install uv**, the tool that fetches Python and everything else.
    - Windows: open PowerShell and run `winget install astral-sh.uv`
@@ -45,6 +47,30 @@ With the engine running, open these in your browser on the same PC:
 Times end in `Z`, which means UTC. That is UK time in winter, and one hour behind it in summer.
 To compare with the free Stellarium app, set the same place and time there and look at its
 "geometric" altitude.
+- <http://127.0.0.1:8787/api/v1/events?type=fireball>: compare with
+  [NASA's fireball map](https://cneos.jpl.nasa.gov/fireballs/)
+- <http://127.0.0.1:8787/api/v1/asteroids/approaches>: compare with
+  [NASA's list](https://cneos.jpl.nasa.gov/ca/). Its times are in TDB, about a minute ahead of UTC
+- <http://127.0.0.1:8787/api/v1/sites/best?object=Jupiter>: observatories with the best view now
+
+## Cosmic alerts (optional)
+
+Gravitational waves, neutrinos and X-ray flashes come from NASA's GCN, which needs a free account.
+
+1. Go to <https://gcn.nasa.gov/quickstart> and sign up. No payment card is needed.
+2. When it asks you to select credentials, make a new one. Any name will do. Leave the scope as
+   `gcn.nasa.gov/kafka-public-consumer`.
+3. You can skip choosing alerts there. The engine chooses its own, under `[alerts]` in `config.toml`.
+   Go on to the sample code, which shows your `client_id` and `client_secret`.
+4. In the project folder, copy `.env.example` to `.env`.
+   - Windows: `copy .env.example .env`, then `notepad .env`
+   - Linux: `cp .env.example .env`, then open it in a text editor
+5. Paste the two values after the `=` signs, save, and start the engine again.
+6. In `/health`, `nasa_gcn` should say `ok` within a minute or two.
+
+Treat the secret like a password. Do not paste it into a chat, not even with an AI. NASA cancels a key
+that has not been used for 30 days. LIGO, Virgo and KAGRA plan to restart in January 2027, so expect no
+gravitational waves before then. The other kinds can be quiet for days, which is not a fault.
 
 ### The 24-hour check
 
@@ -68,8 +94,10 @@ After 7 days only one a day is kept. The total never goes over `max_gb`. Change 
 | `location_not_set` | Fill in `config.toml`, then stop and start the engine |
 | `not_ready` | The NASA file is still downloading. Wait a minute |
 | `lookup_unavailable` | The online name lookup is down. Built-in objects still work |
-| `source_unavailable` | Nothing has arrived from NASA, NOAA or CelesTrak yet. Look at `/health` |
+| `source_unavailable` | Nothing has arrived from that source yet. Look at `/health` |
 | A source is `blocked` in `/health` | It refused access, so the engine stopped asking. Find out why first, then run `uv run observatory-engine --unblock NAME` |
+| `nasa_gcn` is `blocked` | NASA refused the key. Check `.env` or make a new key, then run `uv run observatory-engine --unblock nasa_gcn` and start again |
+| `nasa_gcn` says it could not be reached | Your network may block port 9092, which GCN needs for outgoing connections |
 | `config.toml needs fixing` | The message names the setting |
 
 To start again from nothing, stop the engine and delete the `data` folder.

@@ -52,6 +52,19 @@ class Report:
     near_sun: bool
 
 
+def target_of(eph: Any, obj: SkyObject) -> Any:
+    if obj.body is not None:
+        return eph[obj.body]
+    if obj.ra is None or obj.dec is None:
+        raise ValueError(f"{obj.name} has no position")
+    return Star(
+        ra_hours=obj.ra / 15,
+        dec_degrees=obj.dec,
+        ra_mas_per_year=obj.pm_ra,
+        dec_mas_per_year=obj.pm_dec,
+    )
+
+
 class Sky:
     """All calculations for one observing place. Safe to share between threads."""
 
@@ -70,16 +83,7 @@ class Sky:
         self.observer = self.eph[399] + place
 
     def target(self, obj: SkyObject) -> Any:
-        if obj.body is not None:
-            return self.eph[obj.body]
-        if obj.ra is None or obj.dec is None:
-            raise ValueError(f"{obj.name} has no position")
-        return Star(
-            ra_hours=obj.ra / 15,
-            dec_degrees=obj.dec,
-            ra_mas_per_year=obj.pm_ra,
-            dec_mas_per_year=obj.pm_dec,
-        )
+        return target_of(self.eph, obj)
 
     def position(self, obj: SkyObject, at: datetime) -> Position:
         """ICRS position as seen from the observing place, with airless altitude."""

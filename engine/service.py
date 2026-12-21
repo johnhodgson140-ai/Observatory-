@@ -15,10 +15,13 @@ from engine.api import models as m
 from engine.astro import tonight
 from engine.astro.catalogue import Catalogue, SkyObject
 from engine.astro.satellites import Point, Satellites, is_low, is_stale
-from engine.astro.sky import SUN_WARNING, Report, Sky
+from engine.astro.sites import judge, load_sites, look
+from engine.astro.sky import SUN_WARNING, Report, Sky, target_of
 from engine.collectors.base import USER_AGENT, Collector, SourceError
 from engine.collectors.celestrak import CelestrakCollector, Group, Orbit
 from engine.collectors.ephemeris import EphemerisCollector
+from engine.collectors.gcn import GcnCollector
+from engine.collectors.jpl import ApproachCollector, FireballCollector
 from engine.collectors.noaa import (
     AlertCollector,
     FlareCollector,
@@ -26,16 +29,21 @@ from engine.collectors.noaa import (
     XrayCollector,
     XrayRow,
 )
+from engine.collectors.open_meteo import CREDIT as CLOUD_CREDIT
+from engine.collectors.open_meteo import LINK as CLOUD_LINK
+from engine.collectors.open_meteo import OpenMeteoCollector
 from engine.collectors.sdo import CREDIT, TITLES, Image, SunImageCollector
 from engine.collectors.simbad import SimbadCollector
 from engine.config import Config
 from engine.errors import ApiError, location_not_set
+from engine.events import cosmic, solar_system
 from engine.events import space_weather as weather
 from engine.events.log import EventLog, event_id
+from engine.keys import Keys
 from engine.store.db import Database
 
 log = logging.getLogger(__name__)
-STAGE = 3
+STAGE = 4
 # Older than this is reported as stale. NASA's pictures normally change several times an hour,
 # X-ray values every minute, and Kp values soon after each 3-hour period ends.
 IMAGE_STALE = timedelta(hours=2)
@@ -81,7 +89,9 @@ def newest_xray(rows: list[XrayRow]) -> XrayRow | None:
 
 
 class Engine:
-    def __init__(self, config: Config, client: httpx.Client | None = None) -> None:
+    def __init__(
+        self, config: Config, client: httpx.Client | None = None, keys: Keys | None = None
+    ) -> None:
         self.config = config
         self.started_at = clock.now()
         folder = config.storage.data_dir
@@ -105,6 +115,12 @@ class Engine:
         self.kp = KpCollector(self.db, self.client, enabled=noaa, use=self._use_kp)
         self.alerts = AlertCollector(self.db, self.client, enabled=noaa, use=self._use_alerts)
         self.celestrak = CelestrakCollector(self.db, self.client, config)
+        self.fireballs = FireballCollector(self.db, self.client, config, self._use_fireballs)
+        self.asteroids = ApproachCollector(self.db, self.client, config, self._use_approaches)
+        self.gcn = GcnCollector(self.db, self.client, config, keys or Keys(), self._use_notice)
+        self.cloud = OpenMeteoCollector(
+            self.db, self.client, load_sites(), enabled=config.sources.open_meteo
+        )
         self.collectors: list[Collector] = [
             self.ephemeris,
             self.simbad,
@@ -114,6 +130,10 @@ class Engine:
             self.kp,
             self.alerts,
             self.celestrak,
+            self.fireballs,
+            self.asteroids,
+            self.gcn,
+            self.cloud,
         ]
         self._storms = threading.Lock()  # two sources feed the same storms
         self._prepared = threading.Event()
@@ -134,6 +154,9 @@ class Engine:
                         target=self._repeat, args=(source,), name=source.name, daemon=True
                     )
                 )
+        jobs.append(
+            threading.Thread(target=self.gcn.run, args=(self._stop,), name="gcn", daemon=True)
+        )
         self._threads = jobs
         for job in jobs:
             job.start()
@@ -227,6 +250,16 @@ class Engine:
                 messages.append(message)
         with self._storms:
             weather.record_messages(self.db, self.events, messages, self.observer)
+
+    def _use_fireballs(self, rows: list[Any]) -> None:
+        solar_system.record_fireballs(self.events, rows, self.observer)
+
+    def _use_approaches(self, rows: list[Any]) -> None:
+        closest = self.config.alerts.maximum_asteroid_distance
+        solar_system.record_approaches(self.events, rows, closest)
+
+    def _use_notice(self, notice: cosmic.Notice) -> str:
+        return cosmic.record_notice(self.db, self.events, notice)
 
     # ---- answers
 
@@ -423,8 +456,92 @@ class Engine:
             note=None if is_low(orbit) else "orbit_too_high",
         )
 
+    # ---- asteroids and observatories
+
+    def approaches(self, days: int) -> m.ApproachesData:
+        held = self.asteroids.kept()
+        if held is None:
+            message = "No asteroid list has arrived from NASA JPL yet. See /health."
+            raise ApiError(503, "source_unavailable", message)
+        _, rows = held
+        since = clock.now()
+        until = since + timedelta(days=days)
+        known = solar_system.known_approaches(self.events)
+        return m.ApproachesData(
+            since=since,
+            until=until,
+            approaches=[
+                m.Approach(
+                    designation=r.designation,
+                    name=r.name,
+                    closest_at=r.closest_at,
+                    time_uncertainty_minutes=r.time_uncertainty_minutes,
+                    distance_km=round(r.distance_km),
+                    distance_min_km=round(r.distance_min_km),
+                    distance_max_km=round(r.distance_max_km),
+                    distance_lunar=round(r.distance_lunar, 2),
+                    speed_km_s=round(r.speed_km_s, 2),
+                    diameter_min_m=r.diameter_min_m,
+                    diameter_max_m=r.diameter_max_m,
+                    size_source=r.size_source,
+                    event_id=solar_system.approach_event(
+                        self.events, solar_system.approach_key(r, known)
+                    ),
+                )
+                for r in rows
+                if since <= r.closest_at <= until
+            ],
+            note="A close approach is not an impact risk.",
+        )
+
+    def best_sites(self, name: str) -> m.SitesData:
+        tracker = self.tracker  # says so if the planet file is not here yet
+        obj = self.find(name)
+        now = clock.now()
+        hour = (now + timedelta(minutes=30)).replace(minute=0, second=0, microsecond=0)
+        forecast = self.cloud.forecast()
+        is_sun = obj.body == 10
+        views = []
+        for site, altitude, sun in look(
+            self.cloud.sites, tracker.ts, tracker.eph, target_of(tracker.eph, obj), now
+        ):
+            altitude = round(altitude, 1)  # so the number shown always matches the verdict
+            cloud = forecast.at(site.code, hour) if forecast else None
+            views.append(judge(site, obj.name, altitude, sun, cloud, is_sun=is_sun))
+        views.sort(key=lambda v: (-v.score, -v.altitude))
+        cloudy = forecast is not None and any(v.cloud is not None for v in views)
+        return m.SitesData(
+            object=obj.name,
+            time=now,
+            sites=[
+                m.Site(
+                    name=v.site.name,
+                    place=m.EarthPlace(lat=v.site.lat, lon=v.site.lon, place=v.site.place),
+                    elevation_m=v.site.elevation_m,
+                    possible=v.possible,
+                    score=v.score,
+                    reasons=v.reasons,
+                    object_altitude=v.altitude,
+                    dark=v.sun_altitude <= -12,
+                    cloud_percent=v.cloud,
+                    cloud_forecast_for=hour if v.cloud is not None else None,
+                    source_url="https://ssd.jpl.nasa.gov/horizons/",
+                )
+                for v in views
+            ],
+            cloud_fetched_at=forecast.fetched_at if forecast and cloudy else None,
+            cloud_credit=CLOUD_CREDIT if cloudy else None,
+            cloud_credit_url=CLOUD_LINK if cloudy else None,
+            warnings=[m.Warning_(code="near_sun", message=SUN_WARNING)] if is_sun else [],
+            note="Places with a good view, worked out from the sky and the weather. "
+            "This engine cannot control or book any telescope.",
+        )
+
     def events_stale(self) -> bool:
-        return any(c.is_late() for c in (self.flares, self.kp, self.alerts))
+        sources = (
+            self.flares, self.kp, self.alerts, self.fireballs, self.asteroids, self.gcn,
+        )  # fmt: skip
+        return any(c.is_late() for c in sources)
 
     def source_health(self) -> list[m.SourceHealth]:
         return [m.SourceHealth(**vars(c.health())) for c in self.collectors]

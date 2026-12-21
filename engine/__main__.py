@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from engine import __version__
 from engine.api.app import create_app
 from engine.config import Config, load_config
+from engine.keys import load_keys
 from engine.service import Engine
 
 
@@ -39,7 +40,7 @@ def main() -> None:
     # httpx logs whole addresses, which could hold keys in later stages.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     config = read_config()
-    engine = Engine(config)
+    engine = Engine(config, keys=load_keys())
     if args.unblock:
         source = next((c for c in engine.collectors if c.name == args.unblock), None)
         if source is None:

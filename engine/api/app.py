@@ -3,7 +3,7 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, FastAPI, Header, Path, Query, Request
@@ -209,6 +209,44 @@ def stage_three(engine: Engine) -> APIRouter:
     return r
 
 
+def stage_four(engine: Engine) -> APIRouter:
+    r = APIRouter(responses=ERRORS, tags=["Stage 4: asteroids and observing sites"])
+
+    @r.get("/asteroids/approaches")
+    def approaches(
+        days: Annotated[int, Query(ge=1, le=60)] = 7,
+    ) -> m.Reply[m.ApproachesData]:
+        """Asteroids passing within 0.05 au (19 Moon distances), soonest first."""
+        data = engine.approaches(days)
+        meta = m.Meta(
+            generated_at=clock.now(),
+            source="NASA JPL CNEOS",
+            source_url="https://cneos.jpl.nasa.gov/ca/",
+            source_time=None,
+            stale=engine.asteroids.is_late(),
+        )
+        return m.Reply(data=data, meta=meta)
+
+    @r.get("/sites/best")
+    def sites(object: Annotated[str, Query(min_length=1, max_length=100)]) -> m.Reply[m.SitesData]:
+        """Big observatories ranked by height, darkness and forecast cloud, right now."""
+        data = engine.best_sites(object)
+        source = "Engine calculation using NASA JPL DE440s"
+        if data.cloud_credit:
+            source += " and Open-Meteo's cloud forecast"
+        meta = m.Meta(
+            generated_at=clock.now(),
+            source=source,
+            source_url=data.cloud_credit_url or "https://ssd.jpl.nasa.gov/planets/eph_export.html",
+            source_time=None,
+            stale=data.cloud_fetched_at is not None
+            and clock.now() - data.cloud_fetched_at > timedelta(hours=12),
+        )
+        return m.Reply(data=data, meta=meta)
+
+    return r
+
+
 def planned() -> APIRouter:
     """Later stages. The shapes are drafts, and every call says so."""
     r = APIRouter(responses=ERRORS)
@@ -231,12 +269,6 @@ def planned() -> APIRouter:
 
     OptTime = datetime | None
 
-    def approaches(days: Annotated[int, Query(ge=1, le=60)] = 7) -> None:
-        raise later(4)
-
-    def sites(object: str) -> None:
-        raise later(4)
-
     def spectrograms(station: str | None = None, since: OptTime = None) -> None:
         raise later(5)
 
@@ -255,8 +287,6 @@ def planned() -> APIRouter:
     def report(id: str) -> None:
         raise later(7)
 
-    add(4, "GET", "/asteroids/approaches", m.ApproachesData, approaches, "Asteroids passing Earth")
-    add(4, "GET", "/sites/best", m.SitesData, sites, "Observatory sites ranked for an object")
     add(5, "GET", "/radio/spectrograms", m.SpectrogramsData, spectrograms, "Solar spectrograms")
     add(5, "GET", "/radio/spectrograms/{id}/image", "image/png", spectrogram_image, "The image")
     add(6, "GET", "/archive/images", m.ArchiveData, archive, "My photos and public images")
@@ -314,6 +344,7 @@ def create_app(engine: Engine) -> FastAPI:
     app.include_router(stage_one(engine), prefix=PREFIX)
     app.include_router(stage_two(engine), prefix=PREFIX)
     app.include_router(stage_three(engine), prefix=PREFIX)
+    app.include_router(stage_four(engine), prefix=PREFIX)
     app.include_router(planned(), prefix=PREFIX)
     _tidy_schema(app)
     return app

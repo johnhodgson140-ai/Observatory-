@@ -1,6 +1,6 @@
 [project]
 name = "observatory-engine"
-version = "0.3.0"
+version = "0.4.0"
 description = "Private astronomy engine: positions, events and an API for the Atlas UI"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -12,6 +12,9 @@ dependencies = [
   "skyfield>=1.53",
   "numpy>=1.26",
   "tzdata>=2024.1",
+  "gcn-kafka>=0.3.4",
+  "astropy>=6.1",
+  "astropy-healpix>=1.0",
 ]
 
 [project.scripts]
@@ -43,7 +46,7 @@ strict = true
 files = ["engine", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["skyfield.*", "pyongc.*", "ephem.*"]
+module = ["skyfield.*", "pyongc.*", "ephem.*", "gcn_kafka.*", "confluent_kafka.*", "astropy.*", "astropy_healpix.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

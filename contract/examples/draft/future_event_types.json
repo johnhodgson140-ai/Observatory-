@@ -24,62 +24,6 @@
         "details": {
           "score": 0.81
         }
-      },
-      {
-        "id": "evt_03JFEXAMPLE",
-        "domain": "sky",
-        "type": "cosmic_alert",
-        "title": "Gamma-ray burst alert, withdrawn",
-        "summary": "The alert was withdrawn by its sender.",
-        "status": "retracted",
-        "started_at": "2026-12-20T11:05:10Z",
-        "peak_at": null,
-        "ended_at": null,
-        "detected_at": "2026-12-20T11:05:41Z",
-        "earth": null,
-        "sky": {
-          "ra": 212.4,
-          "dec": -17.9,
-          "error_radius": 3.2
-        },
-        "excitement": 0.05,
-        "excitement_reasons": [
-          "withdrawn by its source"
-        ],
-        "favourite": false,
-        "source": "NASA GCN",
-        "source_url": "https://gcn.nasa.gov/",
-        "details": {}
-      },
-      {
-        "id": "evt_02JFEXAMPLE",
-        "domain": "sky",
-        "type": "fireball",
-        "title": "Bright fireball over the South Pacific",
-        "summary": "Reported by US government sensors. Reports can arrive long after the event.",
-        "status": "confirmed",
-        "started_at": null,
-        "peak_at": "2026-12-19T04:12:30Z",
-        "ended_at": null,
-        "detected_at": "2026-12-21T18:00:00Z",
-        "earth": {
-          "lat": -31.4,
-          "lon": -122.7,
-          "place": null
-        },
-        "sky": null,
-        "excitement": 0.35,
-        "excitement_reasons": [
-          "1.2 kilotons",
-          "fixed threshold: not enough history yet"
-        ],
-        "favourite": false,
-        "source": "NASA JPL CNEOS",
-        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
-        "details": {
-          "energy_kt": 1.2,
-          "altitude_km": 34.0
-        }
       }
     ],
     "next_cursor": null

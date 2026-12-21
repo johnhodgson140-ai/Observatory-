@@ -1,0 +1,31 @@
+{
+ "alert_type": "PRELIMINARY",
+ "time_created": "2025-11-12T15:19:43Z",
+ "superevent_id": "S251112cm",
+ "urls": {
+  "gracedb": "https://gracedb.ligo.org/superevents/S251112cm/view/"
+ },
+ "event": {
+  "significant": true,
+  "time": "2025-11-12T15:18:45.362Z",
+  "far": 5.102904e-09,
+  "instruments": [
+   "H1",
+   "L1",
+   "V1"
+  ],
+  "group": "CBC",
+  "pipeline": "MBTA",
+  "search": "SSM",
+  "properties": {
+   "HasSSM": 1.0,
+   "HasNS": 0.08,
+   "HasMassGap": 0.0
+  },
+  "classification": {},
+  "duration": null,
+  "central_frequency": null,
+  "skymap": null
+ },
+ "external_coinc": null
+}

@@ -7,6 +7,7 @@ change by themselves. Examples for later stages are written by hand and are not 
 """
 
 import asyncio
+import gzip
 import json
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -21,6 +22,8 @@ from engine.api import models as m
 from engine.api.app import PREFIX, create_app
 from engine.api.stream import message, stream
 from engine.config import Config
+from engine.events.cosmic import GCN, LVK, read_notice, record_notice
+from engine.events.log import event_id
 from engine.service import Engine
 from tests.fakes import FakeInternet
 
@@ -41,7 +44,9 @@ GENERATED = {
     "sky_tonight.json": "/sky/tonight",
     "error_object_not_found.json": "/objects/Jupitr",
     "error_bad_request.json": "/objects/search?q=",
-    "error_not_available_yet.json": "/asteroids/approaches",
+    "error_not_available_yet.json": "/radio/spectrograms",
+    "asteroid_approaches.json": "/asteroids/approaches?days=3",
+    "sites_best.json": "/sites/best?object=Jupiter",
     "satellites.json": "/satellites",
     "satellite_track.json": "/satellites/25544/track?minutes=5",
     "satellite_passes.json": "/satellites/25544/passes",
@@ -49,8 +54,18 @@ GENERATED = {
     "error_satellite_not_found.json": "/satellites/1/track",
     "sun.json": "/sun",
     "events.json": "/events",
-    "events_empty.json": "/events?type=fireball",
+    "events_fireballs.json": "/events?type=fireball&limit=3",
+    "events_empty.json": "/events?type=solar_radio_burst",
     "error_event_not_found.json": "/events/evt_NOTREAL",
+}
+
+# Real alerts, played back in order. The example is what the event looks like afterwards.
+ALERTS = {
+    "event_cosmic_alert.json": ["S251112cm_4_update.json.gz"],
+    "event_cosmic_alert_retracted.json": [
+        "S250720j_1_preliminary.json",
+        "S250720j_3_retraction.json",
+    ],
 }
 
 # Every example file and the model it must match.
@@ -73,6 +88,9 @@ EXAMPLES: dict[str, Any] = {
     "sun.json": m.Reply[m.SunData],
     "sun_stale.json": m.Reply[m.SunData],
     "events.json": m.Reply[m.EventsData],
+    "events_fireballs.json": m.Reply[m.EventsData],
+    "event_cosmic_alert.json": m.Reply[m.Event],
+    "event_cosmic_alert_retracted.json": m.Reply[m.Event],
     "events_empty.json": m.Reply[m.EventsData],
     "event.json": m.Reply[m.Event],
     "draft/future_event_types.json": m.Reply[m.EventsData],
@@ -81,8 +99,8 @@ EXAMPLES: dict[str, Any] = {
     "satellite_passes.json": m.Reply[m.PassesData],
     "satellite_passes_too_high.json": m.Reply[m.PassesData],
     "error_satellite_not_found.json": m.ErrorReply,
-    "draft/asteroid_approaches.json": m.Reply[m.ApproachesData],
-    "draft/sites_best.json": m.Reply[m.SitesData],
+    "asteroid_approaches.json": m.Reply[m.ApproachesData],
+    "sites_best.json": m.Reply[m.SitesData],
     "draft/radio_spectrograms.json": m.Reply[m.SpectrogramsData],
     "draft/archive_images.json": m.Reply[m.ArchiveData],
     "draft/jarvis_ask_request.json": m.AskRequest,
@@ -134,6 +152,16 @@ def build(ephemeris: Path) -> dict[str, str]:
         out["examples/error_source_down.json"] = text(down)
         flare = engine.events.page(types=["solar_flare"])[0][0]
         out["examples/event.json"] = text(client.get(f"{PREFIX}/events/{flare.id}").json())
+        for file, names in ALERTS.items():
+            alert = ""
+            for name in names:
+                raw = (ROOT / "tests" / "fixtures" / "gcn" / name).read_bytes()
+                notice = read_notice(LVK, gzip.decompress(raw) if name.endswith("gz") else raw)
+                assert notice
+                record_notice(engine.db, engine.events, notice)
+                alert = notice.alert
+            reply = client.get(f"{PREFIX}/events/{event_id(GCN, alert)}").json()
+            out[f"examples/{file}"] = text(reply)
         out["examples/stream.txt"] = asyncio.run(stream_example(engine))
         with patch("engine.clock.now", return_value=MOMENT + timedelta(hours=8)):
             out["examples/sun_stale.json"] = text(client.get(f"{PREFIX}/sun").json())

@@ -36,6 +36,15 @@ sdo = true
 noaa = true
 # CelesTrak's satellite orbits.
 celestrak = true
+# NASA JPL's fireballs and asteroids.
+jpl = true
+# NASA GCN's cosmic alerts. These also need a free account. See README.md.
+gcn = true
+# Open-Meteo's cloud forecast for the big observatories. Your own location is never sent.
+open_meteo = true
+# JPL asks programs to give an email or web address, in case they cause trouble. If you put one here
+# it is sent to JPL and nobody else. Empty means nothing is sent.
+contact = ""
 
 [sun]
 # Others: 0094 0131 0211 0335 1600 1700 hmib hmibc hmii hmiif hmid
@@ -62,6 +71,10 @@ objects = []
 # Smaller flares and weaker storms than these do not become events.
 minimum_flare_class = "M1.0"
 minimum_kp = 5
+# Asteroids passing closer than this become events. 1 is the distance of the Moon, 19 is the most.
+maximum_asteroid_distance = 1
+# Which kinds of cosmic alert to follow.
+cosmic = ["gravitational_waves", "neutrinos", "x_rays", "supernovae"]
 
 [scoring]
 # How much each part counts towards "excitement". Only their sizes compared with each other matter.

@@ -1,0 +1,121 @@
+{
+  "data": {
+    "since": "2026-12-21T22:05:00Z",
+    "until": "2026-12-24T22:05:00Z",
+    "approaches": [
+      {
+        "designation": "2026 XB3",
+        "name": null,
+        "closest_at": "2026-12-22T14:54:58Z",
+        "time_uncertainty_minutes": 1.0,
+        "distance_km": 7092573.0,
+        "distance_min_km": 6995608.0,
+        "distance_max_km": 7189537.0,
+        "distance_lunar": 18.45,
+        "speed_km_s": 11.23,
+        "diameter_min_m": 22.0,
+        "diameter_max_m": 50.0,
+        "size_source": "estimated",
+        "event_id": null
+      },
+      {
+        "designation": "2026 XW4",
+        "name": null,
+        "closest_at": "2026-12-23T00:41:41Z",
+        "time_uncertainty_minutes": 1.0,
+        "distance_km": 6387291.0,
+        "distance_min_km": 6272419.0,
+        "distance_max_km": 6502158.0,
+        "distance_lunar": 16.62,
+        "speed_km_s": 9.88,
+        "diameter_min_m": 21.0,
+        "diameter_max_m": 47.0,
+        "size_source": "estimated",
+        "event_id": null
+      },
+      {
+        "designation": "2026 XT6",
+        "name": null,
+        "closest_at": "2026-12-23T11:20:09Z",
+        "time_uncertainty_minutes": 1.0,
+        "distance_km": 5109442.0,
+        "distance_min_km": 5099823.0,
+        "distance_max_km": 5119061.0,
+        "distance_lunar": 13.29,
+        "speed_km_s": 7.2,
+        "diameter_min_m": 16.0,
+        "diameter_max_m": 36.0,
+        "size_source": "estimated",
+        "event_id": null
+      },
+      {
+        "designation": "2026 YO1",
+        "name": null,
+        "closest_at": "2026-12-23T18:43:14Z",
+        "time_uncertainty_minutes": 1.0,
+        "distance_km": 958652.0,
+        "distance_min_km": 955637.0,
+        "distance_max_km": 961667.0,
+        "distance_lunar": 2.49,
+        "speed_km_s": 5.99,
+        "diameter_min_m": 6.2,
+        "diameter_max_m": 14.0,
+        "size_source": "estimated",
+        "event_id": null
+      },
+      {
+        "designation": "2026 YG",
+        "name": null,
+        "closest_at": "2026-12-23T22:38:01Z",
+        "time_uncertainty_minutes": 1.0,
+        "distance_km": 3132148.0,
+        "distance_min_km": 3113960.0,
+        "distance_max_km": 3150335.0,
+        "distance_lunar": 8.15,
+        "speed_km_s": 7.43,
+        "diameter_min_m": 10.0,
+        "diameter_max_m": 22.0,
+        "size_source": "estimated",
+        "event_id": null
+      },
+      {
+        "designation": "2026 XJ9",
+        "name": null,
+        "closest_at": "2026-12-24T00:21:01Z",
+        "time_uncertainty_minutes": 2.0,
+        "distance_km": 5875559.0,
+        "distance_min_km": 5804250.0,
+        "distance_max_km": 5946864.0,
+        "distance_lunar": 15.29,
+        "speed_km_s": 7.48,
+        "diameter_min_m": 22.0,
+        "diameter_max_m": 49.0,
+        "size_source": "estimated",
+        "event_id": null
+      },
+      {
+        "designation": "2026 YO",
+        "name": null,
+        "closest_at": "2026-12-24T08:13:32Z",
+        "time_uncertainty_minutes": 3.0,
+        "distance_km": 7400428.0,
+        "distance_min_km": 7250067.0,
+        "distance_max_km": 7550787.0,
+        "distance_lunar": 19.25,
+        "speed_km_s": 19.98,
+        "diameter_min_m": 100.0,
+        "diameter_max_m": 230.0,
+        "size_source": "estimated",
+        "event_id": null
+      }
+    ],
+    "note": "A close approach is not an impact risk."
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "NASA JPL CNEOS",
+    "source_url": "https://cneos.jpl.nasa.gov/ca/",
+    "source_time": null,
+    "stale": false
+  }
+}

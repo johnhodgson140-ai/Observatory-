@@ -1,0 +1,210 @@
+[
+ {
+  "code": "T16",
+  "name": "Mauna Kea Observatories",
+  "place": "Hawaii, USA",
+  "lat": 19.826,
+  "lon": -155.4747,
+  "elevation_m": 4191
+ },
+ {
+  "code": "F51",
+  "name": "Haleakala Observatory",
+  "place": "Hawaii, USA",
+  "lat": 20.7072,
+  "lon": -156.2559,
+  "elevation_m": 3076
+ },
+ {
+  "code": "695",
+  "name": "Kitt Peak National Observatory",
+  "place": "Arizona, USA",
+  "lat": 31.9585,
+  "lon": -111.5947,
+  "elevation_m": 2071
+ },
+ {
+  "code": "G37",
+  "name": "Lowell Discovery Telescope",
+  "place": "Arizona, USA",
+  "lat": 34.7444,
+  "lon": -111.4222,
+  "elevation_m": 2349
+ },
+ {
+  "code": "675",
+  "name": "Palomar Observatory",
+  "place": "California, USA",
+  "lat": 33.3541,
+  "lon": -116.8625,
+  "elevation_m": 1705
+ },
+ {
+  "code": "705",
+  "name": "Apache Point Observatory",
+  "place": "New Mexico, USA",
+  "lat": 32.7806,
+  "lon": -105.8206,
+  "elevation_m": 2795
+ },
+ {
+  "code": "711",
+  "name": "McDonald Observatory",
+  "place": "Texas, USA",
+  "lat": 30.6715,
+  "lon": -104.0215,
+  "elevation_m": 2107
+ },
+ {
+  "code": "679",
+  "name": "San Pedro Mártir Observatory",
+  "place": "Mexico",
+  "lat": 31.0435,
+  "lon": -115.4633,
+  "elevation_m": 2828
+ },
+ {
+  "code": "309",
+  "name": "Paranal Observatory",
+  "place": "Chile",
+  "lat": -24.6272,
+  "lon": -70.4043,
+  "elevation_m": 2635
+ },
+ {
+  "code": "809",
+  "name": "La Silla Observatory",
+  "place": "Chile",
+  "lat": -29.2588,
+  "lon": -70.7337,
+  "elevation_m": 2343
+ },
+ {
+  "code": "304",
+  "name": "Las Campanas Observatory",
+  "place": "Chile",
+  "lat": -29.0145,
+  "lon": -70.6914,
+  "elevation_m": 2386
+ },
+ {
+  "code": "807",
+  "name": "Cerro Tololo Observatory",
+  "place": "Chile",
+  "lat": -30.1691,
+  "lon": -70.8059,
+  "elevation_m": 2389
+ },
+ {
+  "code": "X05",
+  "name": "Vera C. Rubin Observatory, Cerro Pachón",
+  "place": "Chile",
+  "lat": -30.2446,
+  "lon": -70.7494,
+  "elevation_m": 2694
+ },
+ {
+  "code": "Z18",
+  "name": "Roque de los Muchachos Observatory",
+  "place": "La Palma, Spain",
+  "lat": 28.7566,
+  "lon": -17.8919,
+  "elevation_m": 2325
+ },
+ {
+  "code": "954",
+  "name": "Teide Observatory",
+  "place": "Tenerife, Spain",
+  "lat": 28.2984,
+  "lon": -16.5094,
+  "elevation_m": 2365
+ },
+ {
+  "code": "493",
+  "name": "Calar Alto Observatory",
+  "place": "Spain",
+  "lat": 37.2235,
+  "lon": -2.5458,
+  "elevation_m": 2176
+ },
+ {
+  "code": "586",
+  "name": "Pic du Midi Observatory",
+  "place": "France",
+  "lat": 42.9365,
+  "lon": 0.1423,
+  "elevation_m": 2903
+ },
+ {
+  "code": "511",
+  "name": "Haute-Provence Observatory",
+  "place": "France",
+  "lat": 43.9318,
+  "lon": 5.7157,
+  "elevation_m": 641
+ },
+ {
+  "code": "A84",
+  "name": "TÜBİTAK National Observatory",
+  "place": "Türkiye",
+  "lat": 36.8252,
+  "lon": 30.3333,
+  "elevation_m": 2538
+ },
+ {
+  "code": "B31",
+  "name": "South African Astronomical Observatory, Sutherland",
+  "place": "South Africa",
+  "lat": -32.3756,
+  "lon": 20.8108,
+  "elevation_m": 1762
+ },
+ {
+  "code": "N51",
+  "name": "Indian Astronomical Observatory, Hanle",
+  "place": "India",
+  "lat": 32.7792,
+  "lon": 78.9646,
+  "elevation_m": 4474
+ },
+ {
+  "code": "O44",
+  "name": "Lijiang Observatory",
+  "place": "China",
+  "lat": 26.695,
+  "lon": 100.0297,
+  "elevation_m": 3248
+ },
+ {
+  "code": "327",
+  "name": "Xinglong Observatory",
+  "place": "China",
+  "lat": 40.3942,
+  "lon": 117.575,
+  "elevation_m": 867
+ },
+ {
+  "code": "344",
+  "name": "Bohyunsan Observatory",
+  "place": "South Korea",
+  "lat": 36.1648,
+  "lon": 128.9767,
+  "elevation_m": 1136
+ },
+ {
+  "code": "413",
+  "name": "Siding Spring Observatory",
+  "place": "Australia",
+  "lat": -31.2771,
+  "lon": 149.0661,
+  "elevation_m": 1172
+ },
+ {
+  "code": "474",
+  "name": "Mount John Observatory",
+  "place": "New Zealand",
+  "lat": -43.9874,
+  "lon": 170.465,
+  "elevation_m": 1026
+ }
+]

@@ -1,0 +1,10 @@
+{
+ "alert_type": "RETRACTION",
+ "time_created": "2025-07-20T02:48:10Z",
+ "superevent_id": "S250720j",
+ "urls": {
+  "gracedb": "https://gracedb.ligo.org/superevents/S250720j/view/"
+ },
+ "event": null,
+ "external_coinc": null
+}

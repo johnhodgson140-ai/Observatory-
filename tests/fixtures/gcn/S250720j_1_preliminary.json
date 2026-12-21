@@ -1,0 +1,39 @@
+{
+ "alert_type": "PRELIMINARY",
+ "time_created": "2025-07-20T02:16:55Z",
+ "superevent_id": "S250720j",
+ "urls": {
+  "gracedb": "https://gracedb.ligo.org/superevents/S250720j/view/"
+ },
+ "event": {
+  "significant": true,
+  "time": "2025-07-20T02:15:08.464Z",
+  "far": 3.014051e-05,
+  "instruments": [
+   "H1",
+   "L1"
+  ],
+  "group": "CBC",
+  "pipeline": "MBTA",
+  "search": "SSM",
+  "properties": {
+   "HasSSM": 1.0,
+   "HasNS": 0.88,
+   "HasMassGap": 0.12
+  },
+  "classification": {},
+  "duration": null,
+  "central_frequency": null,
+  "skymap": null
+ },
+ "external_coinc": {
+  "gcn_notice_id": 774670514,
+  "ivorn": "ivo://nasa.gsfc.gcn/Fermi#GBM_Gnd_Pos_2025-07-20T02:15:09.73_774670514_0-630",
+  "observatory": "Fermi",
+  "search": "GRB",
+  "time_difference": 1.27,
+  "time_coincidence_far": 1.8923836187214613e-09,
+  "time_sky_position_coincidence_far": 1.3980119311210162e-09,
+  "combined_skymap": null
+ }
+}

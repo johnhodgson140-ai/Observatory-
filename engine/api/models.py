@@ -315,22 +315,30 @@ class PassesData(Model):
     )
 
 
-# ---------------------------------------------------------------- stage 4 (DRAFT)
+# ---------------------------------------------------------------- stage 4
 
 
 class Approach(Model):
     designation: str
-    name: str | None
+    name: str | None = Field(description="Only a few asteroids have one")
     closest_at: Time
-    distance_km: float
-    distance_lunar: float
+    time_uncertainty_minutes: float | None
+    distance_km: float = Field(description="Between the centres of the asteroid and the Earth")
+    distance_min_km: float = Field(description="The nearest that fits the measurements (3 sigma)")
+    distance_max_km: float
+    distance_lunar: float = Field(description="1 is the Moon's average distance, 384,400 km")
     speed_km_s: float
     diameter_min_m: float | None
     diameter_max_m: float | None
+    size_source: Literal["measured", "estimated"] | None = Field(
+        description="estimated: a rough guess from its brightness"
+    )
     event_id: str | None
 
 
 class ApproachesData(Model):
+    since: Time
+    until: Time
     approaches: list[Approach]
     note: str
 
@@ -339,18 +347,24 @@ class Site(Model):
     name: str
     place: EarthPlace
     elevation_m: float
+    possible: bool = Field(description="High enough and dark there now. Look at the cloud too")
     score: Fraction
     reasons: list[str]
     object_altitude: float
     dark: bool
     cloud_percent: float | None
     cloud_forecast_for: Time | None
-    source_url: str
+    source_url: str = Field(description="Where the position of the observatory comes from")
 
 
 class SitesData(Model):
     object: str
-    sites: list[Site]
+    time: Time
+    sites: list[Site] = Field(description="Best first")
+    cloud_fetched_at: Time | None
+    cloud_credit: str | None = Field(description="Must be shown with cloud_credit_url")
+    cloud_credit_url: str | None
+    warnings: list[Warning_]
     note: str
 
 

@@ -40,7 +40,7 @@ def main() -> int:
         f"has run without stopping for {ran.total_seconds() / 3600:.1f} hours",
     )
     for source in health["sources"]:
-        fine = source["status"] in ("ok", "off") or source["name"] == "simbad"
+        fine = source["status"] in ("ok", "off") or source["name"] in ("simbad", "open_meteo")
         note = f" (last error: {source['last_error']} at {source['last_error_at']})"
         say(fine, f"{source['name']}: {source['status']}{note if source['last_error'] else ''}")
 

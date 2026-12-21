@@ -1,0 +1,566 @@
+{
+  "data": {
+    "object": "Jupiter",
+    "time": "2026-12-21T22:05:00Z",
+    "sites": [
+      {
+        "name": "Indian Astronomical Observatory, Hanle",
+        "place": {
+          "lat": 32.7792,
+          "lon": 78.9646,
+          "place": "India"
+        },
+        "elevation_m": 4474.0,
+        "possible": true,
+        "score": 0.35,
+        "reasons": [
+          "Jupiter is 69° up",
+          "the sky is fully dark",
+          "63% cloud is forecast"
+        ],
+        "object_altitude": 69.0,
+        "dark": true,
+        "cloud_percent": 63.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Xinglong Observatory",
+        "place": {
+          "lat": 40.3942,
+          "lon": 117.575,
+          "place": "China"
+        },
+        "elevation_m": 867.0,
+        "possible": true,
+        "score": 0.35,
+        "reasons": [
+          "Jupiter is 52° up",
+          "the sky is nearly dark",
+          "36% cloud is forecast"
+        ],
+        "object_altitude": 52.4,
+        "dark": true,
+        "cloud_percent": 36.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Haute-Provence Observatory",
+        "place": {
+          "lat": 43.9318,
+          "lon": 5.7157,
+          "place": "France"
+        },
+        "elevation_m": 641.0,
+        "possible": true,
+        "score": 0.12,
+        "reasons": [
+          "Jupiter is 15° up",
+          "the sky is fully dark",
+          "53% cloud is forecast"
+        ],
+        "object_altitude": 15.0,
+        "dark": true,
+        "cloud_percent": 53.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "TÜBİTAK National Observatory",
+        "place": {
+          "lat": 36.8252,
+          "lon": 30.3333,
+          "place": "Türkiye"
+        },
+        "elevation_m": 2538.0,
+        "possible": true,
+        "score": 0.06,
+        "reasons": [
+          "Jupiter is 34° up",
+          "the sky is fully dark",
+          "90% cloud is forecast"
+        ],
+        "object_altitude": 34.0,
+        "dark": true,
+        "cloud_percent": 90.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Lijiang Observatory",
+        "place": {
+          "lat": 26.695,
+          "lon": 100.0297,
+          "place": "China"
+        },
+        "elevation_m": 3248.0,
+        "possible": true,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is 72° up",
+          "the sky is fully dark",
+          "100% cloud is forecast"
+        ],
+        "object_altitude": 72.4,
+        "dark": true,
+        "cloud_percent": 100.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Bohyunsan Observatory",
+        "place": {
+          "lat": 36.1648,
+          "lon": 128.9767,
+          "place": "South Korea"
+        },
+        "elevation_m": 1136.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is 47° up",
+          "it is twilight there",
+          "73% cloud is forecast"
+        ],
+        "object_altitude": 46.6,
+        "dark": false,
+        "cloud_percent": 73.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Siding Spring Observatory",
+        "place": {
+          "lat": -31.2771,
+          "lon": 149.0661,
+          "place": "Australia"
+        },
+        "elevation_m": 1172.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is 16° up",
+          "it is daytime there",
+          "9% cloud is forecast"
+        ],
+        "object_altitude": 16.1,
+        "dark": false,
+        "cloud_percent": 9.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "South African Astronomical Observatory, Sutherland",
+        "place": {
+          "lat": -32.3756,
+          "lon": 20.8108,
+          "place": "South Africa"
+        },
+        "elevation_m": 1762.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is 12° up, which is too low",
+          "the sky is fully dark",
+          "26% cloud is forecast"
+        ],
+        "object_altitude": 11.5,
+        "dark": true,
+        "cloud_percent": 26.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Pic du Midi Observatory",
+        "place": {
+          "lat": 42.9365,
+          "lon": 0.1423,
+          "place": "France"
+        },
+        "elevation_m": 2903.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is 11° up, which is too low",
+          "the sky is fully dark",
+          "16% cloud is forecast"
+        ],
+        "object_altitude": 10.8,
+        "dark": true,
+        "cloud_percent": 16.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Calar Alto Observatory",
+        "place": {
+          "lat": 37.2235,
+          "lon": -2.5458,
+          "place": "Spain"
+        },
+        "elevation_m": 2176.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is 8° up, which is too low",
+          "the sky is fully dark",
+          "80% cloud is forecast"
+        ],
+        "object_altitude": 7.9,
+        "dark": true,
+        "cloud_percent": 80.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Mount John Observatory",
+        "place": {
+          "lat": -43.9874,
+          "lon": 170.465,
+          "place": "New Zealand"
+        },
+        "elevation_m": 1026.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "46% cloud is forecast"
+        ],
+        "object_altitude": -4.2,
+        "dark": false,
+        "cloud_percent": 46.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Teide Observatory",
+        "place": {
+          "lat": 28.2984,
+          "lon": -16.5094,
+          "place": "Tenerife, Spain"
+        },
+        "elevation_m": 2365.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "the sky is fully dark",
+          "43% cloud is forecast"
+        ],
+        "object_altitude": -5.8,
+        "dark": true,
+        "cloud_percent": 43.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Roque de los Muchachos Observatory",
+        "place": {
+          "lat": 28.7566,
+          "lon": -17.8919,
+          "place": "La Palma, Spain"
+        },
+        "elevation_m": 2325.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "the sky is fully dark",
+          "6% cloud is forecast"
+        ],
+        "object_altitude": -6.8,
+        "dark": true,
+        "cloud_percent": 6.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Haleakala Observatory",
+        "place": {
+          "lat": 20.7072,
+          "lon": -156.2559,
+          "place": "Hawaii, USA"
+        },
+        "elevation_m": 3076.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "67% cloud is forecast"
+        ],
+        "object_altitude": -18.5,
+        "dark": false,
+        "cloud_percent": 67.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Mauna Kea Observatories",
+        "place": {
+          "lat": 19.826,
+          "lon": -155.4747,
+          "place": "Hawaii, USA"
+        },
+        "elevation_m": 4191.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "30% cloud is forecast"
+        ],
+        "object_altitude": -19.6,
+        "dark": false,
+        "cloud_percent": 30.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Palomar Observatory",
+        "place": {
+          "lat": 33.3541,
+          "lon": -116.8625,
+          "place": "California, USA"
+        },
+        "elevation_m": 1705.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "77% cloud is forecast"
+        ],
+        "object_altitude": -37.7,
+        "dark": false,
+        "cloud_percent": 77.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Lowell Discovery Telescope",
+        "place": {
+          "lat": 34.7444,
+          "lon": -111.4222,
+          "place": "Arizona, USA"
+        },
+        "elevation_m": 2349.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "40% cloud is forecast"
+        ],
+        "object_altitude": -38.6,
+        "dark": false,
+        "cloud_percent": 40.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "San Pedro Mártir Observatory",
+        "place": {
+          "lat": 31.0435,
+          "lon": -115.4633,
+          "place": "Mexico"
+        },
+        "elevation_m": 2828.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "87% cloud is forecast"
+        ],
+        "object_altitude": -40.3,
+        "dark": false,
+        "cloud_percent": 87.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Kitt Peak National Observatory",
+        "place": {
+          "lat": 31.9585,
+          "lon": -111.5947,
+          "place": "Arizona, USA"
+        },
+        "elevation_m": 2071.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "3% cloud is forecast"
+        ],
+        "object_altitude": -41.0,
+        "dark": false,
+        "cloud_percent": 3.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Apache Point Observatory",
+        "place": {
+          "lat": 32.7806,
+          "lon": -105.8206,
+          "place": "New Mexico, USA"
+        },
+        "elevation_m": 2795.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "13% cloud is forecast"
+        ],
+        "object_altitude": -42.1,
+        "dark": false,
+        "cloud_percent": 13.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "McDonald Observatory",
+        "place": {
+          "lat": 30.6715,
+          "lon": -104.0215,
+          "place": "Texas, USA"
+        },
+        "elevation_m": 2107.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "50% cloud is forecast"
+        ],
+        "object_altitude": -44.5,
+        "dark": false,
+        "cloud_percent": 50.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Vera C. Rubin Observatory, Cerro Pachón",
+        "place": {
+          "lat": -30.2446,
+          "lon": -70.7494,
+          "place": "Chile"
+        },
+        "elevation_m": 2694.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "70% cloud is forecast"
+        ],
+        "object_altitude": -63.9,
+        "dark": false,
+        "cloud_percent": 70.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Cerro Tololo Observatory",
+        "place": {
+          "lat": -30.1691,
+          "lon": -70.8059,
+          "place": "Chile"
+        },
+        "elevation_m": 2389.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "33% cloud is forecast"
+        ],
+        "object_altitude": -64.0,
+        "dark": false,
+        "cloud_percent": 33.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "La Silla Observatory",
+        "place": {
+          "lat": -29.2588,
+          "lon": -70.7337,
+          "place": "Chile"
+        },
+        "elevation_m": 2343.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "60% cloud is forecast"
+        ],
+        "object_altitude": -64.5,
+        "dark": false,
+        "cloud_percent": 60.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Las Campanas Observatory",
+        "place": {
+          "lat": -29.0145,
+          "lon": -70.6914,
+          "place": "Chile"
+        },
+        "elevation_m": 2386.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "97% cloud is forecast"
+        ],
+        "object_altitude": -64.6,
+        "dark": false,
+        "cloud_percent": 97.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      },
+      {
+        "name": "Paranal Observatory",
+        "place": {
+          "lat": -24.6272,
+          "lon": -70.4043,
+          "place": "Chile"
+        },
+        "elevation_m": 2635.0,
+        "possible": false,
+        "score": 0.0,
+        "reasons": [
+          "Jupiter is below the horizon",
+          "it is daytime there",
+          "23% cloud is forecast"
+        ],
+        "object_altitude": -66.5,
+        "dark": false,
+        "cloud_percent": 23.0,
+        "cloud_forecast_for": "2026-12-21T22:00:00Z",
+        "source_url": "https://ssd.jpl.nasa.gov/horizons/"
+      }
+    ],
+    "cloud_fetched_at": "2026-12-21T22:05:00Z",
+    "cloud_credit": "Weather data by Open-Meteo.com (CC BY 4.0)",
+    "cloud_credit_url": "https://open-meteo.com/",
+    "warnings": [],
+    "note": "Places with a good view, worked out from the sky and the weather. This engine cannot control or book any telescope."
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Engine calculation using NASA JPL DE440s and Open-Meteo's cloud forecast",
+    "source_url": "https://open-meteo.com/",
+    "source_time": null,
+    "stale": false
+  }
+}

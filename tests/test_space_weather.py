@@ -56,7 +56,8 @@ def engine(tmp_path: Path, at: Clock, web: FakeInternet, ephemeris: Path) -> Ite
 
 
 def events(engine: Engine, **filters: Any) -> list[Event]:
-    return engine.events.page(limit=500, **filters)[0]
+    found = engine.events.page(limit=500, **filters)[0]
+    return [e for e in found if e.source != "NASA JPL CNEOS"]
 
 
 def send(engine: Engine, *texts: str) -> None:
@@ -419,6 +420,10 @@ def test_a_whole_day_with_a_bad_connection(engine: Engine, web: FakeInternet, at
     assert web.calls["/products/noaa-planetary-k-index.json"] <= 24 * 4 + 25
     assert all(s.health().last_success for s in regular)
     assert summary(engine)[1:] == EXPECTED and len(events(engine)) == 6
-    kinds = Counter(c.kind for c in engine.events.changes_after(0))
+    changes = engine.events.changes_after(0, limit=1000)
+    kinds = Counter(c.kind for c in changes if c.event.source == "NOAA SWPC")
+    others = Counter(c.kind for c in changes if c.event.source != "NOAA SWPC")
+    assert set(others) == {"created"}, "JPL's lists did not change"
+    assert web.calls["/fireball.api"] < 10 and web.calls["/cad.api"] < 10
     # The three updates are real: NOAA revised three of its storm watches.
     assert kinds == {"created": 6, "updated": 3}, "no false changes in a whole day"
