@@ -5,11 +5,12 @@ rise and set, and what is worth looking at tonight, and answers questions throug
 screens of its own. The Atlas app will provide those.
 
 **Built so far:** stage 1, the sky, stage 2, the live Sun, stage 3, satellites,
-stage 4, fireballs, asteroids, cosmic alerts and observing sites, and stage 5, solar radio. See `CHANGELOG.md`.
+stage 4, fireballs, asteroids, cosmic alerts and observing sites, stage 5, solar radio, and stage 6,
+public archives and your own photos. See `CHANGELOG.md`.
 
 ## Set it up
 
-You need about 500 MB of free space, plus room for pictures of the Sun (see below). No graphics card is needed.
+You need about 700 MB of free space, plus room for pictures (see below). No graphics card is needed.
 Only cosmic alerts need an account, which is free and optional.
 
 1. **Install uv**, the tool that fetches Python and everything else.
@@ -90,6 +91,26 @@ Treat the secret like a password. Do not paste it into a chat, not even with an 
 that has not been used for 30 days. LIGO, Virgo and KAGRA plan to restart in January 2027, so expect no
 gravitational waves before then. The other kinds can be quiet for days, which is not a fault.
 
+- <http://127.0.0.1:8787/api/v1/archive/images?object=M57>: Hubble and Webb pictures of the Ring Nebula.
+  The first time, `searches` says `searching`. Reload after a minute. Copy any `preview_url` after
+  `http://127.0.0.1:8787` to see the picture
+- <http://127.0.0.1:8787/api/v1/archive/photos>: your own photos
+
+## Your own photos
+
+1. Ask [MicroObservatory](https://waps.cfa.harvard.edu/microobservatory/) or
+   [telescope.org](https://www.telescope.org/) for a picture on their own website, and download it. The
+   engine never contacts either of them. MicroObservatory keeps pictures for about four weeks.
+2. Put the file in the `my_photos` folder, which the engine makes inside the project folder. FITS, JPEG,
+   PNG, TIFF and GIF files work. MicroObservatory's FITS files are best, so keep their names: the name
+   holds the date and the object.
+3. Wait about two minutes, then open `/archive/photos`. `unreadable` lists files that cannot be opened.
+4. **If `object` is wrong or `null`**, put the file in a folder with the object's name, such as
+   `my_photos/M42/`. Atlas can also set it, and what is set there always wins.
+
+Your files are only ever read. Small copies for showing go in `data/`. A place saved in a phone picture
+is never read, and is not in the copy.
+
 ### The 24-hour check
 
 Leave the engine running for a day, and stop the PC going to sleep. Then open a second window in the
@@ -108,6 +129,10 @@ After 7 days only one a day is kept. The total never goes over `max_gb`. Change 
 Solar radio adds about 35 MB a day. Spectra are kept for 30 days, and ones with a possible burst for
 longer, within `radio_max_gb`.
 
+Small copies of archive pictures are about 0.3 MB each, up to 12 for each object you look at. They stay
+under `archive_max_gb`, and the ones not looked at for longest go first. Full-size files are never
+downloaded: `file_url` is a link for you to follow.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -120,6 +145,7 @@ longer, within `radio_max_gb`.
 | `nasa_gcn` is `blocked` | NASA refused the key. Check `.env` or make a new key, then run `uv run observatory-engine --unblock nasa_gcn` and start again |
 | `nasa_gcn` says it could not be reached | Your network may block port 9092, which GCN needs for outgoing connections |
 | `flaresense` is `off` | The detector is not installed. See above. Everything else still works |
+| An archive search says `failed` | The archive did not answer. The engine waits and tries again when you next ask. Older results still show |
 | `config.toml needs fixing` | The message names the setting |
 
 To start again from nothing, stop the engine and delete the `data` folder.

@@ -17,6 +17,11 @@
 | e-CALLISTO, `soleil.i4ds.ch` | Solar radio spectra | Every 15 minutes, only new daytime files from the chosen receivers, one at a time | Credit: Institute for Data Science FHNW Brugg/Windisch, Switzerland. DOI `10.48322/wy0b-tq35`. Free to use. **Its [policy](https://www.e-callisto.org/Data/data.html) says the station's host should be contacted before its data is used**, and that the lead scientist expects to be a co-author of any publication |
 | e-CALLISTO burst lists, `soleil.i4ds.ch` | Confirming bursts | Every 12 hours, only when changed | As above |
 | [FlareSense v2 model](https://huggingface.co/i4ds/flaresense-v2), revision `bb7baa72` | Finding possible bursts | Fetched once, and its SHA-256 is checked | i4Ds, FHNW. **MIT**, as stated on its Hugging Face page. [Paper](https://arxiv.org/abs/2607.26014). Its [GitHub code](https://github.com/i4Ds/FlareSense-v2) (`468a6e60`) **has no licence file**, so nothing was copied from it |
+| MAST, Space Telescope Science Institute, `mast.stsci.edu` | Hubble and Webb images | Only when asked for an object. Kept for 30 days | **CC0**, "Per NASA policy" ([terms](https://archive.stsci.edu/publishing/data-use)). MAST asks for the mission and STScI to be credited, and for papers to say so |
+| ESO Science Archive, `archive.eso.org` | Images from ESO's telescopes in Chile | As above, one preview for each object | **CC BY 4.0**. Each image's `credit` names ESO, the lead scientist and the programme ([policy](https://archive.eso.org/cms/eso-data-access-policy.html)). At most five downloads at once; the engine makes one |
+| MicroObservatory, Center for Astrophysics, Harvard & Smithsonian | My own photos | **Never contacted.** I fetch them myself | "© Copyright 2026 Smithsonian Institution. All Rights Reserved." Its `robots.txt` asks programs to stay away |
+| telescope.org, The Open University | My own photos | **Never contacted** | Personal, non-commercial use only |
+| Astroquery, Pillow | Asking the archives, making previews | Installed packages | BSD-3-Clause, MIT-CMU |
 | PyTorch and torchvision, Matplotlib | Running the model, drawing | Installed packages | BSD-style licences |
 | JPL Horizons' observatory list, from the Minor Planet Center | `engine/astro/data/observatories.json` | Bundled | Credit: NASA/JPL, IAU Minor Planet Center. Rebuilt with `scripts/build_sites.py` |
 
@@ -40,8 +45,14 @@ alerts in NASA's `gcn-schema`.
 - GCN stopped sending VOEvent messages over its old protocol in April 2026. IceCube and SNEWS alerts now
   use its new JSON layout, which this engine reads.
 
+- MAST's search by position took more than three minutes for the Orion Nebula. The engine now asks its
+  quick lists of observations for the projects first, and then for their pictures.
+- Astroquery returns an empty table when ESO refuses a question, so the engine reads ESO's own error.
+
 ## Not tested against the real thing
 
+- **Files from MicroObservatory and telescope.org.** Neither wants programs to fetch them, so none was
+  downloaded. MicroObservatory's file names are real ones from its public list. The files are made up.
 - **Open-Meteo** refused the test computer, whose shared address had used up its daily limit. The code
   follows its documentation, and is tested with a made-up reply.
 - **GCN's live connection** needs an account. It is tested with the real client and a stand-in server, and

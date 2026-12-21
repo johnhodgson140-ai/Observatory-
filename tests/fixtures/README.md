@@ -15,6 +15,8 @@ Real replies, saved on 21 December 2026:
   Switzerland. `scores.json` has the real FlareSense model's scores for them
 - `callisto/e-CALLISTO_2026_*.txt`: its published burst lists for November and December
 - `open_meteo/made_up_reply.json`: **made up**, in the documented layout
+- `archives/`: search results from MAST and ESO with only the columns used. The Jupiter list has one row
+  for each target name. The pictures and photos in the tests are made up
 - `sdo/latest_1024_0193.jpg`: courtesy of NASA/SDO and the AIA, EVE, and HMI science teams
 
 **Not real:** `noaa/flares_with_made_up_m_class.json` is the real 7-day list with one invented M2.1

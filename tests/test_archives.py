@@ -111,7 +111,9 @@ def test_projects() -> None:
 
 def test_inside() -> None:
     square = "POLYGON 10 10 12 10 12 12 10 12"
-    assert inside(square, 11, 11) and not inside(square, 13, 11) and not inside(square, 11, 9)
+    assert inside(square, 11, 11)
+    for ra, dec in ((13, 11), (9, 11), (11, 9), (11, 13)):
+        assert not inside(square, ra, dec), (ra, dec)
     assert inside("POLYGON ICRS 359 -1 1 -1 1 1 359 1", 0, 0), "across 0 degrees"
     assert inside(f"UNION J2000 (POLYGON J2000 1 1 2 1 2 2 1 2 {square})", 11, 11)
     assert not inside("", 1, 1) and not inside("CIRCLE 1 1 1", 1, 1)

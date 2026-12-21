@@ -3,7 +3,7 @@
 Base address: `http://127.0.0.1:8787/api/v1`. It only answers on this PC. The exact shapes are in
 `contract/openapi.json`, with an example of each in `contract/examples/`.
 
-Browsers may only read it from addresses listed under `allowed_origins` in `config.toml`.
+Browsers may only use it from addresses listed under `allowed_origins` in `config.toml`.
 
 ## Working now
 
@@ -24,6 +24,10 @@ Browsers may only read it from addresses listed under `allowed_origins` in `conf
 | `GET /sites/best?object=` | 26 big observatories, best first, for right now. Works without a location |
 | `GET /radio/spectrograms?station=&since=&limit=` | Solar radio spectra, newest first. The last 24 hours unless `since` is given. `station` is a name (`GLASGOW`) or a receiver (`GLASGOW_01`). `limit` is 1 to 500, default 100. Works without a location |
 | `GET /radio/spectrograms/{id}/image` | A PNG, 1500 by 625, with time and frequency axes. It never changes |
+| `GET /archive/images?object=` | My own photos of it, then public archive images. Always answers at once. Works without a location |
+| `GET /archive/images/{id}/preview` | A JPEG, at most 1600 pixels a side |
+| `GET /archive/photos?untagged=` | Every photo in my folder, and files that cannot be read. `untagged=true` gives only those with no known object |
+| `POST /archive/photos/{id}/tag` | Say what a photo shows. JSON: `{"object": "M57", "telescope": null}`. `{}` removes the tag. Replies with the photo |
 | `GET /stream` | Live updates, described below |
 
 Everything else in the contract is described as a draft and returns 404 `not_available_yet`.
@@ -93,6 +97,23 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
   `source_url` still leads to the original file.
 - Credit e-CALLISTO, using `meta.source`, wherever a picture is shown.
 
+### Archive images and my photos
+
+- **`searches`** has one entry for each archive. While any `status` is `searching`, ask again every few
+  seconds. A search usually takes under a minute. `failed` has a reason in `message`, and older results
+  are still in `images`. `not_searched` means the archive does not suit the object: only MAST covers
+  planets, and neither covers the Moon or Sun. Results are kept for 30 days.
+- **An empty `images` means nothing was found only when every status is `done`.**
+- **`origin`** is `mine` or `archive`. My photos come first.
+- **These are past observations. Never call them live.** Always show `taken_at`, `credit` and `licence`.
+  `taken_at` is `null` when the file does not say, so show "date unknown".
+- **`preview_url`** can be `null`. For the European Southern Observatory only the first image has one.
+- **`colour`** pictures are made by software from several filters, so they are not what an eye would see.
+  They are less polished than the pictures in press releases.
+- **`object_from`** says how a photo's object is known: `you`, `folder`, `file` or `file_name`. `null`
+  means unknown, so ask the user. `object_text` is what the file itself says.
+- `file_url` leads to the full file at the archive, which can be several GB. Never fetch it by itself.
+
 ### Events
 
 - **An event keeps its `id` for good.** When NOAA revises something, the same event changes.
@@ -150,6 +171,7 @@ If no heartbeat comes for 60 seconds, treat the connection as lost. See `contrac
 | 404 | `not_available_yet` | Belongs to a later stage |
 | 404 | `group_not_found`, `satellite_not_found` | Not one of the groups in `config.toml`, or not in any of them |
 | 404 | `station_not_found` | Not collected. `suggestions` lists the receivers in `config.toml` |
+| 404 | `photo_not_found` | No such photo, or no picture for it |
 | 404 | `event_not_found`, `image_not_found` | No such event or picture |
 | 404 | `not_found` | No such address |
 | 503 | `location_not_set` | `config.toml` has no latitude and longitude |

@@ -59,6 +59,8 @@ def plain(value: Any) -> str | None:
 
 
 def number(value: Any) -> float | None:
+    if plain(value) is None:
+        return None
     try:
         out = float(value)
     except (TypeError, ValueError):

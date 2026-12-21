@@ -102,6 +102,23 @@
 - **A candidate missing from the list stays a candidate**, because the list is not complete either.
 - **Files on disk are named by the engine**, never by the name on the server.
 
+## Stage 6
+
+- **`/archive/images` never waits.** A search can take a minute, so the reply says `searching` and has
+  what is known so far.
+- **Results are varied on purpose**: up to four each from Hubble and Webb, from different cameras and
+  projects, colour first. The longest exposures alone would often be one picture four times.
+- **A picture must contain the object**, using its outline, not only be near it.
+- **ESO has one preview for each object**, because it has no ready-made ones and each needs a cut-out of
+  about 16 MB. Its ALMA data is left out, because it needs expert processing to be seen.
+- **Only links to full files.** They can be several GB, so nothing near 500 MB is ever downloaded.
+- **A photo is known by its contents**, so renaming or moving it keeps its tag.
+- **The object comes from my tag, then the folder name, then the file, then its name.** A name that could
+  mean two things is left as unknown.
+- **No date is made up.** A date alone, with no time, does not count, and nor does the date the file was
+  saved.
+- **Tagging needs a JSON request**, so an unrelated web page cannot change tags.
+
 ## Decided early for stage 7
 
 - **Jarvis will use the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):

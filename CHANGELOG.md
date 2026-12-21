@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0: stage 6, archives and my own photos
+
+- `/archive/images`, with previews, from Hubble, Webb and the European Southern Observatory
+- `/archive/photos`, from a folder you choose, and `/archive/photos/{id}/tag`
+- New settings: `[photos]`, `mast` and `eso` under `[sources]`, and `archive_max_gb` under `[storage]`
+
+Contract changes to stage 6, which was a draft until now:
+
+- Images have `taken_until`, `instrument`, `filters`, `exposure_seconds`, `colour` and `file_url`
+- The reply has `searches` and `note`
+- New endpoints for previews, photos and tags
+- New error code `photo_not_found`
+
 ## 0.5.0: stage 5, solar radio
 
 - `/radio/spectrograms` and `/radio/spectrograms/{id}/image`
