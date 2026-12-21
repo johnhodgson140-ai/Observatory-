@@ -1,0 +1,403 @@
+"""The shared contract as code. Models marked DRAFT belong to stages not built yet."""
+
+from datetime import UTC, datetime
+from typing import Annotated, Any, Generic, Literal, TypeVar
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PlainSerializer
+
+T = TypeVar("T")
+
+
+def _utc(value: datetime) -> str:
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+Time = Annotated[AwareDatetime, PlainSerializer(_utc, return_type=str, when_used="json")]
+Fraction = Annotated[float, Field(ge=0, le=1)]
+Ra = Annotated[float, Field(ge=0, lt=360, description="Right ascension, ICRS, degrees")]
+Dec = Annotated[float, Field(ge=-90, le=90, description="Declination, ICRS, degrees")]
+Azimuth = Annotated[float, Field(ge=0, lt=360, description="North 0, east 90")]
+Lat = Annotated[float, Field(ge=-90, le=90)]
+Lon = Annotated[float, Field(ge=-180, le=180, description="Positive east")]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Meta(Model):
+    generated_at: Time
+    source: str | None
+    source_url: str | None
+    source_time: Time | None = Field(description="Time of the newest source data, if any")
+    stale: bool
+
+
+class Reply(Model, Generic[T]):
+    data: T
+    meta: Meta
+
+
+class ErrorBody(Model):
+    code: str
+    message: str
+    suggestions: list[str]
+
+
+class ErrorReply(Model):
+    error: ErrorBody
+
+
+# ---------------------------------------------------------------- stage 1
+
+
+class SourceHealth(Model):
+    name: str
+    title: str
+    status: Literal["ok", "waiting", "error", "blocked", "off"]
+    last_success: Time | None
+    last_error_at: Time | None
+    last_error: str | None
+    next_check: Time | None
+
+
+class HealthData(Model):
+    version: str
+    stage: int
+    status: Literal["ok", "degraded"]
+    location_set: bool
+    started_at: Time
+    sources: list[SourceHealth]
+
+
+class SearchResult(Model):
+    name: str = Field(description="Use this in /objects/{name}")
+    matched: str = Field(description="The name or alias that matched")
+    type: str
+    designations: list[str]
+    constellation: str | None = Field(description="Three-letter abbreviation")
+    magnitude: float | None
+
+
+class SearchData(Model):
+    query: str
+    results: list[SearchResult]
+
+
+class Warning_(Model):
+    code: str
+    message: str
+
+
+class Highest(Model):
+    time: Time
+    altitude: float
+
+
+class ObjectData(Model):
+    name: str
+    type: str
+    designations: list[str]
+    aliases: list[str]
+    constellation: str | None
+    origin: Literal["built-in", "simbad"]
+    time: Time = Field(description="The moment all positions below are for")
+    ra: Ra
+    dec: Dec
+    altitude: float = Field(description="Degrees above the horizon, without refraction")
+    azimuth: Azimuth
+    distance_au: float | None
+    above_horizon: bool
+    dark_enough: bool
+    observable_now: bool = Field(description="Up, dark enough and not near the Sun")
+    visibility: Literal["rises_and_sets", "always_up", "never_rises"]
+    next_rise: Time | None
+    next_highest: Highest | None
+    next_set: Time | None
+    sun_altitude: float
+    sun_separation: float
+    moon_separation: float | None = Field(description="null for the Moon itself")
+    moon_illumination: Fraction
+    magnitude: float | None = Field(description="Smaller is brighter")
+    magnitude_band: str | None
+    size_arcmin: float | None
+    warnings: list[Warning_]
+
+
+class DarknessData(Model):
+    sunset: Time | None
+    sunrise: Time | None
+    nautical_dusk: Time | None
+    nautical_dawn: Time | None
+    astronomical_dusk: Time | None
+    astronomical_dawn: Time | None
+    dark_from: Time | None = Field(description="null if it never gets dark enough")
+    dark_until: Time | None
+    dark_sun_altitude: float
+
+
+class MoonData(Model):
+    illumination: Fraction
+    phase: str
+    next_rise: Time | None
+    next_set: Time | None
+
+
+class TonightObject(Model):
+    name: str
+    type: str
+    designations: list[str]
+    constellation: str | None
+    ra: Ra
+    dec: Dec
+    score: Fraction
+    reason: str
+    best_time: Time
+    best_altitude: float
+    best_azimuth: Azimuth
+    magnitude: float | None
+    moon_separation: float | None
+
+
+class TonightData(Model):
+    darkness: DarknessData
+    moon: MoonData
+    objects: list[TonightObject]
+    note: str | None
+
+
+# ---------------------------------------------------------------- stage 2 (DRAFT)
+
+
+class EarthPlace(Model):
+    lat: Lat
+    lon: Lon
+    place: str | None
+
+
+class SkyPlace(Model):
+    ra: Ra
+    dec: Dec
+    error_radius: float | None
+
+
+class Event(Model):
+    id: str
+    domain: Literal["sky", "ocean", "wild"]
+    type: str
+    title: str
+    summary: str
+    status: Literal["candidate", "confirmed", "retracted"]
+    started_at: Time | None
+    peak_at: Time | None
+    ended_at: Time | None
+    detected_at: Time
+    earth: EarthPlace | None
+    sky: SkyPlace | None
+    excitement: Fraction
+    excitement_reasons: list[str]
+    favourite: bool
+    source: str
+    source_url: str | None
+    details: dict[str, Any]
+
+
+class EventsData(Model):
+    events: list[Event]
+    next_cursor: str | None
+
+
+class SunImage(Model):
+    wavelength: str
+    title: str
+    image_url: str
+    image_time: Time | None = Field(description="null unless really known")
+    fetched_at: Time
+    credit: str
+
+
+class Xray(Model):
+    level: float = Field(description="Watts per square metre, 0.1 to 0.8 nm")
+    flare_class: str
+    observed_at: Time
+
+
+class Kp(Model):
+    value: float
+    observed_at: Time
+
+
+class SunData(Model):
+    images: list[SunImage]
+    flares: list[Event]
+    xray: Xray | None
+    kp: Kp | None
+
+
+# ---------------------------------------------------------------- stage 3 (DRAFT)
+
+
+class SatelliteNow(Model):
+    norad_id: int
+    name: str
+    lat: Lat
+    lon: Lon
+    altitude_km: float
+    speed_km_s: float
+    sunlit: bool
+    orbit_epoch: Time
+    orbit_age_hours: float
+    orbit_stale: bool
+
+
+class SatellitesData(Model):
+    group: str
+    time: Time
+    satellites: list[SatelliteNow]
+
+
+class TrackPoint(Model):
+    time: Time
+    lat: Lat
+    lon: Lon
+    altitude_km: float
+
+
+class TrackData(Model):
+    norad_id: int
+    name: str
+    points: list[TrackPoint]
+
+
+class PassPoint(Model):
+    time: Time
+    altitude: float
+    azimuth: Azimuth
+
+
+class SatellitePass(Model):
+    start: PassPoint
+    highest: PassPoint
+    end: PassPoint
+    event_id: str | None
+
+
+class PassesData(Model):
+    norad_id: int
+    name: str
+    passes: list[SatellitePass]
+
+
+# ---------------------------------------------------------------- stage 4 (DRAFT)
+
+
+class Approach(Model):
+    designation: str
+    name: str | None
+    closest_at: Time
+    distance_km: float
+    distance_lunar: float
+    speed_km_s: float
+    diameter_min_m: float | None
+    diameter_max_m: float | None
+    event_id: str | None
+
+
+class ApproachesData(Model):
+    approaches: list[Approach]
+    note: str
+
+
+class Site(Model):
+    name: str
+    place: EarthPlace
+    elevation_m: float
+    score: Fraction
+    reasons: list[str]
+    object_altitude: float
+    dark: bool
+    cloud_percent: float | None
+    cloud_forecast_for: Time | None
+    source_url: str
+
+
+class SitesData(Model):
+    object: str
+    sites: list[Site]
+    note: str
+
+
+# ---------------------------------------------------------------- stage 5 (DRAFT)
+
+
+class Spectrogram(Model):
+    id: str
+    station: str
+    started_at: Time
+    ended_at: Time
+    frequency_min_mhz: float
+    frequency_max_mhz: float
+    image_url: str
+    source_url: str
+    event_ids: list[str]
+
+
+class SpectrogramsData(Model):
+    spectrograms: list[Spectrogram]
+
+
+# ---------------------------------------------------------------- stage 6 (DRAFT)
+
+
+class ArchiveImage(Model):
+    id: str
+    origin: Literal["mine", "archive"]
+    object: str
+    title: str
+    taken_at: Time | None
+    telescope: str | None
+    credit: str
+    licence: str | None
+    preview_url: str | None
+    source_url: str | None
+
+
+class ArchiveData(Model):
+    object: str
+    images: list[ArchiveImage]
+
+
+# ---------------------------------------------------------------- stage 7 (DRAFT)
+
+
+class AskRequest(Model):
+    question: str = Field(min_length=1, max_length=1000)
+
+
+class Citation(Model):
+    title: str
+    event_id: str | None
+    url: str | None
+
+
+class AskData(Model):
+    question: str
+    answer: str
+    answered: bool = Field(description="false when the engine has no data to answer from")
+    citations: list[Citation]
+
+
+class ReportRequest(Model):
+    title: str | None = Field(None, max_length=200)
+    since: Time
+    until: Time
+
+
+class ReportData(Model):
+    id: str
+    title: str
+    status: Literal["pending", "ready", "failed"]
+    created_at: Time
+    since: Time
+    until: Time
+    pdf_url: str | None

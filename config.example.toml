@@ -1,0 +1,45 @@
+# Copy this file to config.toml, then change the values you need.
+# config.toml is never put into Git, so your location stays private.
+
+[location]
+# Remove the # from both lines and fill in your own numbers, in decimal degrees.
+# North is positive. East is positive, so most of the UK has a NEGATIVE longitude.
+# latitude =
+# longitude =
+elevation_m = 0
+time_zone = "Europe/London"
+
+[api]
+port = 8787
+# The exact address your browser shows for Atlas, for example "http://localhost:5173".
+allowed_origins = []
+
+[sky]
+# "Dark enough" means the Sun is at least this far below the horizon.
+# -12 is a good general setting. -18 is fully dark, but never happens in a UK midsummer.
+dark_sun_altitude = -12
+# Warn about anything closer to the Sun than this, in degrees.
+sun_warning_degrees = 20
+# Ignore objects lower than this in "tonight". Raise it if you have tall trees or houses.
+minimum_altitude = 15
+faintest_magnitude = 10
+tonight_limit = 20
+tonight_max_stars = 5
+
+[sources]
+# Online name lookup for objects that are not in the built-in list.
+simbad = true
+
+# The settings below are checked now, but only used from stage 2 onwards.
+[favourites]
+event_types = []
+objects = []
+
+[alerts]
+minimum_flare_class = "M1.0"
+minimum_kp = 5
+
+[storage]
+data_dir = "data"
+max_gb = 10
+image_days = 7

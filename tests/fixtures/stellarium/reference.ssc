@@ -1,0 +1,16 @@
+core.setTimeRate(0);
+var locs=[["Greenwich",51.4769,0.0005,46],["Sydney",-33.8688,151.2093,30]];
+var times=["2026-01-15T22:00:00","2026-03-20T18:30:00","2026-12-21T22:00:00"];
+var objs=["HIP 32349","M42","Moon","Jupiter"];
+for (var i=0;i<locs.length;i++){
+ core.setObserverLocation(locs[i][2],locs[i][1],locs[i][3],0,locs[i][0],"Earth");
+ core.wait(0.3);
+ for (var j=0;j<times.length;j++){
+  core.setDate(times[j],"utc"); core.wait(0.3);
+  for (var k=0;k<objs.length;k++){
+   var m=core.getObjectInfo(objs[k]);
+   core.output("REF|"+locs[i][0]+"|"+times[j]+"|"+objs[k]+"|"+core.mapToString(m).replace(/\n/g," "));
+  }
+ }
+}
+core.quitStellarium();

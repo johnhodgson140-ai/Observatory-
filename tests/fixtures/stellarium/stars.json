@@ -1,0 +1,150 @@
+{
+ "source": "Stellarium 23.4 (Ubuntu package 23.4-2build3), run on 2026-12-21 with reference.ssc and time_zone = UTC",
+ "note": "Altitude and azimuth are Stellarium's 'geometric' values, without refraction. Rise, transit and set are hours after 00:00 UTC on the date given.",
+ "values": [
+  {
+   "site": "greenwich",
+   "time": "2026-01-15T22:00:00Z",
+   "object": "Sirius",
+   "ra": 101.288325,
+   "dec": -16.726638,
+   "altitude": 20.313361,
+   "azimuth": 163.433834,
+   "rise_hours": 18.50389,
+   "transit_hours": 23.07778,
+   "set_hours": 3.7175
+  },
+  {
+   "site": "greenwich",
+   "time": "2026-01-15T22:00:00Z",
+   "object": "M42",
+   "ra": 83.82708,
+   "dec": -5.39234,
+   "altitude": 33.138708,
+   "azimuth": 181.446801,
+   "rise_hours": 16.32583,
+   "transit_hours": 21.91889,
+   "set_hours": 3.57778
+  },
+  {
+   "site": "greenwich",
+   "time": "2026-03-20T18:30:00Z",
+   "object": "Sirius",
+   "ra": 101.283658,
+   "dec": -16.729068,
+   "altitude": 21.580863,
+   "azimuth": 174.053143,
+   "rise_hours": 14.31,
+   "transit_hours": 18.88389,
+   "set_hours": 23.45778
+  },
+  {
+   "site": "greenwich",
+   "time": "2026-03-20T18:30:00Z",
+   "object": "M42",
+   "ra": 83.821643,
+   "dec": -5.393854,
+   "altitude": 32.276096,
+   "azimuth": 193.765132,
+   "rise_hours": 12.13167,
+   "transit_hours": 17.72472,
+   "set_hours": 23.31806
+  },
+  {
+   "site": "greenwich",
+   "time": "2026-12-21T22:00:00Z",
+   "object": "Sirius",
+   "ra": 101.288257,
+   "dec": -16.725352,
+   "altitude": 12.93623,
+   "azimuth": 139.764504,
+   "rise_hours": 20.15861,
+   "transit_hours": 0.79833,
+   "set_hours": 5.3725
+  },
+  {
+   "site": "greenwich",
+   "time": "2026-12-21T22:00:00Z",
+   "object": "M42",
+   "ra": 83.827875,
+   "dec": -5.391153,
+   "altitude": 29.645853,
+   "azimuth": 152.61269,
+   "rise_hours": 17.98056,
+   "transit_hours": 23.57389,
+   "set_hours": 5.23278
+  },
+  {
+   "site": "sydney",
+   "time": "2026-01-15T22:00:00Z",
+   "object": "Sirius",
+   "ra": 101.288325,
+   "dec": -16.726638,
+   "altitude": -23.671996,
+   "azimuth": 227.678533,
+   "rise_hours": 6.21806,
+   "transit_hours": 13.02472,
+   "set_hours": 19.83167
+  },
+  {
+   "site": "sydney",
+   "time": "2026-01-15T22:00:00Z",
+   "object": "M42",
+   "ra": 83.82708,
+   "dec": -5.39234,
+   "altitude": -42.887614,
+   "azimuth": 218.976664,
+   "rise_hours": 5.59611,
+   "transit_hours": 11.86583,
+   "set_hours": 18.13583
+  },
+  {
+   "site": "sydney",
+   "time": "2026-03-20T18:30:00Z",
+   "object": "Sirius",
+   "ra": 101.283658,
+   "dec": -16.729068,
+   "altitude": -29.607292,
+   "azimuth": 218.671119,
+   "rise_hours": 2.02389,
+   "transit_hours": 8.83083,
+   "set_hours": 15.63778
+  },
+  {
+   "site": "sydney",
+   "time": "2026-03-20T18:30:00Z",
+   "object": "M42",
+   "ra": 83.821643,
+   "dec": -5.393854,
+   "altitude": -47.5413,
+   "azimuth": 205.752453,
+   "rise_hours": 1.40194,
+   "transit_hours": 7.67167,
+   "set_hours": 13.94167
+  },
+  {
+   "site": "sydney",
+   "time": "2026-12-21T22:00:00Z",
+   "object": "Sirius",
+   "ra": 101.288257,
+   "dec": -16.725352,
+   "altitude": -6.467478,
+   "azimuth": 244.819433,
+   "rise_hours": 7.87278,
+   "transit_hours": 14.67972,
+   "set_hours": 21.48639
+  },
+  {
+   "site": "sydney",
+   "time": "2026-12-21T22:00:00Z",
+   "object": "M42",
+   "ra": 83.827875,
+   "dec": -5.391153,
+   "altitude": -26.83593,
+   "azimuth": 242.227302,
+   "rise_hours": 7.25111,
+   "transit_hours": 13.52083,
+   "set_hours": 19.79056
+  }
+ ]
+}
