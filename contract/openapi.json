@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Observatory engine",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "servers": [
     {
@@ -1186,10 +1186,11 @@
     "/api/v1/archive/images": {
       "get": {
         "tags": [
-          "Stage 6 (draft)"
+          "Stage 6: archives and my photos"
         ],
-        "summary": "My photos and public images",
-        "operationId": "archive_api_v1_archive_images_get",
+        "summary": "Images",
+        "description": "Answers at once. A first search goes on in the background for up to a minute or two.",
+        "operationId": "images_api_v1_archive_images_get",
         "parameters": [
           {
             "name": "object",
@@ -1197,6 +1198,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
               "title": "Object"
             }
           }
@@ -1242,9 +1245,205 @@
               }
             }
           }
+        }
+      }
+    },
+    "/api/v1/archive/images/{id}/preview": {
+      "get": {
+        "tags": [
+          "Stage 6: archives and my photos"
+        ],
+        "summary": "Preview",
+        "description": "A small copy, of an archive image or of your own photo.",
+        "operationId": "preview_api_v1_archive_images__id__preview_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/archive/photos": {
+      "get": {
+        "tags": [
+          "Stage 6: archives and my photos"
+        ],
+        "summary": "Photos",
+        "description": "Your own photos, newest first. `untagged` gives those with no known object.",
+        "operationId": "photos_api_v1_archive_photos_get",
+        "parameters": [
+          {
+            "name": "untagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Untagged"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_PhotosData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/archive/photos/{id}/tag": {
+      "post": {
+        "tags": [
+          "Stage 6: archives and my photos"
+        ],
+        "summary": "Tag",
+        "description": "Say what a photo shows. The file itself is not touched.",
+        "operationId": "tag_api_v1_archive_photos__id__tag_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoTag"
+              }
+            }
+          }
         },
-        "x-stage": 6,
-        "x-draft": true
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_Photo_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/jarvis/ask": {
@@ -1608,14 +1807,29 @@
               "$ref": "#/components/schemas/ArchiveImage"
             },
             "type": "array",
-            "title": "Images"
+            "title": "Images",
+            "description": "Yours first, then the archives"
+          },
+          "searches": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveSearch"
+            },
+            "type": "array",
+            "title": "Searches",
+            "description": "Ask again while any is `searching`"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "object",
-          "images"
+          "images",
+          "searches",
+          "note"
         ],
         "title": "ArchiveData"
       },
@@ -1650,7 +1864,20 @@
                 "type": "null"
               }
             ],
-            "title": "Taken At"
+            "title": "Taken At",
+            "description": "Start. These are never live pictures"
+          },
+          "taken_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken Until",
+            "description": "End, which can be days later for a mosaic"
           },
           "telescope": {
             "anyOf": [
@@ -1662,6 +1889,51 @@
               }
             ],
             "title": "Telescope"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filters"
+          },
+          "exposure_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exposure Seconds"
+          },
+          "colour": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Colour",
+            "description": "null when not known, as for your own photos"
           },
           "credit": {
             "type": "string",
@@ -1687,7 +1959,8 @@
                 "type": "null"
               }
             ],
-            "title": "Preview Url"
+            "title": "Preview Url",
+            "description": "A JPEG, at most 1600 pixels a side"
           },
           "source_url": {
             "anyOf": [
@@ -1698,7 +1971,20 @@
                 "type": "null"
               }
             ],
-            "title": "Source Url"
+            "title": "Source Url",
+            "description": "A page about it. null for your own photos"
+          },
+          "file_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Url",
+            "description": "The original FITS file. Can be several GB"
           }
         },
         "additionalProperties": false,
@@ -1709,13 +1995,78 @@
           "object",
           "title",
           "taken_at",
+          "taken_until",
           "telescope",
+          "instrument",
+          "filters",
+          "exposure_seconds",
+          "colour",
           "credit",
           "licence",
           "preview_url",
-          "source_url"
+          "source_url",
+          "file_url"
         ],
         "title": "ArchiveImage"
+      },
+      "ArchiveSearch": {
+        "properties": {
+          "archive": {
+            "type": "string",
+            "enum": [
+              "mast",
+              "eso"
+            ],
+            "title": "Archive"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "searching",
+              "failed",
+              "off",
+              "not_searched"
+            ],
+            "title": "Status"
+          },
+          "searched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Searched At"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "archive",
+          "title",
+          "status",
+          "searched_at",
+          "message"
+        ],
+        "title": "ArchiveSearch"
       },
       "AskData": {
         "properties": {
@@ -2768,6 +3119,245 @@
         ],
         "title": "PassesData"
       },
+      "Photo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "file": {
+            "type": "string",
+            "title": "File",
+            "description": "Inside your photo folder"
+          },
+          "object": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object"
+          },
+          "object_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "you",
+                  "folder",
+                  "file",
+                  "file_name"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object From"
+          },
+          "object_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Text",
+            "description": "What the file calls it, in its own words"
+          },
+          "taken_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken At"
+          },
+          "taken_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "file_name"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken From"
+          },
+          "telescope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telescope"
+          },
+          "instrument": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrument"
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filters"
+          },
+          "exposure_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exposure Seconds"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "preview_url": {
+            "type": "string",
+            "title": "Preview Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "object",
+          "object_from",
+          "object_text",
+          "taken_at",
+          "taken_from",
+          "telescope",
+          "instrument",
+          "filters",
+          "exposure_seconds",
+          "credit",
+          "licence",
+          "preview_url"
+        ],
+        "title": "Photo"
+      },
+      "PhotoProblem": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File"
+          },
+          "problem": {
+            "type": "string",
+            "title": "Problem"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file",
+          "problem"
+        ],
+        "title": "PhotoProblem"
+      },
+      "PhotoTag": {
+        "properties": {
+          "object": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object"
+          },
+          "telescope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telescope"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PhotoTag",
+        "description": "What you say it is. null for both goes back to what the file says."
+      },
+      "PhotosData": {
+        "properties": {
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/Photo"
+            },
+            "type": "array",
+            "title": "Photos"
+          },
+          "unreadable": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoProblem"
+            },
+            "type": "array",
+            "title": "Unreadable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "photos",
+          "unreadable"
+        ],
+        "title": "PhotosData"
+      },
       "RadioReceiver": {
         "properties": {
           "station": {
@@ -2959,6 +3549,40 @@
           "meta"
         ],
         "title": "Reply[PassesData]"
+      },
+      "Reply_Photo_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Photo"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[Photo]"
+      },
+      "Reply_PhotosData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PhotosData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[PhotosData]"
       },
       "Reply_ReportData_": {
         "properties": {

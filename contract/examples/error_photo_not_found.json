@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "image_not_found",
+    "message": "There is no picture 'photo_none'.",
+    "suggestions": []
+  }
+}

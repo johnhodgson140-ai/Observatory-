@@ -1,0 +1,30 @@
+{
+  "data": {
+    "object": "Hercules Cluster",
+    "images": [],
+    "searches": [
+      {
+        "archive": "mast",
+        "title": "Hubble and Webb archive (MAST)",
+        "status": "searching",
+        "searched_at": null,
+        "message": null
+      },
+      {
+        "archive": "eso",
+        "title": "European Southern Observatory archive",
+        "status": "searching",
+        "searched_at": null,
+        "message": null
+      }
+    ],
+    "note": "These are past observations, not live pictures. Each has its date."
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "My photos, MAST and ESO",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

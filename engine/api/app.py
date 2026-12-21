@@ -283,6 +283,54 @@ def stage_five(engine: Engine) -> APIRouter:
     return r
 
 
+def stage_six(engine: Engine) -> APIRouter:
+    r = APIRouter(responses=ERRORS, tags=["Stage 6: archives and my photos"])
+
+    def meta(source: str, late: bool) -> m.Meta:
+        return m.Meta(
+            generated_at=clock.now(), source=source, source_url=None, source_time=None, stale=late
+        )
+
+    @r.get("/archive/images")
+    def images(
+        object: Annotated[str, Query(min_length=1, max_length=100)],
+    ) -> m.Reply[m.ArchiveData]:
+        """Answers at once. A first search goes on in the background for up to a minute or two."""
+        data = engine.archive_images(object)
+        late = any(s.status == "failed" for s in data.searches)
+        return m.Reply(data=data, meta=meta("My photos, MAST and ESO", late))
+
+    @r.get(
+        "/archive/images/{id}/preview",
+        response_class=FileResponse,
+        responses={200: {"description": "The picture", "content": {"image/jpeg": {}}}},
+    )
+    def preview(id: Annotated[str, Path(max_length=64)]) -> Response:
+        """A small copy, of an archive image or of your own photo."""
+        headers = {"Cache-Control": "private, max-age=86400"}
+        return FileResponse(engine.image_preview(id), media_type="image/jpeg", headers=headers)
+
+    @r.get("/archive/photos")
+    def photos(untagged: bool = False) -> m.Reply[m.PhotosData]:
+        """Your own photos, newest first. `untagged` gives those with no known object."""
+        data = engine.my_photos(untagged)
+        return m.Reply(data=data, meta=meta("My photos", engine.photos.is_late()))
+
+    @r.post("/archive/photos/{id}/tag")
+    def tag(
+        id: Annotated[str, Path(max_length=64)],
+        body: m.PhotoTag,
+        content_type: Annotated[str, Header(include_in_schema=False)] = "",
+    ) -> m.Reply[m.Photo]:
+        """Say what a photo shows. The file itself is not touched."""
+        # Other web pages can send plain forms without asking first, but not JSON.
+        if content_type.split(";")[0].strip().lower() != "application/json":
+            raise ApiError(400, "bad_request", "Send JSON, with Content-Type: application/json.")
+        return m.Reply(data=engine.tag_photo(id, body), meta=meta("My photos", False))
+
+    return r
+
+
 def planned() -> APIRouter:
     """Later stages. The shapes are drafts, and every call says so."""
     r = APIRouter(responses=ERRORS)
@@ -303,9 +351,6 @@ def planned() -> APIRouter:
     def later(stage: int) -> ApiError:
         return ApiError(404, "not_available_yet", f"This arrives in stage {stage}.")
 
-    def archive(object: str) -> None:
-        raise later(6)
-
     def ask(body: m.AskRequest) -> None:
         raise later(7)
 
@@ -315,7 +360,6 @@ def planned() -> APIRouter:
     def report(id: str) -> None:
         raise later(7)
 
-    add(6, "GET", "/archive/images", m.ArchiveData, archive, "My photos and public images")
     add(7, "POST", "/jarvis/ask", m.AskData, ask, "An answer built only from engine data")
     add(7, "POST", "/reports", m.ReportData, make_report, "Create a PDF report")
     add(7, "GET", "/reports/{id}", m.ReportData, report, "Fetch a report")
@@ -372,6 +416,7 @@ def create_app(engine: Engine) -> FastAPI:
     app.include_router(stage_three(engine), prefix=PREFIX)
     app.include_router(stage_four(engine), prefix=PREFIX)
     app.include_router(stage_five(engine), prefix=PREFIX)
+    app.include_router(stage_six(engine), prefix=PREFIX)
     app.include_router(planned(), prefix=PREFIX)
     _tidy_schema(app)
     return app

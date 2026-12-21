@@ -1,7 +1,7 @@
 {
   "data": {
-    "version": "0.5.0",
-    "stage": 5,
+    "version": "0.6.0",
+    "stage": 6,
     "status": "ok",
     "location_set": true,
     "started_at": "2026-12-21T22:05:00Z",
@@ -135,6 +135,33 @@
       {
         "name": "flaresense",
         "title": "FlareSense radio burst detector",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": null
+      },
+      {
+        "name": "my_photos",
+        "title": "My photo folder",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-21T22:06:00Z"
+      },
+      {
+        "name": "mast",
+        "title": "Hubble and Webb archive (MAST)",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": null
+      },
+      {
+        "name": "eso",
+        "title": "European Southern Observatory archive",
         "status": "ok",
         "last_success": "2026-12-21T22:05:00Z",
         "last_error_at": null,

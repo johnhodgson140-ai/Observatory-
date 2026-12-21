@@ -1,11 +1,19 @@
 """A pretend internet that serves the saved NOAA and NASA replies."""
 
+import io
+import json
 import sys
 from collections import Counter
 from collections.abc import Callable
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
+import numpy as np
+from astropy.io import fits
+from astroquery.eso import EsoClass
+from astroquery.mast import MastMissionsClass, ObservationsClass
+from PIL import Image
 
 from engine.collectors.noaa import SITE
 from tests.conftest import FIXTURES
@@ -18,6 +26,82 @@ NOAA_FILES = {
     "/products/alerts.json": "alerts.json",
 }
 PICTURE = FIXTURES / "sdo" / "latest_1024_0193.jpg"
+
+
+def white_edged_jpeg() -> bytes:
+    """Like MAST's previews: a dark picture in the middle of a white area."""
+    picture = Image.new("RGB", (900, 700), "white")
+    picture.paste((40, 60, 120), (200, 100, 700, 500))
+    out = io.BytesIO()
+    picture.save(out, "JPEG")
+    return out.getvalue()
+
+
+def made_up_fits(**header: Any) -> bytes:
+    """A small picture with one bright spot near the top left, as FITS counts from the bottom."""
+    data = np.full((60, 80), 100, dtype="f4") + np.arange(80, dtype="f4")
+    data[50:54, 8:12] = 5000
+    part = fits.PrimaryHDU(data)
+    for key, value in header.items():
+        part.header[key.replace("_", "-")] = value
+    out = io.BytesIO()
+    part.writeto(out)
+    return out.getvalue()
+
+
+def saved(name: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = json.loads((FIXTURES / "archives" / name).read_text("utf-8"))
+    return rows
+
+
+class FakeAstroquery:
+    """Answers the calls we make to Astroquery with replies saved from the real archives."""
+
+    def __init__(self) -> None:
+        self.asked: list[dict[str, Any]] = []
+        self.fail: Exception | None = None
+
+    def install(self, patch: Callable[[Any, str, Any], Any]) -> None:
+        patch(ObservationsClass, "query_criteria", self.pictures)
+        fake = self
+        patch(
+            MastMissionsClass, "query_region",
+            lambda service, place, **_: fake.observations(service.mission, place),
+        )  # fmt: skip
+        patch(EsoClass, "tap", lambda _: FakeTap(fake))
+
+    def _ask(self, **what: Any) -> None:
+        self.asked.append(what)
+        if self.fail:
+            raise self.fail
+
+    def pictures(self, **where: Any) -> list[dict[str, Any]]:
+        self._ask(service="pictures", **where)
+        if "target_name" in where:
+            return saved("jupiter_pictures.json")
+        kind = "hst" if where["obs_collection"] == "HST" else "jwst"
+        return [
+            r for r in saved(f"m57_{kind}_pictures.json")
+            if r["proposal_id"] in where["proposal_id"]
+        ]  # fmt: skip
+
+    def observations(self, mission: str, place: Any) -> list[dict[str, Any]]:
+        self._ask(service="observations", mission=mission)
+        near = abs(place.ra.deg - 283.4) < 1
+        return saved(f"m57_{mission}_observations.json") if near else []
+
+
+class FakeTap:
+    """ESO's search service."""
+
+    def __init__(self, fake: FakeAstroquery) -> None:
+        self.fake = fake
+        self._session = SimpleNamespace(request=None)
+
+    def search(self, question: str) -> Any:
+        self.fake._ask(service="eso", question=question)
+        rows = saved("m42_eso.json") if "circle('', 83.8" in question else []
+        return SimpleNamespace(to_table=lambda: rows)
 
 
 def use_fake_detector(engine: Any, fault: str = "none") -> None:
@@ -57,6 +141,10 @@ class FakeInternet:
             return httpx.Response(200, content=file.read_bytes())
         if request.url.host == "soleil.i4ds.ch":
             return self.callisto(request)
+        if request.url.host == "mast.stsci.edu":
+            return httpx.Response(200, content=white_edged_jpeg())
+        if request.url.host == "dataportal.eso.org":
+            return httpx.Response(200, content=made_up_fits())
         if request.url.host == "api.open-meteo.com":
             file = FIXTURES / "open_meteo" / "made_up_reply.json"
             return httpx.Response(200, content=file.read_bytes())

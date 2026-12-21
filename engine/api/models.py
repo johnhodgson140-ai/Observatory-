@@ -403,7 +403,7 @@ class SpectrogramsData(Model):
     note: str
 
 
-# ---------------------------------------------------------------- stage 6 (DRAFT)
+# ---------------------------------------------------------------- stage 6
 
 
 class ArchiveImage(Model):
@@ -411,17 +411,67 @@ class ArchiveImage(Model):
     origin: Literal["mine", "archive"]
     object: str
     title: str
-    taken_at: Time | None
+    taken_at: Time | None = Field(description="Start. These are never live pictures")
+    taken_until: Time | None = Field(description="End, which can be days later for a mosaic")
     telescope: str | None
+    instrument: str | None
+    filters: str | None
+    exposure_seconds: float | None
+    colour: bool | None = Field(description="null when not known, as for your own photos")
     credit: str
     licence: str | None
-    preview_url: str | None
-    source_url: str | None
+    preview_url: str | None = Field(description="A JPEG, at most 1600 pixels a side")
+    source_url: str | None = Field(description="A page about it. null for your own photos")
+    file_url: str | None = Field(description="The original FITS file. Can be several GB")
+
+
+class ArchiveSearch(Model):
+    archive: Literal["mast", "eso"]
+    title: str
+    status: Literal["done", "searching", "failed", "off", "not_searched"]
+    searched_at: Time | None
+    message: str | None
 
 
 class ArchiveData(Model):
     object: str
-    images: list[ArchiveImage]
+    images: list[ArchiveImage] = Field(description="Yours first, then the archives")
+    searches: list[ArchiveSearch] = Field(description="Ask again while any is `searching`")
+    note: str
+
+
+class Photo(Model):
+    id: str
+    file: str = Field(description="Inside your photo folder")
+    object: str | None
+    object_from: Literal["you", "folder", "file", "file_name"] | None
+    object_text: str | None = Field(description="What the file calls it, in its own words")
+    taken_at: Time | None
+    taken_from: Literal["file", "file_name"] | None
+    telescope: str | None
+    instrument: str | None
+    filters: str | None
+    exposure_seconds: float | None
+    credit: str
+    licence: str | None
+    preview_url: str
+
+
+class PhotoProblem(Model):
+    file: str
+    problem: str
+
+
+class PhotosData(Model):
+    photos: list[Photo]
+    unreadable: list[PhotoProblem]
+
+
+class PhotoTag(Model):
+    """What you say it is. null for both goes back to what the file says."""
+
+    object: str | None = Field(None, min_length=1, max_length=100)
+    telescope: str | None = Field(None, min_length=1, max_length=100)
 
 
 # ---------------------------------------------------------------- stage 7 (DRAFT)

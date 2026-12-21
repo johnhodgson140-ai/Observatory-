@@ -1,5 +1,6 @@
 """Joins the parts together: one Engine object that the routes ask questions of."""
 
+import json
 import logging
 import threading
 import time
@@ -18,6 +19,7 @@ from engine.astro.catalogue import Catalogue, SkyObject
 from engine.astro.satellites import Point, Satellites, is_low, is_stale
 from engine.astro.sites import judge, load_sites, look
 from engine.astro.sky import SUN_WARNING, Report, Sky, sun_height, target_of
+from engine.collectors.archives import EsoCollector, Found, MastCollector, Searches
 from engine.collectors.base import USER_AGENT, Collector, SourceError
 from engine.collectors.callisto import BurstList, BurstListCollector, CallistoCollector, file_url
 from engine.collectors.celestrak import CelestrakCollector, Group, Orbit
@@ -42,11 +44,13 @@ from engine.errors import ApiError, location_not_set
 from engine.events import cosmic, radio, solar_system
 from engine.events import space_weather as weather
 from engine.events.log import EventLog, event_id
+from engine.images.facts import TERMS, known_telescope
+from engine.images.photos import PhotoFolder
 from engine.keys import Keys
 from engine.store.db import Database
 
 log = logging.getLogger(__name__)
-STAGE = 5
+STAGE = 6
 # Older than this is reported as stale. NASA's pictures normally change several times an hour,
 # X-ray values every minute, and Kp values soon after each 3-hour period ends.
 IMAGE_STALE = timedelta(hours=2)
@@ -134,6 +138,10 @@ class Engine:
         self.detector = FlareSense(
             self.db, self.client, config, lambda i: self.radio.paths(i)[0], self._use_verdicts
         )
+        self.photos = PhotoFolder(self.db, self.client, config, self.catalogue)
+        self.mast = MastCollector(self.db, self.client, config, enabled=config.sources.mast)
+        self.eso = EsoCollector(self.db, self.client, config, enabled=config.sources.eso)
+        self.searches = Searches([self.mast, self.eso])
         self.collectors: list[Collector] = [
             self.ephemeris,
             self.simbad,
@@ -150,6 +158,9 @@ class Engine:
             self.radio,
             self.burst_list,
             self.detector,
+            self.photos,
+            self.mast,
+            self.eso,
         ]
         self._radio_events = threading.Lock()  # two sources feed the same bursts
         self._storms = threading.Lock()  # two sources feed the same storms
@@ -174,6 +185,7 @@ class Engine:
         jobs.append(
             threading.Thread(target=self.gcn.run, args=(self._stop,), name="gcn", daemon=True)
         )
+        self.searches.start()
         self._threads = jobs
         for job in jobs:
             job.start()
@@ -226,7 +238,8 @@ class Engine:
 
     def close(self) -> None:
         self._stop.set()
-        self.radio.stop.set()
+        for source in (self.radio, self.photos, self.mast, self.eso):
+            source.stop.set()
         self._prepared.set()
         self.client.close()
         for job in self._threads:
@@ -656,6 +669,114 @@ class Engine:
         path = self.radio.paths(row["id"])[1] if row else None
         if path is None or not path.exists():
             raise ApiError(404, "image_not_found", f"There is no spectrogram '{ident}'.")
+        return path
+
+    # ---- archives and my own photos
+
+    def archive_images(self, name: str) -> m.ArchiveData:
+        """Whatever is held now. Missing searches start in the background."""
+        obj = self.find(name)
+        images = [
+            self._own_image(p) for p in self.photos.all() if p["object"] == obj.name
+        ]  # fmt: skip
+        searches = []
+        for archive in self.searches.archives:
+            status, message = self.searches.state(archive, obj)
+            searches.append(
+                m.ArchiveSearch(
+                    archive=archive.name,
+                    title=archive.title,
+                    status=status,
+                    searched_at=archive.searched(obj.name),
+                    message=message,
+                )
+            )
+            rows = self.db.all(
+                "SELECT * FROM archive_images WHERE object = ? AND source = ? ORDER BY place",
+                obj.name, archive.name,
+            )  # fmt: skip
+            images += [self._archive_image(r) for r in rows]
+        return m.ArchiveData(
+            object=obj.name,
+            images=images,
+            searches=searches,
+            note="These are past observations, not live pictures. Each has its date.",
+        )
+
+    @staticmethod
+    def _archive_image(row: Any) -> m.ArchiveImage:
+        found = Found(**json.loads(row["details"]))
+        ident = row["id"]
+        return m.ArchiveImage(
+            id=ident,
+            origin="archive",
+            object=row["object"],
+            title=found.title,
+            taken_at=clock.parse(found.taken_at),
+            taken_until=clock.parse(found.taken_until),
+            telescope=found.telescope,
+            instrument=found.instrument,
+            filters=found.filters,
+            exposure_seconds=found.exposure_seconds,
+            colour=found.colour,
+            credit=found.credit,
+            licence=found.licence,
+            preview_url=f"/api/v1/archive/images/{ident}/preview" if row["preview_bytes"] else None,
+            source_url=found.source_url,
+            file_url=found.file_url,
+        )
+
+    @staticmethod
+    def _photo(photo: dict[str, Any]) -> m.Photo:
+        known = known_telescope(photo["telescope"])
+        credit, licence = TERMS[known] if known else ("My own photo", None)
+        return m.Photo(
+            **photo,
+            credit=credit,
+            licence=licence,
+            preview_url=f"/api/v1/archive/images/{photo['id']}/preview",
+        )
+
+    def _own_image(self, photo: dict[str, Any]) -> m.ArchiveImage:
+        mine = self._photo(photo)
+        return m.ArchiveImage(
+            origin="mine",
+            title=f"My photo of {mine.object}",
+            taken_until=None,
+            colour=None,
+            source_url=None,
+            file_url=None,
+            **{
+                k: getattr(mine, k)
+                for k in (
+                    "id", "object", "taken_at", "telescope", "instrument", "filters",
+                    "exposure_seconds", "credit", "licence", "preview_url",
+                )
+            },
+        )  # fmt: skip
+
+    def my_photos(self, untagged: bool) -> m.PhotosData:
+        photos = [self._photo(p) for p in self.photos.all()]
+        return m.PhotosData(
+            photos=[p for p in photos if not (untagged and p.object)],
+            unreadable=[m.PhotoProblem(file=f, problem=p) for f, p in self.photos.problems()],
+        )
+
+    def tag_photo(self, ident: str, tag: m.PhotoTag) -> m.Photo:
+        name = self.find(tag.object).name if tag.object else None
+        if not self.photos.tag(ident, name, tag.telescope):
+            raise ApiError(404, "photo_not_found", f"There is no photo '{ident}'.")
+        return next(self._photo(p) for p in self.photos.all() if p["id"] == ident)
+
+    def image_preview(self, ident: str) -> Path:
+        # Only an ID found in the database is ever turned into a path.
+        path = None
+        if self.db.one("SELECT 1 FROM photo_files WHERE photo_id = ?", ident):
+            path = self.photos.preview(ident)
+        elif row := self.db.one("SELECT source FROM archive_images WHERE id = ?", ident):
+            path = {a.name: a for a in self.searches.archives}[row["source"]].path(ident)
+        if path is None or not path.exists():
+            raise ApiError(404, "image_not_found", f"There is no picture '{ident}'.")
         return path
 
     def events_stale(self) -> bool:

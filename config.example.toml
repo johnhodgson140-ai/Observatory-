@@ -46,6 +46,10 @@ open_meteo = true
 callisto = true
 # FlareSense looks for bursts in them. It also has to be installed. See README.md.
 flaresense = true
+# Public Hubble and Webb images (MAST), and European Southern Observatory images. Only asked when you
+# look at an object.
+mast = true
+eso = true
 # JPL asks programs to give an email or web address, in case they cause trouble. If you put one here
 # it is sent to JPL and nobody else. Empty means nothing is sent.
 contact = ""
@@ -64,6 +68,12 @@ groups = ["stations", "visual", "weather"]
 minimum_altitude = 10
 # How dark the sky must be. Satellites are bright, so twilight (-6) is dark enough.
 dark_sun_altitude = -6
+
+[photos]
+enabled = true
+# Put your own photos in here. They are only ever read, never changed. On Windows, write a full path
+# in single quotes, such as 'C:\Users\Me\Pictures\Space'
+folder = "my_photos"
 
 [radio]
 # Station and receiver number. Names are in https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/
@@ -107,3 +117,5 @@ image_days = 7
 # The same for solar radio. A month is about 1 GB. Possible bursts are kept longer.
 radio_max_gb = 2
 radio_days = 30
+# Small copies of archive images.
+archive_max_gb = 1

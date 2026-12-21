@@ -16,6 +16,7 @@ from typing import Any
 from unittest.mock import patch
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from engine.api import models as m
@@ -26,7 +27,7 @@ from engine.events.cosmic import GCN, LVK, read_notice, record_notice
 from engine.events.log import event_id
 from engine.radio.spectrum import read_name
 from engine.service import Engine
-from tests.fakes import FakeInternet, use_fake_detector
+from tests.fakes import FakeAstroquery, FakeInternet, made_up_fits, use_fake_detector
 
 ROOT = Path(__file__).parents[1]
 CONTRACT = ROOT / "contract"
@@ -45,12 +46,16 @@ GENERATED = {
     "sky_tonight.json": "/sky/tonight",
     "error_object_not_found.json": "/objects/Jupitr",
     "error_bad_request.json": "/objects/search?q=",
-    "error_not_available_yet.json": "/archive/images?object=M42",
+    "error_not_available_yet.json": "/reports/any",
     "asteroid_approaches.json": "/asteroids/approaches?days=3",
     "sites_best.json": "/sites/best?object=Jupiter",
     "radio_spectrograms.json": "/radio/spectrograms",
     "error_station_not_found.json": "/radio/spectrograms?station=GLASGOW_02",
     "events_radio_bursts.json": "/events?type=solar_radio_burst",
+    "archive_images.json": "/archive/images?object=M57",
+    "archive_images_searching.json": "/archive/images?object=M13",
+    "archive_photos.json": "/archive/photos",
+    "error_photo_not_found.json": "/archive/images/photo_none/preview",
     "satellites.json": "/satellites",
     "satellite_track.json": "/satellites/25544/track?minutes=5",
     "satellite_passes.json": "/satellites/25544/passes",
@@ -110,7 +115,12 @@ EXAMPLES: dict[str, Any] = {
     "events_radio_bursts.json": m.Reply[m.EventsData],
     "error_station_not_found.json": m.ErrorReply,
     "radio_spectrograms.json": m.Reply[m.SpectrogramsData],
-    "draft/archive_images.json": m.Reply[m.ArchiveData],
+    "archive_images.json": m.Reply[m.ArchiveData],
+    "archive_images_searching.json": m.Reply[m.ArchiveData],
+    "archive_photos.json": m.Reply[m.PhotosData],
+    "archive_photo_tag_request.json": m.PhotoTag,
+    "archive_photo_tag.json": m.Reply[m.Photo],
+    "error_photo_not_found.json": m.ErrorReply,
     "draft/jarvis_ask_request.json": m.AskRequest,
     "draft/jarvis_ask.json": m.Reply[m.AskData],
     "draft/jarvis_ask_no_answer.json": m.Reply[m.AskData],
@@ -130,7 +140,10 @@ def build(ephemeris: Path) -> dict[str, str]:
         tempfile.TemporaryDirectory() as folder,
         patch("engine.clock.now", return_value=MOMENT),
     ):
-        base = {"storage": {"data_dir": folder}}
+        base = {
+            "storage": {"data_dir": f"{folder}/data"},
+            "photos": {"folder": f"{folder}/photos"},
+        }
         nowhere = Engine(
             Config.model_validate(base),
             httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(503))),
@@ -156,12 +169,27 @@ def build(ephemeris: Path) -> dict[str, str]:
             with patch("engine.clock.now", return_value=read_name(name).start + timedelta(hours=1)):
                 raw = (ROOT / "tests" / "fixtures" / "callisto" / name).read_bytes()
                 engine.radio.store(engine.radio.parse(([(name, raw)], [])))
+        # A made-up photo, named the way MicroObservatory names its files.
+        engine.photos.folder.mkdir()
+        photo = engine.photos.folder / "RingNebulaM5261218230121.FITS"
+        photo.write_bytes(made_up_fits(OBJECT="Ring Nebula", EXPTIME=60.0, FILTER="Clear"))
+        engine.photos.collect()  # the first look only notes its size
+        astroquery = FakeAstroquery()
+        with patch("engine.collectors.archives.PAUSE", 0), pytest.MonkeyPatch.context() as swap:
+            astroquery.install(swap.setattr)
+            for archive in engine.searches.archives:
+                engine.searches.run(archive, engine.find("M57"))
         for source in engine.collectors:
             if source.interval:
                 source.collect()
         client = TestClient(create_app(engine), base_url="http://127.0.0.1")
         for file, path in GENERATED.items():
             out[f"examples/{file}"] = text(client.get(PREFIX + path).json())
+        tag = {"object": "M57", "telescope": "MicroObservatory"}
+        out["examples/archive_photo_tag_request.json"] = text(tag)
+        (mine,) = client.get(f"{PREFIX}/archive/photos").json()["data"]["photos"]
+        reply = client.post(f"{PREFIX}/archive/photos/{mine['id']}/tag", json=tag).json()
+        out["examples/archive_photo_tag.json"] = text(reply)
         down = client.get(f"{PREFIX}/objects/HD 209458").json()
         out["examples/error_source_down.json"] = text(down)
         flare = engine.events.page(types=["solar_flare"])[0][0]

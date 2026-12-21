@@ -77,6 +77,8 @@ class Sources(Section):
     open_meteo: bool = True
     callisto: bool = True
     flaresense: bool = True
+    mast: bool = True
+    eso: bool = True
     contact: str = Field("", max_length=100, pattern=r"^[ -~]*$")
 
 
@@ -127,6 +129,11 @@ class RadioSettings(Section):
         return list(dict.fromkeys(value))
 
 
+class Photos(Section):
+    enabled: bool = True
+    folder: Path = Path("my_photos")
+
+
 class Scoring(Section):
     strength: float = Field(0.5, ge=0)
     rarity: float = Field(0.3, ge=0)
@@ -165,6 +172,7 @@ class Storage(Section):
     image_days: int = Field(7, ge=1)
     radio_max_gb: float = Field(2, gt=0)
     radio_days: int = Field(30, ge=2)
+    archive_max_gb: float = Field(1, gt=0)
 
 
 class Config(Section):
@@ -177,8 +185,16 @@ class Config(Section):
     sun: Sun = Sun()
     satellites: SatelliteSettings = SatelliteSettings()  # type: ignore[call-arg]
     radio: RadioSettings = RadioSettings()
+    photos: Photos = Photos()
     scoring: Scoring = Scoring()  # type: ignore[call-arg]
     storage: Storage = Storage()  # type: ignore[call-arg]
+
+    @model_validator(mode="after")
+    def separate_folders(self) -> "Config":
+        data, photos = self.storage.data_dir.resolve(), self.photos.folder.resolve()
+        if data == photos or data in photos.parents or photos in data.parents:
+            raise ValueError("the photo folder and data_dir must not be inside one another")
+        return self
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -187,6 +203,7 @@ def load_config(path: Path | None = None) -> Config:
         return Config()
     with path.open("rb") as handle:
         config = Config.model_validate(tomllib.load(handle))
-    if not config.storage.data_dir.is_absolute():
-        config.storage.data_dir = path.resolve().parent / config.storage.data_dir
+    home = path.resolve().parent
+    config.storage.data_dir = home / config.storage.data_dir  # a full path stays as it is
+    config.photos.folder = home / config.photos.folder
     return config

@@ -1,6 +1,6 @@
 [project]
 name = "observatory-engine"
-version = "0.5.0"
+version = "0.6.0"
 description = "Private astronomy engine: positions, events and an API for the Atlas UI"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -16,6 +16,8 @@ dependencies = [
   "astropy>=6.1",
   "astropy-healpix>=1.0",
   "matplotlib>=3.8",
+  "astroquery>=0.4.8",
+  "pillow>=11",
 ]
 
 # Only for finding solar radio bursts: uv sync --extra detector
@@ -61,7 +63,7 @@ strict = true
 files = ["engine", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["skyfield.*", "pyongc.*", "ephem.*", "gcn_kafka.*", "confluent_kafka.*", "astropy.*", "astropy_healpix.*", "torch.*", "torchvision.*"]
+module = ["skyfield.*", "pyongc.*", "ephem.*", "gcn_kafka.*", "confluent_kafka.*", "astropy.*", "astropy_healpix.*", "astroquery.*", "torch.*", "torchvision.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

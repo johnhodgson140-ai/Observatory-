@@ -1,6 +1,7 @@
 import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -121,8 +122,10 @@ def test_polar_night(ephemeris: Path) -> None:
 def test_example_config_is_valid_and_has_no_location() -> None:
     config = load_config(ROOT / "config.example.toml")
     assert not config.location.is_set
-    data = config.model_dump(exclude={"storage"})
-    assert data == Config().model_dump(exclude={"storage"})
+    # Folders are worked out from where the file is, so they differ.
+    folders: Any = {"storage": True, "photos": {"folder"}}
+    assert config.model_dump(exclude=folders) == Config().model_dump(exclude=folders)
+    assert config.photos.folder == ROOT / "my_photos"
 
 
 @pytest.mark.parametrize(
