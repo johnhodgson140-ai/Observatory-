@@ -1,0 +1,119 @@
+{
+  "data": {
+    "events": [
+      {
+        "id": "evt_01JFEXAMPLE",
+        "domain": "sky",
+        "type": "solar_flare",
+        "title": "M2.1 solar flare",
+        "summary": "A moderate flare peaked at 20:41 UTC.",
+        "status": "confirmed",
+        "started_at": "2026-12-21T20:33:00Z",
+        "peak_at": "2026-12-21T20:41:00Z",
+        "ended_at": null,
+        "detected_at": "2026-12-21T20:45:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.62,
+        "excitement_reasons": [
+          "M class",
+          "strongest flare in 7 days"
+        ],
+        "favourite": true,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.swpc.noaa.gov/",
+        "details": {
+          "class": "M2.1"
+        }
+      },
+      {
+        "id": "evt_04JFEXAMPLE",
+        "domain": "sky",
+        "type": "solar_radio_burst",
+        "title": "Possible solar radio burst",
+        "summary": "Found by an automatic detector, which makes mistakes and misses some bursts.",
+        "status": "candidate",
+        "started_at": "2026-12-21T11:20:00Z",
+        "peak_at": null,
+        "ended_at": "2026-12-21T11:22:30Z",
+        "detected_at": "2026-12-21T11:40:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.3,
+        "excitement_reasons": [
+          "not confirmed"
+        ],
+        "favourite": false,
+        "source": "e-CALLISTO with FlareSense",
+        "source_url": "https://www.e-callisto.org/",
+        "details": {
+          "score": 0.81
+        }
+      },
+      {
+        "id": "evt_03JFEXAMPLE",
+        "domain": "sky",
+        "type": "cosmic_alert",
+        "title": "Gamma-ray burst alert, withdrawn",
+        "summary": "The alert was withdrawn by its sender.",
+        "status": "retracted",
+        "started_at": "2026-12-20T11:05:10Z",
+        "peak_at": null,
+        "ended_at": null,
+        "detected_at": "2026-12-20T11:05:41Z",
+        "earth": null,
+        "sky": {
+          "ra": 212.4,
+          "dec": -17.9,
+          "error_radius": 3.2
+        },
+        "excitement": 0.05,
+        "excitement_reasons": [
+          "withdrawn by its source"
+        ],
+        "favourite": false,
+        "source": "NASA GCN",
+        "source_url": "https://gcn.nasa.gov/",
+        "details": {}
+      },
+      {
+        "id": "evt_02JFEXAMPLE",
+        "domain": "sky",
+        "type": "fireball",
+        "title": "Bright fireball over the South Pacific",
+        "summary": "Reported by US government sensors. Reports can arrive long after the event.",
+        "status": "confirmed",
+        "started_at": null,
+        "peak_at": "2026-12-19T04:12:30Z",
+        "ended_at": null,
+        "detected_at": "2026-12-21T18:00:00Z",
+        "earth": {
+          "lat": -31.4,
+          "lon": -122.7,
+          "place": null
+        },
+        "sky": null,
+        "excitement": 0.35,
+        "excitement_reasons": [
+          "1.2 kilotons",
+          "fixed threshold: not enough history yet"
+        ],
+        "favourite": false,
+        "source": "NASA JPL CNEOS",
+        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
+        "details": {
+          "energy_kt": 1.2,
+          "altitude_km": 34.0
+        }
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": "2026-12-21T20:45:00Z",
+    "stale": false
+  }
+}

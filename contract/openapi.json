@@ -1,0 +1,3764 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Observatory engine",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Stage 1: the sky"
+        ],
+        "summary": "Health",
+        "description": "Engine version and the state of each data source.",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_HealthData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/objects/search": {
+      "get": {
+        "tags": [
+          "Stage 1: the sky"
+        ],
+        "summary": "Search",
+        "description": "Names in the built-in list, for a search box. Works without a location.",
+        "operationId": "search_api_v1_objects_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_SearchData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/objects/{name}": {
+      "get": {
+        "tags": [
+          "Stage 1: the sky"
+        ],
+        "summary": "Describe Object",
+        "description": "Where an object is now, and when it rises, is highest and sets.",
+        "operationId": "describe_object_api_v1_objects__name__get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_ObjectData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sky/tonight": {
+      "get": {
+        "tags": [
+          "Stage 1: the sky"
+        ],
+        "summary": "Sky Tonight",
+        "description": "Darkness, the Moon and the best objects, for tonight or the night in progress.",
+        "operationId": "sky_tonight_api_v1_sky_tonight_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_TonightData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sun": {
+      "get": {
+        "tags": [
+          "Stage 2 (draft)"
+        ],
+        "summary": "Latest images, flares, X-ray level and Kp",
+        "operationId": "sun_api_v1_sun_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_SunData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 2,
+        "x-draft": true
+      }
+    },
+    "/api/v1/sun/image/{wavelength}": {
+      "get": {
+        "tags": [
+          "Stage 2 (draft)"
+        ],
+        "summary": "The cached image file",
+        "operationId": "sun_image_api_v1_sun_image__wavelength__get",
+        "parameters": [
+          {
+            "name": "wavelength",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Wavelength"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cached image file",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 2,
+        "x-draft": true
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "Stage 2 (draft)"
+        ],
+        "summary": "Events, newest first",
+        "operationId": "events_api_v1_events_get",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "candidate",
+                    "confirmed",
+                    "retracted"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "favourite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Favourite"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_EventsData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 2,
+        "x-draft": true
+      }
+    },
+    "/api/v1/events/{id}": {
+      "get": {
+        "tags": [
+          "Stage 2 (draft)"
+        ],
+        "summary": "One event",
+        "operationId": "event_api_v1_events__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_Event_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 2,
+        "x-draft": true
+      }
+    },
+    "/api/v1/stream": {
+      "get": {
+        "tags": [
+          "Stage 2 (draft)"
+        ],
+        "summary": "Live events (Server-Sent Events)",
+        "operationId": "stream_api_v1_stream_get",
+        "responses": {
+          "200": {
+            "description": "Live events (Server-Sent Events)",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 2,
+        "x-draft": true
+      }
+    },
+    "/api/v1/satellites": {
+      "get": {
+        "tags": [
+          "Stage 3 (draft)"
+        ],
+        "summary": "Positions now, for one group",
+        "operationId": "satellites_api_v1_satellites_get",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "stations",
+              "title": "Group"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_SatellitesData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 3,
+        "x-draft": true
+      }
+    },
+    "/api/v1/satellites/{norad_id}/track": {
+      "get": {
+        "tags": [
+          "Stage 3 (draft)"
+        ],
+        "summary": "Path over the ground",
+        "operationId": "track_api_v1_satellites__norad_id__track_get",
+        "parameters": [
+          {
+            "name": "norad_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Norad Id"
+            }
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1440,
+              "minimum": 1,
+              "default": 90,
+              "title": "Minutes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_TrackData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 3,
+        "x-draft": true
+      }
+    },
+    "/api/v1/satellites/{norad_id}/passes": {
+      "get": {
+        "tags": [
+          "Stage 3 (draft)"
+        ],
+        "summary": "Visible passes",
+        "operationId": "passes_api_v1_satellites__norad_id__passes_get",
+        "parameters": [
+          {
+            "name": "norad_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Norad Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_PassesData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 3,
+        "x-draft": true
+      }
+    },
+    "/api/v1/asteroids/approaches": {
+      "get": {
+        "tags": [
+          "Stage 4 (draft)"
+        ],
+        "summary": "Asteroids passing Earth",
+        "operationId": "approaches_api_v1_asteroids_approaches_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 60,
+              "minimum": 1,
+              "default": 7,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_ApproachesData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 4,
+        "x-draft": true
+      }
+    },
+    "/api/v1/sites/best": {
+      "get": {
+        "tags": [
+          "Stage 4 (draft)"
+        ],
+        "summary": "Observatory sites ranked for an object",
+        "operationId": "sites_api_v1_sites_best_get",
+        "parameters": [
+          {
+            "name": "object",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_SitesData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 4,
+        "x-draft": true
+      }
+    },
+    "/api/v1/radio/spectrograms": {
+      "get": {
+        "tags": [
+          "Stage 5 (draft)"
+        ],
+        "summary": "Solar spectrograms",
+        "operationId": "spectrograms_api_v1_radio_spectrograms_get",
+        "parameters": [
+          {
+            "name": "station",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Station"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_SpectrogramsData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 5,
+        "x-draft": true
+      }
+    },
+    "/api/v1/radio/spectrograms/{id}/image": {
+      "get": {
+        "tags": [
+          "Stage 5 (draft)"
+        ],
+        "summary": "The image",
+        "operationId": "spectrogram_image_api_v1_radio_spectrograms__id__image_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 5,
+        "x-draft": true
+      }
+    },
+    "/api/v1/archive/images": {
+      "get": {
+        "tags": [
+          "Stage 6 (draft)"
+        ],
+        "summary": "My photos and public images",
+        "operationId": "archive_api_v1_archive_images_get",
+        "parameters": [
+          {
+            "name": "object",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_ArchiveData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 6,
+        "x-draft": true
+      }
+    },
+    "/api/v1/jarvis/ask": {
+      "post": {
+        "tags": [
+          "Stage 7 (draft)"
+        ],
+        "summary": "An answer built only from engine data",
+        "operationId": "ask_api_v1_jarvis_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_AskData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 7,
+        "x-draft": true
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "tags": [
+          "Stage 7 (draft)"
+        ],
+        "summary": "Create a PDF report",
+        "operationId": "make_report_api_v1_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_ReportData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 7,
+        "x-draft": true
+      }
+    },
+    "/api/v1/reports/{id}": {
+      "get": {
+        "tags": [
+          "Stage 7 (draft)"
+        ],
+        "summary": "Fetch a report",
+        "operationId": "report_api_v1_reports__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_ReportData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        },
+        "x-stage": 7,
+        "x-draft": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Approach": {
+        "properties": {
+          "designation": {
+            "type": "string",
+            "title": "Designation"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "closest_at": {
+            "type": "string",
+            "title": "Closest At"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "distance_lunar": {
+            "type": "number",
+            "title": "Distance Lunar"
+          },
+          "speed_km_s": {
+            "type": "number",
+            "title": "Speed Km S"
+          },
+          "diameter_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter Min M"
+          },
+          "diameter_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter Max M"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "designation",
+          "name",
+          "closest_at",
+          "distance_km",
+          "distance_lunar",
+          "speed_km_s",
+          "diameter_min_m",
+          "diameter_max_m",
+          "event_id"
+        ],
+        "title": "Approach"
+      },
+      "ApproachesData": {
+        "properties": {
+          "approaches": {
+            "items": {
+              "$ref": "#/components/schemas/Approach"
+            },
+            "type": "array",
+            "title": "Approaches"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "approaches",
+          "note"
+        ],
+        "title": "ApproachesData"
+      },
+      "ArchiveData": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "title": "Object"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveImage"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "object",
+          "images"
+        ],
+        "title": "ArchiveData"
+      },
+      "ArchiveImage": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "archive"
+            ],
+            "title": "Origin"
+          },
+          "object": {
+            "type": "string",
+            "title": "Object"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "taken_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken At"
+          },
+          "telescope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telescope"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "preview_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Url"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "origin",
+          "object",
+          "title",
+          "taken_at",
+          "telescope",
+          "credit",
+          "licence",
+          "preview_url",
+          "source_url"
+        ],
+        "title": "ArchiveImage"
+      },
+      "AskData": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "answered": {
+            "type": "boolean",
+            "title": "Answered",
+            "description": "false when the engine has no data to answer from"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "answered",
+          "citations"
+        ],
+        "title": "AskData"
+      },
+      "AskRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest"
+      },
+      "Citation": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "event_id",
+          "url"
+        ],
+        "title": "Citation"
+      },
+      "DarknessData": {
+        "properties": {
+          "sunset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunset"
+          },
+          "sunrise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunrise"
+          },
+          "nautical_dusk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nautical Dusk"
+          },
+          "nautical_dawn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nautical Dawn"
+          },
+          "astronomical_dusk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Astronomical Dusk"
+          },
+          "astronomical_dawn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Astronomical Dawn"
+          },
+          "dark_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dark From",
+            "description": "null if it never gets dark enough"
+          },
+          "dark_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dark Until"
+          },
+          "dark_sun_altitude": {
+            "type": "number",
+            "title": "Dark Sun Altitude"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sunset",
+          "sunrise",
+          "nautical_dusk",
+          "nautical_dawn",
+          "astronomical_dusk",
+          "astronomical_dawn",
+          "dark_from",
+          "dark_until",
+          "dark_sun_altitude"
+        ],
+        "title": "DarknessData"
+      },
+      "EarthPlace": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "description": "Positive east"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lat",
+          "lon",
+          "place"
+        ],
+        "title": "EarthPlace"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "suggestions"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorReply": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorReply"
+      },
+      "Event": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "sky",
+              "ocean",
+              "wild"
+            ],
+            "title": "Domain"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "confirmed",
+              "retracted"
+            ],
+            "title": "Status"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "peak_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "detected_at": {
+            "type": "string",
+            "title": "Detected At"
+          },
+          "earth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EarthPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sky": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkyPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excitement": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Excitement"
+          },
+          "excitement_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excitement Reasons"
+          },
+          "favourite": {
+            "type": "boolean",
+            "title": "Favourite"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "type",
+          "title",
+          "summary",
+          "status",
+          "started_at",
+          "peak_at",
+          "ended_at",
+          "detected_at",
+          "earth",
+          "sky",
+          "excitement",
+          "excitement_reasons",
+          "favourite",
+          "source",
+          "source_url",
+          "details"
+        ],
+        "title": "Event"
+      },
+      "EventsData": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "next_cursor"
+        ],
+        "title": "EventsData"
+      },
+      "HealthData": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "location_set": {
+            "type": "boolean",
+            "title": "Location Set"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceHealth"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "stage",
+          "status",
+          "location_set",
+          "started_at",
+          "sources"
+        ],
+        "title": "HealthData"
+      },
+      "Highest": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
+          "altitude": {
+            "type": "number",
+            "title": "Altitude"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time",
+          "altitude"
+        ],
+        "title": "Highest"
+      },
+      "Kp": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "observed_at": {
+            "type": "string",
+            "title": "Observed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "observed_at"
+        ],
+        "title": "Kp"
+      },
+      "Meta": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "source_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Time",
+            "description": "Time of the newest source data, if any"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "source",
+          "source_url",
+          "source_time",
+          "stale"
+        ],
+        "title": "Meta"
+      },
+      "MoonData": {
+        "properties": {
+          "illumination": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Illumination"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "next_rise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rise"
+          },
+          "next_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Set"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "illumination",
+          "phase",
+          "next_rise",
+          "next_set"
+        ],
+        "title": "MoonData"
+      },
+      "ObjectData": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "designations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Designations"
+          },
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Aliases"
+          },
+          "constellation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constellation"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "built-in",
+              "simbad"
+            ],
+            "title": "Origin"
+          },
+          "time": {
+            "type": "string",
+            "title": "Time",
+            "description": "The moment all positions below are for"
+          },
+          "ra": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Ra",
+            "description": "Right ascension, ICRS, degrees"
+          },
+          "dec": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Dec",
+            "description": "Declination, ICRS, degrees"
+          },
+          "altitude": {
+            "type": "number",
+            "title": "Altitude",
+            "description": "Degrees above the horizon, without refraction"
+          },
+          "azimuth": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Azimuth",
+            "description": "North 0, east 90"
+          },
+          "distance_au": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Au"
+          },
+          "above_horizon": {
+            "type": "boolean",
+            "title": "Above Horizon"
+          },
+          "dark_enough": {
+            "type": "boolean",
+            "title": "Dark Enough"
+          },
+          "observable_now": {
+            "type": "boolean",
+            "title": "Observable Now",
+            "description": "Up, dark enough and not near the Sun"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "rises_and_sets",
+              "always_up",
+              "never_rises"
+            ],
+            "title": "Visibility"
+          },
+          "next_rise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rise"
+          },
+          "next_highest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Highest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Set"
+          },
+          "sun_altitude": {
+            "type": "number",
+            "title": "Sun Altitude"
+          },
+          "sun_separation": {
+            "type": "number",
+            "title": "Sun Separation"
+          },
+          "moon_separation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moon Separation",
+            "description": "null for the Moon itself"
+          },
+          "moon_illumination": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Moon Illumination"
+          },
+          "magnitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Magnitude",
+            "description": "Smaller is brighter"
+          },
+          "magnitude_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Magnitude Band"
+          },
+          "size_arcmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Arcmin"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Warning_"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "designations",
+          "aliases",
+          "constellation",
+          "origin",
+          "time",
+          "ra",
+          "dec",
+          "altitude",
+          "azimuth",
+          "distance_au",
+          "above_horizon",
+          "dark_enough",
+          "observable_now",
+          "visibility",
+          "next_rise",
+          "next_highest",
+          "next_set",
+          "sun_altitude",
+          "sun_separation",
+          "moon_separation",
+          "moon_illumination",
+          "magnitude",
+          "magnitude_band",
+          "size_arcmin",
+          "warnings"
+        ],
+        "title": "ObjectData"
+      },
+      "PassPoint": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
+          "altitude": {
+            "type": "number",
+            "title": "Altitude"
+          },
+          "azimuth": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Azimuth",
+            "description": "North 0, east 90"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time",
+          "altitude",
+          "azimuth"
+        ],
+        "title": "PassPoint"
+      },
+      "PassesData": {
+        "properties": {
+          "norad_id": {
+            "type": "integer",
+            "title": "Norad Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "passes": {
+            "items": {
+              "$ref": "#/components/schemas/SatellitePass"
+            },
+            "type": "array",
+            "title": "Passes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "norad_id",
+          "name",
+          "passes"
+        ],
+        "title": "PassesData"
+      },
+      "Reply_ApproachesData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ApproachesData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[ApproachesData]"
+      },
+      "Reply_ArchiveData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ArchiveData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[ArchiveData]"
+      },
+      "Reply_AskData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AskData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[AskData]"
+      },
+      "Reply_Event_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[Event]"
+      },
+      "Reply_EventsData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EventsData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[EventsData]"
+      },
+      "Reply_HealthData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HealthData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[HealthData]"
+      },
+      "Reply_ObjectData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ObjectData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[ObjectData]"
+      },
+      "Reply_PassesData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PassesData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[PassesData]"
+      },
+      "Reply_ReportData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReportData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[ReportData]"
+      },
+      "Reply_SatellitesData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SatellitesData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[SatellitesData]"
+      },
+      "Reply_SearchData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SearchData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[SearchData]"
+      },
+      "Reply_SitesData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SitesData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[SitesData]"
+      },
+      "Reply_SpectrogramsData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SpectrogramsData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[SpectrogramsData]"
+      },
+      "Reply_SunData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SunData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[SunData]"
+      },
+      "Reply_TonightData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TonightData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[TonightData]"
+      },
+      "Reply_TrackData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TrackData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[TrackData]"
+      },
+      "ReportData": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "until": {
+            "type": "string",
+            "title": "Until"
+          },
+          "pdf_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "created_at",
+          "since",
+          "until",
+          "pdf_url"
+        ],
+        "title": "ReportData"
+      },
+      "ReportRequest": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "since",
+          "until"
+        ],
+        "title": "ReportRequest"
+      },
+      "SatelliteNow": {
+        "properties": {
+          "norad_id": {
+            "type": "integer",
+            "title": "Norad Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "description": "Positive east"
+          },
+          "altitude_km": {
+            "type": "number",
+            "title": "Altitude Km"
+          },
+          "speed_km_s": {
+            "type": "number",
+            "title": "Speed Km S"
+          },
+          "sunlit": {
+            "type": "boolean",
+            "title": "Sunlit"
+          },
+          "orbit_epoch": {
+            "type": "string",
+            "title": "Orbit Epoch"
+          },
+          "orbit_age_hours": {
+            "type": "number",
+            "title": "Orbit Age Hours"
+          },
+          "orbit_stale": {
+            "type": "boolean",
+            "title": "Orbit Stale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "norad_id",
+          "name",
+          "lat",
+          "lon",
+          "altitude_km",
+          "speed_km_s",
+          "sunlit",
+          "orbit_epoch",
+          "orbit_age_hours",
+          "orbit_stale"
+        ],
+        "title": "SatelliteNow"
+      },
+      "SatellitePass": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/PassPoint"
+          },
+          "highest": {
+            "$ref": "#/components/schemas/PassPoint"
+          },
+          "end": {
+            "$ref": "#/components/schemas/PassPoint"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "highest",
+          "end",
+          "event_id"
+        ],
+        "title": "SatellitePass"
+      },
+      "SatellitesData": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
+          "satellites": {
+            "items": {
+              "$ref": "#/components/schemas/SatelliteNow"
+            },
+            "type": "array",
+            "title": "Satellites"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "time",
+          "satellites"
+        ],
+        "title": "SatellitesData"
+      },
+      "SearchData": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query",
+          "results"
+        ],
+        "title": "SearchData"
+      },
+      "SearchResult": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Use this in /objects/{name}"
+          },
+          "matched": {
+            "type": "string",
+            "title": "Matched",
+            "description": "The name or alias that matched"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "designations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Designations"
+          },
+          "constellation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constellation",
+            "description": "Three-letter abbreviation"
+          },
+          "magnitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Magnitude"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "matched",
+          "type",
+          "designations",
+          "constellation",
+          "magnitude"
+        ],
+        "title": "SearchResult"
+      },
+      "Site": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "place": {
+            "$ref": "#/components/schemas/EarthPlace"
+          },
+          "elevation_m": {
+            "type": "number",
+            "title": "Elevation M"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "object_altitude": {
+            "type": "number",
+            "title": "Object Altitude"
+          },
+          "dark": {
+            "type": "boolean",
+            "title": "Dark"
+          },
+          "cloud_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Percent"
+          },
+          "cloud_forecast_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cloud Forecast For"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "place",
+          "elevation_m",
+          "score",
+          "reasons",
+          "object_altitude",
+          "dark",
+          "cloud_percent",
+          "cloud_forecast_for",
+          "source_url"
+        ],
+        "title": "Site"
+      },
+      "SitesData": {
+        "properties": {
+          "object": {
+            "type": "string",
+            "title": "Object"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/Site"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "object",
+          "sites",
+          "note"
+        ],
+        "title": "SitesData"
+      },
+      "SkyPlace": {
+        "properties": {
+          "ra": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Ra",
+            "description": "Right ascension, ICRS, degrees"
+          },
+          "dec": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Dec",
+            "description": "Declination, ICRS, degrees"
+          },
+          "error_radius": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Radius"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ra",
+          "dec",
+          "error_radius"
+        ],
+        "title": "SkyPlace"
+      },
+      "SourceHealth": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "waiting",
+              "error",
+              "blocked",
+              "off"
+            ],
+            "title": "Status"
+          },
+          "last_success": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success"
+          },
+          "last_error_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "next_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Check"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "status",
+          "last_success",
+          "last_error_at",
+          "last_error",
+          "next_check"
+        ],
+        "title": "SourceHealth"
+      },
+      "Spectrogram": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "type": "string",
+            "title": "Ended At"
+          },
+          "frequency_min_mhz": {
+            "type": "number",
+            "title": "Frequency Min Mhz"
+          },
+          "frequency_max_mhz": {
+            "type": "number",
+            "title": "Frequency Max Mhz"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "event_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Event Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "station",
+          "started_at",
+          "ended_at",
+          "frequency_min_mhz",
+          "frequency_max_mhz",
+          "image_url",
+          "source_url",
+          "event_ids"
+        ],
+        "title": "Spectrogram"
+      },
+      "SpectrogramsData": {
+        "properties": {
+          "spectrograms": {
+            "items": {
+              "$ref": "#/components/schemas/Spectrogram"
+            },
+            "type": "array",
+            "title": "Spectrograms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spectrograms"
+        ],
+        "title": "SpectrogramsData"
+      },
+      "SunData": {
+        "properties": {
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/SunImage"
+            },
+            "type": "array",
+            "title": "Images"
+          },
+          "flares": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Flares"
+          },
+          "xray": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Xray"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Kp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "images",
+          "flares",
+          "xray",
+          "kp"
+        ],
+        "title": "SunData"
+      },
+      "SunImage": {
+        "properties": {
+          "wavelength": {
+            "type": "string",
+            "title": "Wavelength"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          },
+          "image_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Time",
+            "description": "null unless really known"
+          },
+          "fetched_at": {
+            "type": "string",
+            "title": "Fetched At"
+          },
+          "credit": {
+            "type": "string",
+            "title": "Credit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "wavelength",
+          "title",
+          "image_url",
+          "image_time",
+          "fetched_at",
+          "credit"
+        ],
+        "title": "SunImage"
+      },
+      "TonightData": {
+        "properties": {
+          "darkness": {
+            "$ref": "#/components/schemas/DarknessData"
+          },
+          "moon": {
+            "$ref": "#/components/schemas/MoonData"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/TonightObject"
+            },
+            "type": "array",
+            "title": "Objects"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "darkness",
+          "moon",
+          "objects",
+          "note"
+        ],
+        "title": "TonightData"
+      },
+      "TonightObject": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "designations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Designations"
+          },
+          "constellation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constellation"
+          },
+          "ra": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Ra",
+            "description": "Right ascension, ICRS, degrees"
+          },
+          "dec": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Dec",
+            "description": "Declination, ICRS, degrees"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "best_time": {
+            "type": "string",
+            "title": "Best Time"
+          },
+          "best_altitude": {
+            "type": "number",
+            "title": "Best Altitude"
+          },
+          "best_azimuth": {
+            "type": "number",
+            "exclusiveMaximum": 360.0,
+            "minimum": 0.0,
+            "title": "Best Azimuth",
+            "description": "North 0, east 90"
+          },
+          "magnitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Magnitude"
+          },
+          "moon_separation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moon Separation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "designations",
+          "constellation",
+          "ra",
+          "dec",
+          "score",
+          "reason",
+          "best_time",
+          "best_altitude",
+          "best_azimuth",
+          "magnitude",
+          "moon_separation"
+        ],
+        "title": "TonightObject"
+      },
+      "TrackData": {
+        "properties": {
+          "norad_id": {
+            "type": "integer",
+            "title": "Norad Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TrackPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "norad_id",
+          "name",
+          "points"
+        ],
+        "title": "TrackData"
+      },
+      "TrackPoint": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "description": "Positive east"
+          },
+          "altitude_km": {
+            "type": "number",
+            "title": "Altitude Km"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time",
+          "lat",
+          "lon",
+          "altitude_km"
+        ],
+        "title": "TrackPoint"
+      },
+      "Warning_": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Warning_"
+      },
+      "Xray": {
+        "properties": {
+          "level": {
+            "type": "number",
+            "title": "Level",
+            "description": "Watts per square metre, 0.1 to 0.8 nm"
+          },
+          "flare_class": {
+            "type": "string",
+            "title": "Flare Class"
+          },
+          "observed_at": {
+            "type": "string",
+            "title": "Observed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "level",
+          "flare_class",
+          "observed_at"
+        ],
+        "title": "Xray"
+      }
+    }
+  }
+}

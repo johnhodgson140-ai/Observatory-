@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "location_not_set",
+    "message": "Your location is missing. Fill in latitude and longitude in config.toml, then restart the engine.",
+    "suggestions": []
+  }
+}

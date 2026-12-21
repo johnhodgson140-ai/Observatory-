@@ -1,0 +1,25 @@
+{
+  "data": {
+    "approaches": [
+      {
+        "designation": "2026 EX1",
+        "name": null,
+        "closest_at": "2026-12-24T07:42:00Z",
+        "distance_km": 1922000.0,
+        "distance_lunar": 5.0,
+        "speed_km_s": 9.8,
+        "diameter_min_m": 12.0,
+        "diameter_max_m": 27.0,
+        "event_id": null
+      }
+    ],
+    "note": "A close approach is not an impact risk."
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "NASA JPL CNEOS",
+    "source_url": "https://cneos.jpl.nasa.gov/ca/",
+    "source_time": null,
+    "stale": false
+  }
+}

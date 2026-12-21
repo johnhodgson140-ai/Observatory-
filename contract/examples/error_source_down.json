@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "lookup_unavailable",
+    "message": "'HD 209458' is not in the built-in list, and the online name lookup (SIMBAD) is not available right now.",
+    "suggestions": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "data": {
+    "version": "0.1.0",
+    "stage": 1,
+    "status": "ok",
+    "location_set": true,
+    "started_at": "2026-12-21T21:30:00Z",
+    "sources": [
+      {
+        "name": "jpl_ephemeris",
+        "title": "NASA JPL planet positions (DE440s)",
+        "status": "ok",
+        "last_success": "2026-12-21T21:30:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": null
+      },
+      {
+        "name": "simbad",
+        "title": "SIMBAD name lookup (CDS, Strasbourg)",
+        "status": "waiting",
+        "last_success": null,
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": null
+      }
+    ]
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Observatory engine",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "data": {
+    "question": "What will the weather be next month?",
+    "answer": "The engine has no data about that.",
+    "answered": false,
+    "citations": []
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

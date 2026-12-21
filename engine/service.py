@@ -31,11 +31,11 @@ PHASES = [
 ]  # fmt: skip
 
 
-def calculated() -> m.Meta:
+def calculated(simbad: bool = False) -> m.Meta:
     return m.Meta(
         generated_at=clock.now(),
-        source=CALCULATED,
-        source_url=CALCULATED_URL,
+        source=f"{CALCULATED}, object from SIMBAD (CDS)" if simbad else CALCULATED,
+        source_url="https://simbad.cds.unistra.fr/" if simbad else CALCULATED_URL,
         source_time=None,
         stale=False,
     )

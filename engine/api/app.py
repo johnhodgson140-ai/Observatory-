@@ -9,7 +9,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -66,7 +66,8 @@ def stage_one(engine: Engine) -> APIRouter:
     @r.get("/objects/{name}")
     def describe_object(name: Name) -> m.Reply[m.ObjectData]:
         """Where an object is now, and when it rises, is highest and sets."""
-        return m.Reply(data=engine.object(name), meta=calculated())
+        data = engine.object(name)
+        return m.Reply(data=data, meta=calculated(simbad=data.origin == "simbad"))
 
     @r.get("/sky/tonight")
     def sky_tonight() -> m.Reply[m.TonightData]:
@@ -84,7 +85,7 @@ def planned() -> APIRouter:
         extra: dict[str, Any] = {"x-stage": stage, "x-draft": True}
         kwargs: dict[str, Any] = {}
         if isinstance(model, str):
-            kwargs = {"response_class": JSONResponse, "response_model": None}
+            kwargs = {"response_class": Response, "response_model": None}
             extra["responses"] = {"200": {"description": text, "content": {model: {}}}}
         else:
             kwargs = {"response_model": m.Reply[model]}

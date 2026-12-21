@@ -1,0 +1,21 @@
+{
+  "data": {
+    "question": "Were there any strong solar flares today?",
+    "answer": "Yes. One M2.1 flare peaked at 20:41 UTC.",
+    "answered": true,
+    "citations": [
+      {
+        "title": "M2.1 solar flare",
+        "event_id": "evt_01JFEXAMPLE",
+        "url": "https://www.swpc.noaa.gov/"
+      }
+    ]
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

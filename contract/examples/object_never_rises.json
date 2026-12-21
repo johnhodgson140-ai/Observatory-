@@ -1,0 +1,41 @@
+{
+  "data": {
+    "name": "Acrux",
+    "type": "star",
+    "designations": [],
+    "aliases": [],
+    "constellation": "Cru",
+    "origin": "built-in",
+    "time": "2026-12-21T21:30:00Z",
+    "ra": 186.64898,
+    "dec": -63.0992,
+    "altitude": -63.327,
+    "azimuth": 133.891,
+    "distance_au": null,
+    "above_horizon": false,
+    "dark_enough": true,
+    "observable_now": false,
+    "visibility": "never_rises",
+    "next_rise": null,
+    "next_highest": {
+      "time": "2026-12-22T06:24:46Z",
+      "altitude": -24.721
+    },
+    "next_set": null,
+    "sun_altitude": -50.102,
+    "sun_separation": 66.08,
+    "moon_separation": 129.73,
+    "moon_illumination": 0.929,
+    "magnitude": 0.77,
+    "magnitude_band": "V",
+    "size_arcmin": null,
+    "warnings": []
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Engine calculation using NASA JPL DE440s",
+    "source_url": "https://ssd.jpl.nasa.gov/planets/eph_export.html",
+    "source_time": null,
+    "stale": false
+  }
+}

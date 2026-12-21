@@ -1,0 +1,38 @@
+{
+  "data": {
+    "object": "M42",
+    "images": [
+      {
+        "id": "img_01JFEXAMPLE",
+        "origin": "mine",
+        "object": "M42",
+        "title": "My Orion Nebula",
+        "taken_at": "2026-12-02T03:10:00Z",
+        "telescope": "MicroObservatory",
+        "credit": "MicroObservatory",
+        "licence": null,
+        "preview_url": null,
+        "source_url": null
+      },
+      {
+        "id": "img_02JFEXAMPLE",
+        "origin": "archive",
+        "object": "M42",
+        "title": "Orion Nebula",
+        "taken_at": null,
+        "telescope": "Hubble Space Telescope",
+        "credit": "NASA, ESA",
+        "licence": null,
+        "preview_url": null,
+        "source_url": "https://mast.stsci.edu/"
+      }
+    ]
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Own photos and MAST",
+    "source_url": "https://mast.stsci.edu/",
+    "source_time": null,
+    "stale": false
+  }
+}

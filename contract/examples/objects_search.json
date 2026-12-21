@@ -1,0 +1,25 @@
+{
+  "data": {
+    "query": "orion",
+    "results": [
+      {
+        "name": "Orion Nebula",
+        "matched": "Orion Nebula",
+        "type": "nebula",
+        "designations": [
+          "M42",
+          "NGC1976"
+        ],
+        "constellation": "Ori",
+        "magnitude": 4.0
+      }
+    ]
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Built-in list: OpenNGC, Hipparcos and IAU star names",
+    "source_url": "https://github.com/mattiaverga/OpenNGC",
+    "source_time": null,
+    "stale": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": "object_not_found",
+    "message": "No object called 'Jupitr'.",
+    "suggestions": [
+      "Jupiter"
+    ]
+  }
+}

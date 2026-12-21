@@ -1,0 +1,27 @@
+{
+  "data": {
+    "norad_id": 25544,
+    "name": "ISS (ZARYA)",
+    "points": [
+      {
+        "time": "2026-12-21T21:30:00Z",
+        "lat": 12.4,
+        "lon": -45.1,
+        "altitude_km": 419.2
+      },
+      {
+        "time": "2026-12-21T21:31:00Z",
+        "lat": 15.4,
+        "lon": -42.7,
+        "altitude_km": 419.0
+      }
+    ]
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "CelesTrak",
+    "source_url": "https://celestrak.org/",
+    "source_time": "2026-12-21T14:10:00Z",
+    "stale": false
+  }
+}

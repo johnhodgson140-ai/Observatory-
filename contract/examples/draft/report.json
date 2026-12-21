@@ -1,0 +1,18 @@
+{
+  "data": {
+    "id": "rep_01JFEXAMPLE",
+    "title": "This week",
+    "status": "ready",
+    "created_at": "2026-12-21T21:30:00Z",
+    "since": "2026-12-14T00:00:00Z",
+    "until": "2026-12-21T00:00:00Z",
+    "pdf_url": "/api/v1/reports/rep_01JFEXAMPLE.pdf"
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

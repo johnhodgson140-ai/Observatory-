@@ -1,0 +1,81 @@
+{
+  "data": {
+    "images": [
+      {
+        "wavelength": "0171",
+        "title": "Corona, 171 ångström",
+        "image_url": "/api/v1/sun/image/0171",
+        "image_time": "2026-12-21T21:12:00Z",
+        "fetched_at": "2026-12-21T21:15:00Z",
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE and HMI science teams"
+      },
+      {
+        "wavelength": "0193",
+        "title": "Corona, 193 ångström",
+        "image_url": "/api/v1/sun/image/0193",
+        "image_time": "2026-12-21T21:12:00Z",
+        "fetched_at": "2026-12-21T21:15:00Z",
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE and HMI science teams"
+      },
+      {
+        "wavelength": "0304",
+        "title": "Chromosphere, 304 ångström",
+        "image_url": "/api/v1/sun/image/0304",
+        "image_time": "2026-12-21T21:12:00Z",
+        "fetched_at": "2026-12-21T21:15:00Z",
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE and HMI science teams"
+      },
+      {
+        "wavelength": "hmiic",
+        "title": "Visible surface (HMI)",
+        "image_url": "/api/v1/sun/image/hmiic",
+        "image_time": null,
+        "fetched_at": "2026-12-21T21:15:00Z",
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE and HMI science teams"
+      }
+    ],
+    "flares": [
+      {
+        "id": "evt_01JFEXAMPLE",
+        "domain": "sky",
+        "type": "solar_flare",
+        "title": "M2.1 solar flare",
+        "summary": "A moderate flare peaked at 20:41 UTC.",
+        "status": "confirmed",
+        "started_at": "2026-12-21T20:33:00Z",
+        "peak_at": "2026-12-21T20:41:00Z",
+        "ended_at": null,
+        "detected_at": "2026-12-21T20:45:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.62,
+        "excitement_reasons": [
+          "M class",
+          "strongest flare in 7 days"
+        ],
+        "favourite": true,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.swpc.noaa.gov/",
+        "details": {
+          "class": "M2.1"
+        }
+      }
+    ],
+    "xray": {
+      "level": 2.4e-06,
+      "flare_class": "C2.4",
+      "observed_at": "2026-12-21T21:25:00Z"
+    },
+    "kp": {
+      "value": 3.33,
+      "observed_at": "2026-12-21T18:00:00Z"
+    }
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "NOAA SWPC",
+    "source_url": "https://www.swpc.noaa.gov/",
+    "source_time": "2026-12-21T21:25:00Z",
+    "stale": false
+  }
+}

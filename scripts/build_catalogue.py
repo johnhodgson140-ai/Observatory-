@@ -59,7 +59,8 @@ def deep_sky() -> list[dict[str, Any]]:
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
     rows = db.execute(
-        "SELECT * FROM objects WHERE messier != '' OR commonnames != '' OR name IN ('NGC5866', 'NGC2024') "
+        "SELECT * FROM objects WHERE messier != '' OR commonnames != '' "
+        "OR name IN ('NGC5866', 'NGC2024') "
         "ORDER BY messier = '', messier, name"
     ).fetchall()
     out: list[dict[str, Any]] = []
@@ -90,7 +91,7 @@ def deep_sky() -> list[dict[str, Any]]:
             "designations": list(dict.fromkeys(codes)),
             "aliases": common[1:],
             "type": TYPES[r["type"]],
-            "constellation": r["const"] or None,
+            "constellation": re.sub(r"^Se[12]$", "Ser", r["const"] or "") or None,
             "ra": round(math.degrees(r["ra"]), 6),
             "dec": round(math.degrees(r["dec"]), 6),
             "magnitude": r["vmag"] if r["vmag"] is not None else r["bmag"],

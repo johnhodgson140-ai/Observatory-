@@ -1,5 +1,6 @@
 """When it gets dark, what the Moon is doing, and what is worth looking at."""
 
+import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -79,11 +80,23 @@ def darkness(sky: Sky, at: datetime) -> Darkness:
     return Darkness(times, dark_from, dark_until)
 
 
-def _reason(altitude: float, magnitude: float | None, moon: float | None, glare: float) -> str:
+def _spread(obj: SkyObject) -> float:
+    """Magnitudes lost because the light of a large faint object is spread out."""
+    diffuse = obj.type in ("nebula", "galaxy", "supernova_remnant")
+    if not diffuse or obj.size_arcmin is None or obj.size_arcmin <= 30:
+        return 0.0
+    return 2.5 * math.log10(obj.size_arcmin / 30)
+
+
+def _reason(
+    altitude: float, magnitude: float | None, spread: float, moon: float | None, glare: float
+) -> str:
     place = "very high" if altitude >= 60 else "high" if altitude >= 35 else "fairly low"
     parts = [f"{place} at {altitude:.0f}°"]
     if magnitude is not None:
-        if magnitude <= 1.5:
+        if spread:
+            parts.append(f"large and spread out, so fainter than its magnitude of {magnitude:.1f}")
+        elif magnitude <= 1.5:
             parts.append(f"very bright (magnitude {magnitude:.1f})")
         elif magnitude <= 5:
             parts.append(f"visible without equipment in a dark sky (magnitude {magnitude:.1f})")
@@ -124,10 +137,11 @@ def best_objects(sky: Sky, catalogue: Catalogue, start: datetime, end: datetime)
         glare = np.zeros(len(moments))
         if separations is not None:
             glare = lit * moon_up * (1 - np.minimum(separations, 90) / 90)
+        spread = _spread(obj)
         faintest = settings.faintest_magnitude + 0.5
         bright = 1.0
         if magnitude is not None:
-            bright = float(np.clip((faintest - magnitude) / faintest, 0, 1))
+            bright = float(np.clip((faintest - magnitude - spread) / faintest, 0, 1))
         scores = (
             height ** WEIGHTS["height"]
             * bright ** WEIGHTS["brightness"]
@@ -149,7 +163,7 @@ def best_objects(sky: Sky, catalogue: Catalogue, start: datetime, end: datetime)
                 best_azimuth=float(az.degrees[i]) % 360,
                 magnitude=magnitude,
                 moon_separation=separation,
-                reason=_reason(altitude, magnitude, separation, moonlight),
+                reason=_reason(altitude, magnitude, spread, separation, moonlight),
             )
         )
     picks.sort(key=lambda p: -p.score)

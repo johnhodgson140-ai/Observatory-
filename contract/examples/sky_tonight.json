@@ -1,0 +1,358 @@
+{
+  "data": {
+    "darkness": {
+      "sunset": "2026-12-21T15:53:02Z",
+      "sunrise": "2026-12-22T08:03:34Z",
+      "nautical_dusk": "2026-12-21T17:16:30Z",
+      "nautical_dawn": "2026-12-22T06:40:06Z",
+      "astronomical_dusk": "2026-12-21T17:57:18Z",
+      "astronomical_dawn": "2026-12-22T05:59:18Z",
+      "dark_from": "2026-12-21T17:16:30Z",
+      "dark_until": "2026-12-22T06:40:06Z",
+      "dark_sun_altitude": -12.0
+    },
+    "moon": {
+      "illumination": 0.938,
+      "phase": "Waxing gibbous",
+      "next_rise": "2026-12-22T13:48:46Z",
+      "next_set": "2026-12-22T06:35:01Z"
+    },
+    "objects": [
+      {
+        "name": "Moon",
+        "type": "moon",
+        "designations": [],
+        "constellation": "Tau",
+        "ra": 55.71239,
+        "dec": 24.44664,
+        "score": 0.955,
+        "reason": "Very high at 63°.",
+        "best_time": "2026-12-21T21:40:00Z",
+        "best_altitude": 63.1,
+        "best_azimuth": 178.7,
+        "magnitude": null,
+        "moon_separation": null
+      },
+      {
+        "name": "Alioth",
+        "type": "star",
+        "designations": [],
+        "constellation": "UMa",
+        "ra": 193.50878,
+        "dec": 55.95975,
+        "score": 0.928,
+        "reason": "Very high at 85°, visible without equipment in a dark sky (magnitude 1.8), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 85.3,
+        "best_azimuth": 20.7,
+        "magnitude": 1.76,
+        "moon_separation": 89.4
+      },
+      {
+        "name": "Alkaid",
+        "type": "star",
+        "designations": [],
+        "constellation": "UMa",
+        "ra": 206.88376,
+        "dec": 49.31315,
+        "score": 0.919,
+        "reason": "Very high at 79°, visible without equipment in a dark sky (magnitude 1.9), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 79.4,
+        "best_azimuth": 96.1,
+        "magnitude": 1.85,
+        "moon_separation": 99.6
+      },
+      {
+        "name": "Arcturus",
+        "type": "star",
+        "designations": [],
+        "constellation": "Boo",
+        "ra": 213.90663,
+        "dec": 19.16743,
+        "score": 0.913,
+        "reason": "High at 53°, very bright (magnitude -0.1), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 52.7,
+        "best_azimuth": 141.8,
+        "magnitude": -0.05,
+        "moon_separation": 128.4
+      },
+      {
+        "name": "Dubhe",
+        "type": "star",
+        "designations": [],
+        "constellation": "UMa",
+        "ra": 165.92979,
+        "dec": 61.75077,
+        "score": 0.913,
+        "reason": "Very high at 74°, visible without equipment in a dark sky (magnitude 1.8), little or no moonlight.",
+        "best_time": "2026-12-22T06:30:06Z",
+        "best_altitude": 74.3,
+        "best_azimuth": 318.7,
+        "magnitude": 1.81,
+        "moon_separation": 74.7
+      },
+      {
+        "name": "Mizar",
+        "type": "star",
+        "designations": [],
+        "constellation": "UMa",
+        "ra": 200.98301,
+        "dec": 54.9252,
+        "score": 0.906,
+        "reason": "Very high at 83°, visible without equipment in a dark sky (magnitude 2.2), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 83.0,
+        "best_azimuth": 58.0,
+        "magnitude": 2.23,
+        "moon_separation": 92.9
+      },
+      {
+        "name": "Jupiter",
+        "type": "planet",
+        "designations": [],
+        "constellation": "Leo",
+        "ra": 149.04721,
+        "dec": 13.51563,
+        "score": 0.897,
+        "reason": "High at 52°, very bright (magnitude -2.3), 84° from a bright Moon.",
+        "best_time": "2026-12-22T03:50:04Z",
+        "best_altitude": 51.9,
+        "best_azimuth": 178.2,
+        "magnitude": -2.34,
+        "moon_separation": 84.3
+      },
+      {
+        "name": "Mars",
+        "type": "planet",
+        "designations": [],
+        "constellation": "Leo",
+        "ra": 160.65373,
+        "dec": 11.34759,
+        "score": 0.895,
+        "reason": "High at 50°, very bright (magnitude 0.1), 95° from a bright Moon.",
+        "best_time": "2026-12-22T04:40:04Z",
+        "best_altitude": 49.7,
+        "best_azimuth": 179.6,
+        "magnitude": 0.08,
+        "moon_separation": 94.9
+      },
+      {
+        "name": "Beehive Cluster",
+        "type": "open_cluster",
+        "designations": [
+          "M44",
+          "NGC2632"
+        ],
+        "constellation": "Cnc",
+        "ra": 130.0925,
+        "dec": 19.67206,
+        "score": 0.768,
+        "reason": "High at 58°, visible without equipment in a dark sky (magnitude 3.1), 66° from a bright Moon.",
+        "best_time": "2026-12-22T02:30:03Z",
+        "best_altitude": 58.0,
+        "best_azimuth": 175.9,
+        "magnitude": 3.1,
+        "moon_separation": 65.9
+      },
+      {
+        "name": "h Persei Cluster",
+        "type": "open_cluster",
+        "designations": [
+          "NGC869"
+        ],
+        "constellation": "Per",
+        "ra": 34.744,
+        "dec": 57.11725,
+        "score": 0.706,
+        "reason": "Very high at 78°, visible without equipment in a dark sky (magnitude 3.7), 36° from a bright Moon.",
+        "best_time": "2026-12-21T21:30:00Z",
+        "best_altitude": 78.2,
+        "best_azimuth": 306.2,
+        "magnitude": 3.7,
+        "moon_separation": 36.0
+      },
+      {
+        "name": "chi Persei Cluster",
+        "type": "open_cluster",
+        "designations": [
+          "NGC884"
+        ],
+        "constellation": "Per",
+        "ra": 35.63375,
+        "dec": 57.14411,
+        "score": 0.702,
+        "reason": "Very high at 79°, visible without equipment in a dark sky (magnitude 3.8), 36° from a bright Moon.",
+        "best_time": "2026-12-21T21:30:00Z",
+        "best_altitude": 78.7,
+        "best_azimuth": 307.2,
+        "magnitude": 3.8,
+        "moon_separation": 35.8
+      },
+      {
+        "name": "M 3",
+        "type": "globular_cluster",
+        "designations": [
+          "M3",
+          "NGC5272"
+        ],
+        "constellation": "CVn",
+        "ra": 205.54679,
+        "dec": 28.37544,
+        "score": 0.659,
+        "reason": "Very high at 64°, needs binoculars or a telescope (magnitude 6.4), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 64.2,
+        "best_azimuth": 148.5,
+        "magnitude": 6.39,
+        "moon_separation": 116.5
+      },
+      {
+        "name": "Venus",
+        "type": "planet",
+        "designations": [],
+        "constellation": "Lib",
+        "ra": 222.31484,
+        "dec": -12.9399,
+        "score": 0.649,
+        "reason": "Fairly low at 20°, very bright (magnitude -4.7), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 19.8,
+        "best_azimuth": 146.9,
+        "magnitude": -4.69,
+        "moon_separation": 158.4
+      },
+      {
+        "name": "Christmas Tree Cluster",
+        "type": "nebula",
+        "designations": [
+          "NGC2264"
+        ],
+        "constellation": "Mon",
+        "ra": 100.24271,
+        "dec": 9.89547,
+        "score": 0.647,
+        "reason": "High at 48°, visible without equipment in a dark sky (magnitude 3.9), 43° from a bright Moon.",
+        "best_time": "2026-12-22T00:40:02Z",
+        "best_altitude": 48.4,
+        "best_azimuth": 180.0,
+        "magnitude": 3.9,
+        "moon_separation": 43.4
+      },
+      {
+        "name": "Saturn",
+        "type": "planet",
+        "designations": [],
+        "constellation": "Cet",
+        "ra": 8.02047,
+        "dec": 0.7422,
+        "score": 0.642,
+        "reason": "Fairly low at 27°, very bright (magnitude 0.7), 52° from a bright Moon.",
+        "best_time": "2026-12-21T21:30:00Z",
+        "best_altitude": 27.1,
+        "best_azimuth": 232.1,
+        "magnitude": 0.7,
+        "moon_separation": 51.8
+      },
+      {
+        "name": "Hercules Cluster",
+        "type": "globular_cluster",
+        "designations": [
+          "M13",
+          "NGC6205"
+        ],
+        "constellation": "Her",
+        "ra": 250.42346,
+        "dec": 36.46131,
+        "score": 0.635,
+        "reason": "High at 46°, needs binoculars or a telescope (magnitude 5.8), little or no moonlight.",
+        "best_time": "2026-12-22T06:40:06Z",
+        "best_altitude": 45.8,
+        "best_azimuth": 85.7,
+        "magnitude": 5.8,
+        "moon_separation": 117.8
+      },
+      {
+        "name": "Bode's Galaxy",
+        "type": "galaxy",
+        "designations": [
+          "M81",
+          "NGC3031"
+        ],
+        "constellation": "UMa",
+        "ra": 148.88821,
+        "dec": 69.06531,
+        "score": 0.625,
+        "reason": "Very high at 65°, needs binoculars or a telescope (magnitude 6.9), little or no moonlight.",
+        "best_time": "2026-12-22T06:30:06Z",
+        "best_altitude": 64.7,
+        "best_azimuth": 328.1,
+        "magnitude": 6.92,
+        "moon_separation": 65.9
+      },
+      {
+        "name": "M 39",
+        "type": "open_cluster",
+        "designations": [
+          "M39",
+          "NGC7092"
+        ],
+        "constellation": "Cyg",
+        "ra": 322.95133,
+        "dec": 48.43817,
+        "score": 0.619,
+        "reason": "High at 36°, visible without equipment in a dark sky (magnitude 4.6), 74° from a bright Moon.",
+        "best_time": "2026-12-21T21:30:00Z",
+        "best_altitude": 36.0,
+        "best_azimuth": 305.1,
+        "magnitude": 4.6,
+        "moon_separation": 73.7
+      },
+      {
+        "name": "Andromeda Galaxy",
+        "type": "galaxy",
+        "designations": [
+          "M31",
+          "NGC224"
+        ],
+        "constellation": "And",
+        "ra": 10.68479,
+        "dec": 41.26906,
+        "score": 0.614,
+        "reason": "High at 60°, large and spread out, so fainter than its magnitude of 3.4, 41° from a bright Moon.",
+        "best_time": "2026-12-21T21:30:00Z",
+        "best_altitude": 59.9,
+        "best_azimuth": 267.2,
+        "magnitude": 3.44,
+        "moon_separation": 40.8
+      },
+      {
+        "name": "M 35",
+        "type": "open_cluster",
+        "designations": [
+          "M35",
+          "NGC2168"
+        ],
+        "constellation": "Gem",
+        "ra": 92.27108,
+        "dec": 24.33864,
+        "score": 0.608,
+        "reason": "Very high at 63°, needs binoculars or a telescope (magnitude 5.1), 32° from a bright Moon.",
+        "best_time": "2026-12-22T00:00:01Z",
+        "best_altitude": 62.8,
+        "best_azimuth": 175.8,
+        "magnitude": 5.1,
+        "moon_separation": 32.1
+      }
+    ],
+    "note": null
+  },
+  "meta": {
+    "generated_at": "2026-12-21T21:30:00Z",
+    "source": "Engine calculation using NASA JPL DE440s",
+    "source_url": "https://ssd.jpl.nasa.gov/planets/eph_export.html",
+    "source_time": null,
+    "stale": false
+  }
+}

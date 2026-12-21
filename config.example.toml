@@ -22,6 +22,7 @@ dark_sun_altitude = -12
 sun_warning_degrees = 20
 # Ignore objects lower than this in "tonight". Raise it if you have tall trees or houses.
 minimum_altitude = 15
+# Leave out anything fainter than this. Bigger numbers are fainter.
 faintest_magnitude = 10
 tonight_limit = 20
 tonight_max_stars = 5
