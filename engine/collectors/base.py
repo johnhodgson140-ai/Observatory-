@@ -75,6 +75,7 @@ def request(
     to_file: Path | None = None,
     max_seconds: float = 30,
     timeout: float = 12,
+    follow: bool = False,
 ) -> Fetched:
     """GET with size and time limits. With `to_file` the body goes to disk instead."""
     deadline = time.monotonic() + max_seconds
@@ -85,7 +86,9 @@ def request(
     if last_modified:
         headers["If-Modified-Since"] = last_modified
     try:
-        with client.stream("GET", url, params=params, headers=headers, timeout=timeout) as reply:
+        with client.stream(
+            "GET", url, params=params, headers=headers, timeout=timeout, follow_redirects=follow
+        ) as reply:
             if reply.status_code == 304 and (etag or last_modified):
                 return Fetched(changed=False)
             if reply.status_code != 200:
@@ -197,9 +200,13 @@ class Collector(ABC):
         if row and row["failures"] and due and clock.now() < due:
             raise SourceError(f"{self.title} failed recently. Next try after {clock.iso(due)}")
 
+    def pause_after_success(self) -> timedelta | None:
+        return self.interval
+
     def _succeeded(self) -> None:
         at = clock.now()
-        due = clock.iso(at + self.interval) if self.interval else None
+        wait = self.pause_after_success()
+        due = clock.iso(at + wait) if wait else None
         with self.db.transaction() as db:
             db.execute(
                 "INSERT INTO source_status (name, status, last_success, next_check) "

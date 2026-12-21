@@ -75,6 +75,8 @@ class Sources(Section):
     jpl: bool = True
     gcn: bool = True
     open_meteo: bool = True
+    callisto: bool = True
+    flaresense: bool = True
     contact: str = Field("", max_length=100, pattern=r"^[ -~]*$")
 
 
@@ -111,6 +113,20 @@ class SatelliteSettings(Section):
         return list(dict.fromkeys(value))
 
 
+class RadioSettings(Section):
+    receivers: list[str] = ["GLASGOW_01", "Australia-ASSA_63"]
+
+    @field_validator("receivers")
+    @classmethod
+    def station_and_number(cls, value: list[str]) -> list[str]:
+        for name in value:
+            if not re.fullmatch(r"[A-Za-z0-9-]{2,40}_\d{2}", name):
+                raise ValueError(f"'{name}' must be a station and receiver, such as GLASGOW_01")
+        if len(value) > 6:
+            raise ValueError("choose 6 receivers at most, to be fair to e-CALLISTO's server")
+        return list(dict.fromkeys(value))
+
+
 class Scoring(Section):
     strength: float = Field(0.5, ge=0)
     rarity: float = Field(0.3, ge=0)
@@ -134,6 +150,7 @@ class Alerts(Section):
     minimum_flare_class: str = Field("M1.0", pattern=r"^[ABCMX]\d+(\.\d+)?$")
     minimum_kp: float = Field(5, ge=0, le=9)
     maximum_asteroid_distance: float = Field(1, ge=0, le=19)
+    minimum_radio_score: float = Field(0.426, gt=0, lt=1)
     cosmic: list[Literal["gravitational_waves", "neutrinos", "x_rays", "supernovae"]] = [
         "gravitational_waves",
         "neutrinos",
@@ -146,6 +163,8 @@ class Storage(Section):
     data_dir: Path = Path("data")
     max_gb: float = Field(10, gt=0)
     image_days: int = Field(7, ge=1)
+    radio_max_gb: float = Field(2, gt=0)
+    radio_days: int = Field(30, ge=2)
 
 
 class Config(Section):
@@ -157,6 +176,7 @@ class Config(Section):
     alerts: Alerts = Alerts()  # type: ignore[call-arg]
     sun: Sun = Sun()
     satellites: SatelliteSettings = SatelliteSettings()  # type: ignore[call-arg]
+    radio: RadioSettings = RadioSettings()
     scoring: Scoring = Scoring()  # type: ignore[call-arg]
     storage: Storage = Storage()  # type: ignore[call-arg]
 

@@ -171,6 +171,11 @@ class EventLog:
     def by_key(self, source: str, key: str) -> Event | None:
         return self.get(event_id(source, key))
 
+    def original(self, source: str, key: str) -> Any:
+        """The source's own data for one event, or None."""
+        row = self.db.one("SELECT original FROM events WHERE id = ?", event_id(source, key))
+        return json.loads(row["original"]) if row else None
+
     def of_type(self, kind: str, since: datetime) -> list[tuple[str, Event, Any]]:
         rows = self.db.all(
             "SELECT source_key, body, original FROM events WHERE type = ? AND sort_time >= ? "

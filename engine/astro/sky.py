@@ -24,6 +24,12 @@ SUN_WARNING = (
 )
 
 
+def sun_height(eph: Any, ts: Any, lat: float, lon: float, at: datetime) -> float:
+    """Height of the Sun above any place on Earth, in degrees, without bending by air."""
+    seen = (eph[399] + wgs84.latlon(lat, lon)).at(ts.from_datetime(at)).observe(eph[10])
+    return float(seen.apparent().altaz()[0].degrees)
+
+
 @dataclass(frozen=True)
 class Position:
     ra: float

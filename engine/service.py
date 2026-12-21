@@ -5,6 +5,7 @@ import threading
 import time
 from concurrent.futures import Future
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -16,10 +17,12 @@ from engine.astro import tonight
 from engine.astro.catalogue import Catalogue, SkyObject
 from engine.astro.satellites import Point, Satellites, is_low, is_stale
 from engine.astro.sites import judge, load_sites, look
-from engine.astro.sky import SUN_WARNING, Report, Sky, target_of
+from engine.astro.sky import SUN_WARNING, Report, Sky, sun_height, target_of
 from engine.collectors.base import USER_AGENT, Collector, SourceError
+from engine.collectors.callisto import BurstList, BurstListCollector, CallistoCollector, file_url
 from engine.collectors.celestrak import CelestrakCollector, Group, Orbit
 from engine.collectors.ephemeris import EphemerisCollector
+from engine.collectors.flaresense import FlareSense
 from engine.collectors.gcn import GcnCollector
 from engine.collectors.jpl import ApproachCollector, FireballCollector
 from engine.collectors.noaa import (
@@ -36,14 +39,14 @@ from engine.collectors.sdo import CREDIT, TITLES, Image, SunImageCollector
 from engine.collectors.simbad import SimbadCollector
 from engine.config import Config
 from engine.errors import ApiError, location_not_set
-from engine.events import cosmic, solar_system
+from engine.events import cosmic, radio, solar_system
 from engine.events import space_weather as weather
 from engine.events.log import EventLog, event_id
 from engine.keys import Keys
 from engine.store.db import Database
 
 log = logging.getLogger(__name__)
-STAGE = 4
+STAGE = 5
 # Older than this is reported as stale. NASA's pictures normally change several times an hour,
 # X-ray values every minute, and Kp values soon after each 3-hour period ends.
 IMAGE_STALE = timedelta(hours=2)
@@ -121,6 +124,16 @@ class Engine:
         self.cloud = OpenMeteoCollector(
             self.db, self.client, load_sites(), enabled=config.sources.open_meteo
         )
+        callisto = config.sources.callisto
+        self.radio = CallistoCollector(
+            self.db, self.client, config, self._sun_over, self._use_spectra
+        )
+        self.burst_list = BurstListCollector(
+            self.db, self.client, enabled=callisto, use=self._use_burst_list
+        )
+        self.detector = FlareSense(
+            self.db, self.client, config, lambda i: self.radio.paths(i)[0], self._use_verdicts
+        )
         self.collectors: list[Collector] = [
             self.ephemeris,
             self.simbad,
@@ -134,7 +147,11 @@ class Engine:
             self.asteroids,
             self.gcn,
             self.cloud,
+            self.radio,
+            self.burst_list,
+            self.detector,
         ]
+        self._radio_events = threading.Lock()  # two sources feed the same bursts
         self._storms = threading.Lock()  # two sources feed the same storms
         self._prepared = threading.Event()
         self._stop = threading.Event()
@@ -209,6 +226,7 @@ class Engine:
 
     def close(self) -> None:
         self._stop.set()
+        self.radio.stop.set()
         self._prepared.set()
         self.client.close()
         for job in self._threads:
@@ -257,6 +275,25 @@ class Engine:
     def _use_approaches(self, rows: list[Any]) -> None:
         closest = self.config.alerts.maximum_asteroid_distance
         solar_system.record_approaches(self.events, rows, closest)
+
+    def _sun_over(self, lat: float, lon: float, at: datetime) -> float | None:
+        """Height of the Sun above any place on Earth, in degrees."""
+        if self._satellites is None:
+            return None
+        return sun_height(self._satellites.eph, self._satellites.ts, lat, lon, at)
+
+    def _use_spectra(self) -> None:
+        self.detector.check_new(self.radio.stop)
+
+    def _use_verdicts(self, idents: list[str]) -> None:
+        rows = [self.db.one("SELECT * FROM spectrograms WHERE id = ?", i) for i in idents]
+        found = [r for r in rows if r and r["burst_check"] == "burst"]
+        with self._radio_events:
+            radio.record_detections(self.events, found, self.burst_list.kept())
+
+    def _use_burst_list(self, published: BurstList) -> None:
+        with self._radio_events:
+            radio.record_list(self.events, published)
 
     def _use_notice(self, notice: cosmic.Notice) -> str:
         return cosmic.record_notice(self.db, self.events, notice)
@@ -537,9 +574,94 @@ class Engine:
             "This engine cannot control or book any telescope.",
         )
 
+    # ---- solar radio
+
+    def spectrograms(
+        self, station: str | None, since: datetime | None, limit: int
+    ) -> m.SpectrogramsData:
+        now = clock.now()
+        since = since or now - timedelta(hours=24)
+        streams = self.radio.streams
+        if station:
+            wanted = station.casefold()
+            streams = [s for s in streams if wanted in (s.casefold(), s[:-3].casefold())]
+            if not streams:
+                raise ApiError(
+                    404,
+                    "station_not_found",
+                    f"The station '{station}' is not collected. Stations are chosen in "
+                    "config.toml.",
+                    self.radio.streams,
+                )
+        marks = ", ".join("?" * len(streams))
+        chosen = f"station || '_' || receiver IN ({marks})"
+        rows = self.db.all(
+            f"SELECT * FROM spectrograms WHERE {chosen} AND started_at >= ? "  # noqa: S608
+            "ORDER BY started_at DESC, station LIMIT ?",
+            *streams, clock.iso(since), limit,
+        )  # fmt: skip
+        if not rows and not self.radio.enabled:
+            raise ApiError(503, "source_unavailable", "Solar radio is turned off in config.toml.")
+        if not rows and self.radio.health().last_success is None:
+            message = "No solar radio data has arrived from e-CALLISTO yet. See /health."
+            raise ApiError(503, "source_unavailable", message)
+        return m.SpectrogramsData(
+            since=since,
+            spectrograms=[self._spectrogram(r) for r in rows],
+            receivers=[self._receiver(s, now) for s in streams],
+            burst_threshold=self.detector.threshold,
+            note="A station only sees the Sun in its own daytime. A high score means a possible "
+            "burst, not a certain one, and some bursts are missed.",
+        )
+
+    def _spectrogram(self, row: Any) -> m.Spectrogram:
+        check = row["burst_check"]
+        ident = None
+        if check == "burst":
+            ident = radio.event_of(row["started_at"])
+        return m.Spectrogram(
+            id=row["id"],
+            station=row["station"],
+            receiver=row["receiver"],
+            started_at=row["started_at"],
+            ended_at=row["ended_at"],
+            frequency_min_mhz=round(row["frequency_min"], 1),
+            frequency_max_mhz=round(row["frequency_max"], 1),
+            image_url=f"/api/v1/radio/spectrograms/{row['id']}/image",
+            source_url=file_url(row["name"]),
+            sun_altitude=None if row["sun_altitude"] is None else round(row["sun_altitude"], 1),
+            burst_check="off" if check == "waiting" and not self.detector.on else check,
+            burst_score=row["score"],
+            event_ids=[ident] if ident and self.events.get(ident) else [],
+        )
+
+    def _receiver(self, stream: str, now: datetime) -> m.RadioReceiver:
+        place = self.radio.place(stream)
+        height = self.radio.sun_over(stream, now)
+        newest = self.db.one(
+            "SELECT max(ended_at) AS t FROM spectrograms WHERE station = ? AND receiver = ?",
+            stream[:-3], stream[-2:],
+        )  # fmt: skip
+        return m.RadioReceiver(
+            station=stream[:-3],
+            receiver=stream[-2:],
+            place=m.EarthPlace(lat=place[0], lon=place[1], place=None) if place else None,
+            sun_altitude=None if height is None else round(height, 1),
+            newest_at=newest["t"] if newest else None,
+        )
+
+    def spectrogram_image(self, ident: str) -> Path:
+        # Only an ID found in the database is ever turned into a path.
+        row = self.db.one("SELECT id FROM spectrograms WHERE id = ?", ident)
+        path = self.radio.paths(row["id"])[1] if row else None
+        if path is None or not path.exists():
+            raise ApiError(404, "image_not_found", f"There is no spectrogram '{ident}'.")
+        return path
+
     def events_stale(self) -> bool:
         sources = (
             self.flares, self.kp, self.alerts, self.fireballs, self.asteroids, self.gcn,
+            self.burst_list,
         )  # fmt: skip
         return any(c.is_late() for c in sources)
 

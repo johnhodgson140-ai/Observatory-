@@ -42,6 +42,10 @@ jpl = true
 gcn = true
 # Open-Meteo's cloud forecast for the big observatories. Your own location is never sent.
 open_meteo = true
+# e-CALLISTO's solar radio stations, and its published list of bursts.
+callisto = true
+# FlareSense looks for bursts in them. It also has to be installed. See README.md.
+flaresense = true
 # JPL asks programs to give an email or web address, in case they cause trouble. If you put one here
 # it is sent to JPL and nobody else. Empty means nothing is sent.
 contact = ""
@@ -61,6 +65,11 @@ minimum_altitude = 10
 # How dark the sky must be. Satellites are bright, so twilight (-6) is dark enough.
 dark_sun_altitude = -6
 
+[radio]
+# Station and receiver number. Names are in https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/
+# These two cover opposite halves of the day. 6 at most.
+receivers = ["GLASGOW_01", "Australia-ASSA_63"]
+
 [favourites]
 # Events of these types are marked as favourites, for example ["solar_flare", "aurora_chance"].
 event_types = []
@@ -73,6 +82,9 @@ minimum_flare_class = "M1.0"
 minimum_kp = 5
 # Asteroids passing closer than this become events. 1 is the distance of the Moon, 19 is the most.
 maximum_asteroid_distance = 1
+# A radio burst becomes an event when the detector's score is at least this, from 0 to 1.
+# Lower finds more bursts and gives more false alarms.
+minimum_radio_score = 0.426
 # Which kinds of cosmic alert to follow.
 cosmic = ["gravitational_waves", "neutrinos", "x_rays", "supernovae"]
 
@@ -92,3 +104,6 @@ data_dir = "data"
 max_gb = 10
 # Keep every picture this many days, then one a day.
 image_days = 7
+# The same for solar radio. A month is about 1 GB. Possible bursts are kept longer.
+radio_max_gb = 2
+radio_days = 30

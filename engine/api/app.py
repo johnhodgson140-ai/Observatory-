@@ -247,6 +247,42 @@ def stage_four(engine: Engine) -> APIRouter:
     return r
 
 
+def stage_five(engine: Engine) -> APIRouter:
+    r = APIRouter(responses=ERRORS, tags=["Stage 5: solar radio"])
+
+    @r.get("/radio/spectrograms")
+    def spectrograms(
+        station: Annotated[
+            str | None, Query(max_length=50, description="Such as GLASGOW or GLASGOW_01")
+        ] = None,
+        since: AwareDatetime | None = None,
+        limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    ) -> m.Reply[m.SpectrogramsData]:
+        """Spectra held, newest first. The last 24 hours unless `since` is given."""
+        data = engine.spectrograms(station, since, limit)
+        meta = m.Meta(
+            generated_at=clock.now(),
+            source="e-CALLISTO, Institute for Data Science FHNW Brugg/Windisch, Switzerland",
+            source_url="https://www.e-callisto.org/",
+            source_time=max((s.ended_at for s in data.spectrograms), default=None),
+            stale=engine.radio.is_late(),
+        )
+        return m.Reply(data=data, meta=meta)
+
+    @r.get(
+        "/radio/spectrograms/{id}/image",
+        response_class=FileResponse,
+        responses={200: {"description": "The picture", "content": {"image/png": {}}}},
+    )
+    def image(id: Annotated[str, Path(max_length=64)]) -> Response:
+        """A PNG with time and frequency axes. It never changes, so it can be kept."""
+        headers = {"Cache-Control": "private, max-age=86400"}
+        path = engine.spectrogram_image(id)
+        return FileResponse(path, media_type="image/png", headers=headers)
+
+    return r
+
+
 def planned() -> APIRouter:
     """Later stages. The shapes are drafts, and every call says so."""
     r = APIRouter(responses=ERRORS)
@@ -267,14 +303,6 @@ def planned() -> APIRouter:
     def later(stage: int) -> ApiError:
         return ApiError(404, "not_available_yet", f"This arrives in stage {stage}.")
 
-    OptTime = datetime | None
-
-    def spectrograms(station: str | None = None, since: OptTime = None) -> None:
-        raise later(5)
-
-    def spectrogram_image(id: str) -> None:
-        raise later(5)
-
     def archive(object: str) -> None:
         raise later(6)
 
@@ -287,8 +315,6 @@ def planned() -> APIRouter:
     def report(id: str) -> None:
         raise later(7)
 
-    add(5, "GET", "/radio/spectrograms", m.SpectrogramsData, spectrograms, "Solar spectrograms")
-    add(5, "GET", "/radio/spectrograms/{id}/image", "image/png", spectrogram_image, "The image")
     add(6, "GET", "/archive/images", m.ArchiveData, archive, "My photos and public images")
     add(7, "POST", "/jarvis/ask", m.AskData, ask, "An answer built only from engine data")
     add(7, "POST", "/reports", m.ReportData, make_report, "Create a PDF report")
@@ -345,6 +371,7 @@ def create_app(engine: Engine) -> FastAPI:
     app.include_router(stage_two(engine), prefix=PREFIX)
     app.include_router(stage_three(engine), prefix=PREFIX)
     app.include_router(stage_four(engine), prefix=PREFIX)
+    app.include_router(stage_five(engine), prefix=PREFIX)
     app.include_router(planned(), prefix=PREFIX)
     _tidy_schema(app)
     return app

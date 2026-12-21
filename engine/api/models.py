@@ -368,23 +368,39 @@ class SitesData(Model):
     note: str
 
 
-# ---------------------------------------------------------------- stage 5 (DRAFT)
+# ---------------------------------------------------------------- stage 5
 
 
 class Spectrogram(Model):
     id: str
     station: str
+    receiver: str = Field(description="Which receiver at the station, such as 01")
     started_at: Time
     ended_at: Time
     frequency_min_mhz: float
     frequency_max_mhz: float
     image_url: str
-    source_url: str
+    source_url: str = Field(description="The original FITS file")
+    sun_altitude: float | None = Field(description="Height of the Sun at the station, in degrees")
+    burst_check: Literal["burst", "no_burst", "waiting", "too_short", "failed", "off"]
+    burst_score: float | None = Field(description="FlareSense's score, 0 to 1. Not a certainty")
     event_ids: list[str]
 
 
+class RadioReceiver(Model):
+    station: str
+    receiver: str
+    place: EarthPlace | None
+    sun_altitude: float | None = Field(description="Now. A station only sees the Sun in daytime")
+    newest_at: Time | None = Field(description="End of the newest spectrum held")
+
+
 class SpectrogramsData(Model):
+    since: Time
     spectrograms: list[Spectrogram]
+    receivers: list[RadioReceiver]
+    burst_threshold: float = Field(description="Scores from here up become events")
+    note: str
 
 
 # ---------------------------------------------------------------- stage 6 (DRAFT)

@@ -1,6 +1,6 @@
 [project]
 name = "observatory-engine"
-version = "0.4.0"
+version = "0.5.0"
 description = "Private astronomy engine: positions, events and an API for the Atlas UI"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -15,13 +15,28 @@ dependencies = [
   "gcn-kafka>=0.3.4",
   "astropy>=6.1",
   "astropy-healpix>=1.0",
+  "matplotlib>=3.8",
 ]
+
+# Only for finding solar radio bursts: uv sync --extra detector
+[project.optional-dependencies]
+detector = ["torch>=2.5", "torchvision>=0.20"]
 
 [project.scripts]
 observatory-engine = "engine.__main__:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+# The processor-only builds. They are far smaller, and one picture takes a fraction of a second.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [build-system]
 requires = ["hatchling"]
@@ -46,8 +61,12 @@ strict = true
 files = ["engine", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["skyfield.*", "pyongc.*", "ephem.*", "gcn_kafka.*", "confluent_kafka.*", "astropy.*", "astropy_healpix.*"]
+module = ["skyfield.*", "pyongc.*", "ephem.*", "gcn_kafka.*", "confluent_kafka.*", "astropy.*", "astropy_healpix.*", "torch.*", "torchvision.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["engine.radio.spectrum", "tests.test_radio"]
+disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
