@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0: stage 5, solar radio
+
+- `/radio/spectrograms` and `/radio/spectrograms/{id}/image`
+- Spectra from e-CALLISTO's stations in Glasgow and near Adelaide, one for each half of the day
+- FlareSense finds possible bursts, as an optional install, in a program of its own
+- Bursts as events, checked against e-CALLISTO's published list. `RADIO_CHECK.md` has 17 days of results
+- New settings: `[radio]`, `callisto` and `flaresense` under `[sources]`, `minimum_radio_score` under
+  `[alerts]`, and `radio_max_gb` and `radio_days` under `[storage]`
+
+Contract changes to stage 5, which was a draft until now:
+
+- Spectrograms have `receiver`, `sun_altitude`, `burst_check` and `burst_score`
+- The reply has `since`, `receivers`, `burst_threshold` and `note`
+- New error code `station_not_found`
+
 ## 0.4.0: stage 4, phenomena and observing sites
 
 - `/asteroids/approaches` and `/sites/best`

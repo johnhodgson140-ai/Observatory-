@@ -14,6 +14,10 @@
 | NASA JPL CNEOS | Asteroid close approaches | Every 12 hours | As above |
 | NASA GCN, `kafka.gcn.nasa.gov` | Cosmic alerts | One lasting connection | Free account. GCN asks for one client that stays connected. Alerts come from LIGO/Virgo/KAGRA, IceCube, Einstein Probe and SNEWS, so credit them too |
 | Open-Meteo, `api.open-meteo.com` | Cloud over the observatories | Only when asked, at most every 3 hours | **CC BY 4.0**: "Weather data by Open-Meteo.com", with a link wherever it is shown. Free for non-commercial use, under 10,000 calls a day ([terms](https://open-meteo.com/en/terms)) |
+| e-CALLISTO, `soleil.i4ds.ch` | Solar radio spectra | Every 15 minutes, only new daytime files from the chosen receivers, one at a time | Credit: Institute for Data Science FHNW Brugg/Windisch, Switzerland. DOI `10.48322/wy0b-tq35`. Free to use. **Its [policy](https://www.e-callisto.org/Data/data.html) says the station's host should be contacted before its data is used**, and that the lead scientist expects to be a co-author of any publication |
+| e-CALLISTO burst lists, `soleil.i4ds.ch` | Confirming bursts | Every 12 hours, only when changed | As above |
+| [FlareSense v2 model](https://huggingface.co/i4ds/flaresense-v2), revision `bb7baa72` | Finding possible bursts | Fetched once, and its SHA-256 is checked | i4Ds, FHNW. **MIT**, as stated on its Hugging Face page. [Paper](https://arxiv.org/abs/2607.26014). Its [GitHub code](https://github.com/i4Ds/FlareSense-v2) (`468a6e60`) **has no licence file**, so nothing was copied from it |
+| PyTorch and torchvision, Matplotlib | Running the model, drawing | Installed packages | BSD-style licences |
 | JPL Horizons' observatory list, from the Minor Planet Center | `engine/astro/data/observatories.json` | Bundled | Credit: NASA/JPL, IAU Minor Planet Center. Rebuilt with `scripts/build_sites.py` |
 
 The link between Kp and how far south aurora can be seen comes from NOAA's
@@ -30,6 +34,8 @@ alerts in NASA's `gcn-schema`.
 - NOAA's web pages have moved to `www.spaceweather.gov`. The data addresses have not moved.
 - NOAA sometimes repeats an alert, or sends a changed one with the same serial number.
 
+- e-CALLISTO's burst lists are now made by software, which looks for bursts seen by several stations. The
+  type is added by people.
 - JPL's fireball list is at version 1.2, and the name of the speed fields has changed.
 - GCN stopped sending VOEvent messages over its old protocol in April 2026. IceCube and SNEWS alerts now
   use its new JSON layout, which this engine reads.

@@ -81,6 +81,27 @@
 - **Cloud is asked for only when somebody wants the ranking.** My own location is never sent.
 - **No forecast counts as half cloudy**, and the reasons say so.
 
+## Stage 5
+
+- **Receivers `GLASGOW_01` and `Australia-ASSA_63`.** Both are on the list FlareSense was made for, and
+  between them they cover most of the day in winter. The Australian one was chosen on 12 to 16 November
+  2026, before looking at the days used for the real test: receiver 63 found 31 of 35 listed bursts and
+  receiver 57 only 4 of 29.
+- **The threshold is 0.426**, the one the paper's figures are for. It was fixed before the test.
+- **`ecallistolib` was looked at first, but not used.** It has no size limits, waiting after errors or
+  checks for damaged files. Its MIT code showed how the archive is laid out.
+- **FlareSense's own program was not used**, because its code has no licence. The model has one (MIT), and
+  its published example shows how to prepare a picture.
+- **Pictures are shrunk with smoothing**, as in training. The published example leaves that out.
+- **The detector uses the processor, not the graphics card.** Twelve pictures take a few seconds. This
+  keeps the graphics card free, and the download small.
+- **It runs as a separate program for each batch**, with a time limit and no account keys. A crash
+  leaves the spectra waiting, and they are tried again with the next batch.
+- **One event for each quarter hour**, because a detection only says which 15-minute file.
+- **A listed burst confirms an event only if it names a station that found it.**
+- **A candidate missing from the list stays a candidate**, because the list is not complete either.
+- **Files on disk are named by the engine**, never by the name on the server.
+
 ## Decided early for stage 7
 
 - **Jarvis will use the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):

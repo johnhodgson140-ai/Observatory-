@@ -4,8 +4,8 @@ A private astronomy engine for one person. It works out where things are in the 
 rise and set, and what is worth looking at tonight, and answers questions through an API. It has no
 screens of its own. The Atlas app will provide those.
 
-**Built so far:** stage 1, the sky, stage 2, the live Sun, stage 3, satellites, and
-stage 4, fireballs, asteroids, cosmic alerts and observing sites. See `CHANGELOG.md`.
+**Built so far:** stage 1, the sky, stage 2, the live Sun, stage 3, satellites,
+stage 4, fireballs, asteroids, cosmic alerts and observing sites, and stage 5, solar radio. See `CHANGELOG.md`.
 
 ## Set it up
 
@@ -52,6 +52,24 @@ To compare with the free Stellarium app, set the same place and time there and l
 - <http://127.0.0.1:8787/api/v1/asteroids/approaches>: compare with
   [NASA's list](https://cneos.jpl.nasa.gov/ca/). Its times are in TDB, about a minute ahead of UTC
 - <http://127.0.0.1:8787/api/v1/sites/best?object=Jupiter>: observatories with the best view now
+- <http://127.0.0.1:8787/api/v1/radio/spectrograms>: solar radio. Copy any `image_url` after
+  `http://127.0.0.1:8787` to see the picture. The first day of data takes a few minutes to arrive
+
+## The solar burst detector (optional)
+
+Solar radio pictures work without this. FlareSense looks through them for bursts. It runs on the
+processor, so it needs no graphics card, but it takes about 1 GB of disk space.
+
+1. Stop the engine, then run `uv sync --extra detector`.
+2. Start the engine. It fetches FlareSense's model (85 MB) once.
+3. In `/health`, `flaresense` should say `ok` within a few minutes. Bursts appear at
+   <http://127.0.0.1:8787/api/v1/events?type=solar_radio_burst>.
+
+Running plain `uv sync` removes it again. Every burst it finds is only a `candidate` until e-CALLISTO's
+own list confirms it, one to several days later. It makes mistakes: `RADIO_CHECK.md` shows how many.
+
+**e-CALLISTO asks people to contact the host of a station before using its data.** Its contact page is
+<https://www.e-callisto.org/>. Choose stations under `[radio]` in `config.toml`.
 
 ## Cosmic alerts (optional)
 
@@ -87,6 +105,9 @@ are listed in `config.example.toml`. You only need to copy the ones you want to 
 Four pictures are checked every 15 minutes, at about 0.2 MB each. That is up to about 80 MB a day.
 After 7 days only one a day is kept. The total never goes over `max_gb`. Change both under `[storage]`.
 
+Solar radio adds about 35 MB a day. Spectra are kept for 30 days, and ones with a possible burst for
+longer, within `radio_max_gb`.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -98,6 +119,7 @@ After 7 days only one a day is kept. The total never goes over `max_gb`. Change 
 | A source is `blocked` in `/health` | It refused access, so the engine stopped asking. Find out why first, then run `uv run observatory-engine --unblock NAME` |
 | `nasa_gcn` is `blocked` | NASA refused the key. Check `.env` or make a new key, then run `uv run observatory-engine --unblock nasa_gcn` and start again |
 | `nasa_gcn` says it could not be reached | Your network may block port 9092, which GCN needs for outgoing connections |
+| `flaresense` is `off` | The detector is not installed. See above. Everything else still works |
 | `config.toml needs fixing` | The message names the setting |
 
 To start again from nothing, stop the engine and delete the `data` folder.

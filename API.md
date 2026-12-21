@@ -22,6 +22,8 @@ Browsers may only read it from addresses listed under `allowed_origins` in `conf
 | `GET /satellites/{norad_id}/passes?days=` | Passes you could see. 1 to 10 days, default 3 |
 | `GET /asteroids/approaches?days=` | Asteroids passing within 0.05 au (19 Moon distances), soonest first. 1 to 60 days, default 7. Works without a location |
 | `GET /sites/best?object=` | 26 big observatories, best first, for right now. Works without a location |
+| `GET /radio/spectrograms?station=&since=&limit=` | Solar radio spectra, newest first. The last 24 hours unless `since` is given. `station` is a name (`GLASGOW`) or a receiver (`GLASGOW_01`). `limit` is 1 to 500, default 100. Works without a location |
+| `GET /radio/spectrograms/{id}/image` | A PNG, 1500 by 625, with time and frequency axes. It never changes |
 | `GET /stream` | Live updates, described below |
 
 Everything else in the contract is described as a draft and returns 404 `not_available_yet`.
@@ -79,6 +81,18 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
   requires this.
 - The first request in 3 hours also fetches the forecast, so it can take a few seconds.
 
+### Solar radio
+
+- **A station only sees the Sun in its own daytime**, so there are no files from its night.
+  `receivers` says how high the Sun is at each station now, so the UI can explain a gap.
+- **`burst_score`** is FlareSense's score from 0 to 1. It is not the chance that a burst is real.
+- **`burst_check`** is `burst`, `no_burst`, `waiting`, `too_short` (under 10 minutes), `failed`, or `off`
+  when the detector is not installed. **`no_burst` does not mean there was none**: some are missed.
+- **`event_ids`** links to a `solar_radio_burst` event, which covers every station in that quarter hour.
+- Spectra are deleted after a while, so an event's `spectrogram_id` can lead to a 404. Its
+  `source_url` still leads to the original file.
+- Credit e-CALLISTO, using `meta.source`, wherever a picture is shown.
+
 ### Events
 
 - **An event keeps its `id` for good.** When NOAA revises something, the same event changes.
@@ -96,6 +110,10 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
   `sky.error_radius` is the circle, in degrees, with the chance in `details.containment` (usually 0.9)
   of holding the source. For gravitational waves the real area is a long thin shape, so this circle can
   cover most of the sky. Use `details.area_90_square_degrees` to say how well the place is known.
+- **`solar_radio_burst`** starts as a `candidate`, and `started_at` to `ended_at` is the whole 15-minute
+  file, not the burst. If e-CALLISTO's list has it, it becomes `confirmed` with the listed times and type.
+  The list is usually 1 to 3 days behind. `details.in_published_list` is `null` until the list covers
+  that day, and `false` if the list does not have it. It can still be real: the list misses some too.
 - **`details`** depends on the type:
   - `solar_flare`: `class`, `satellite`
   - `geomagnetic_storm`: `kp` (`null` if only an alert reported it), `g_scale`, `strongest_period_start`
@@ -103,6 +121,9 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
   - `fireball`: `energy_kt`, `radiated_joules`, `altitude_km`, `speed_km_s`
   - `asteroid_approach`: `designation`, `distance_km`, `distance_lunar`, `speed_km_s`, `diameter_min_m`,
     `diameter_max_m`, `size_source`
+  - `solar_radio_burst`: `score`, `found_by` (each `station`, `receiver`, `score`, `spectrogram_id`),
+    `window_start`, `window_end`, `in_published_list`, `published` (each `type`, `intensity`,
+    `started_at`, `ended_at`, and `stations`, a number)
   - `cosmic_alert`: `messenger` (`gravitational_wave`, `neutrino` or `x_ray`), `name`, `notice`,
     `notice_time`, `containment`, and more that depend on the messenger
 
@@ -128,6 +149,7 @@ If no heartbeat comes for 60 seconds, treat the connection as lost. See `contrac
 | 404 | `object_not_found` | Check `suggestions` |
 | 404 | `not_available_yet` | Belongs to a later stage |
 | 404 | `group_not_found`, `satellite_not_found` | Not one of the groups in `config.toml`, or not in any of them |
+| 404 | `station_not_found` | Not collected. `suggestions` lists the receivers in `config.toml` |
 | 404 | `event_not_found`, `image_not_found` | No such event or picture |
 | 404 | `not_found` | No such address |
 | 503 | `location_not_set` | `config.toml` has no latitude and longitude |
