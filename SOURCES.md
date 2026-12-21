@@ -6,9 +6,22 @@
 | OpenNGC, through PyOngc 1.2.2 | `engine/astro/data/deep_sky.json` | Bundled | Mattia Verga and contributors, **CC-BY-SA-4.0**. That file is an adapted copy (selected, renamed and converted), so it has the same licence |
 | Hipparcos (ESA 1997) and IAU star names, through PyEphem 4.2.1 | `engine/astro/data/stars.json` | Bundled | Credit: ESA Hipparcos, IAU WGSN. PyEphem is MIT licensed |
 | SIMBAD, CDS Strasbourg, and its mirrors at CfA Harvard and IDIA | Names not in the built-in list | Only when asked. Found names are kept for good, unknown ones for a day | "This research has made use of the SIMBAD database, operated at CDS, Strasbourg, France." **Terms not re-read yet**, because the CDS site was degraded |
+| NASA SDO, `sdo.gsfc.nasa.gov` | Pictures of the Sun | Every 15 minutes, only downloading changed ones | "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams." Not copyrighted, free for non-commercial use ([rules](https://sdo.gsfc.nasa.gov/data/rules.php)) |
+| NOAA SWPC, `services.swpc.noaa.gov` | Flares, X-ray level and alerts | Every 5 minutes | Public domain. Do not claim it as your own, imply NOAA's approval, or present changed content as official ([terms](https://www.weather.gov/disclaimer)) |
+| NOAA SWPC | Kp index | Every 15 minutes | As above |
+
+The link between Kp and how far south aurora can be seen comes from NOAA's
+[Tips on Viewing the Aurora](https://www.spaceweather.gov/content/tips-viewing-aurora).
 
 Used only for testing, with saved replies in `tests/fixtures/`: JPL Horizons (NASA/JPL) and
 Stellarium 23.4 (GPL).
+
+## Changes found in December 2026
+
+- SDO's visible-light picture is `HMIIC` in capitals. The lower-case address in the plan returns 404.
+- NOAA's Kp list is now a list of objects, with times that do not say they are UTC.
+- NOAA's web pages have moved to `www.spaceweather.gov`. The data addresses have not moved.
+- NOAA sometimes repeats an alert, or sends a changed one with the same serial number.
 
 ## Known problem: SIMBAD, December 2026
 

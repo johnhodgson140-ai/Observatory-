@@ -71,8 +71,12 @@ def main() -> int:
     events = httpx.get(f"{base}/events", params=query, timeout=10).json()["data"]["events"]
     stored = {(e["started_at"], e["details"]["class"]) for e in events}
     missing = sorted(listed - stored)
-    say(not missing, f"NOAA lists {len(listed)} flares of {config.alerts.minimum_flare_class} or more "
-                     f"this week, and {len(listed) - len(missing)} are stored")  # fmt: skip
+    size_limit = config.alerts.minimum_flare_class
+    held = len(listed) - len(missing)
+    say(
+        not missing,
+        f"NOAA lists {len(listed)} flares of {size_limit} or more this week, and {held} are stored",
+    )
     for begin, size in missing:
         print(f"      missing or different: {size} at {begin}")
     if missing:

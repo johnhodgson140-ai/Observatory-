@@ -14,6 +14,12 @@ Browsers may only read it from addresses listed under `allowed_origins` in `conf
 | `GET /objects/{name}` | Any built-in name, or anything SIMBAD knows |
 | `GET /sky/tonight` | The night in progress, or the next one. Recalculated at most every 5 minutes |
 
+| `GET /sun` | Pictures, every flare of the last 7 days, X-ray level and Kp. A missing part is `null` or an empty list. 503 only if there is nothing at all |
+| `GET /sun/image/{wavelength}` | The JPEG itself. Send its `ETag` back as `If-None-Match` to get a quick 304 if nothing changed |
+| `GET /events` | Newest first, by when it happened. `type` can be several, with commas. `since` and `until` need a time zone. Pass `next_cursor` back as `cursor` for the next page |
+| `GET /events/{id}` | One event |
+| `GET /stream` | Live updates, described below |
+
 Everything else in the contract is described as a draft and returns 404 `not_available_yet`.
 
 ## Things worth knowing
@@ -31,6 +37,42 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
 - **`score`** in `/sky/tonight` combines height, brightness and moonlight. It is only for ordering.
 - **A first lookup of an unusual name** can take up to about 20 seconds if SIMBAD is struggling.
 
+### The Sun
+
+- **`image_time`** is always `null`. NASA prints the time inside the picture and nowhere else.
+  `published_at` is when the file changed on NASA's server, which is usually several minutes later.
+- **Each part has its own `stale`.** `meta.stale` is `true` if any part is.
+- **`flares`** holds every size. `event_id` is `null` for one too small to be an event.
+- **`kp`** covers a 3-hour period, and is published after that period ends.
+
+### Events
+
+- **An event keeps its `id` for good.** When NOAA revises something, the same event changes.
+  A withdrawn one becomes `retracted`, and is never deleted. Show it as withdrawn.
+- **`aurora_chance`** is always a `candidate`. The UI must call it a chance, and show the summary.
+- **`excitement`** is this engine's own opinion, **not NOAA's**. NOAA's terms forbid presenting our own
+  figures as official, so the UI must not put its name on the score.
+- **The first start** adds NOAA's last month or so of alerts, so events can be old when they are created.
+  Look at `started_at`, not `detected_at`, before calling something new.
+- **`details`** depends on the type:
+  - `solar_flare`: `class`, `satellite`
+  - `geomagnetic_storm`: `kp` (`null` if only an alert reported it), `g_scale`, `strongest_period_start`
+  - `aurora_chance`: `expected_k`, `g_scale`, `days`, `noaa_message`
+
+### The live stream
+
+Use the browser's `EventSource`. Listen for these names:
+
+| Name | Data |
+|---|---|
+| `event.created`, `event.updated` | A full event object |
+| `source.status` | One entry from `/health` `sources`, when its status changes |
+| `heartbeat` | `{"time": "..."}`, on connecting and then every 20 seconds |
+
+Only `event.*` messages have an `id`. `EventSource` sends the last one back by itself after a lost
+connection, and gets everything it missed. A first visit gets no old events, so load `/events` too.
+If no heartbeat comes for 60 seconds, treat the connection as lost. See `contract/examples/stream.txt`.
+
 ## Error codes
 
 | Status | Code | Meaning |
@@ -38,8 +80,10 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
 | 400 | `bad_request` | Something in the request is missing or wrong |
 | 404 | `object_not_found` | Check `suggestions` |
 | 404 | `not_available_yet` | Belongs to a later stage |
+| 404 | `event_not_found`, `image_not_found` | No such event or picture |
 | 404 | `not_found` | No such address |
 | 503 | `location_not_set` | `config.toml` has no latitude and longitude |
 | 503 | `not_ready` | The planet file is still downloading |
 | 503 | `lookup_unavailable` | Not built in, and SIMBAD cannot be reached |
+| 503 | `source_unavailable` | Nothing has arrived from NASA or NOAA yet |
 | 500 | `internal_error` | A fault in the engine. See its log |

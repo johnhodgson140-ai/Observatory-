@@ -3,11 +3,12 @@
 This folder is all the UI needs. `openapi.json` describes every request and reply, and
 `examples/` holds one reply per endpoint, plus empty, stale and error cases.
 
-- `examples/*.json`: stage 1, working now. These are real calculations for the public
-  observatory at Greenwich at 21:30 UTC on 21 December 2026.
-- `examples/draft/`: stages 2 to 7, **not built yet**. The values are made up to show the shape.
-  They may still change, and each will be settled when its stage is finished. Until then the engine
-  replies with `error_not_available_yet.json`.
+- `examples/`: stages 1 and 2, working now. The engine made these from real data for the public
+  observatory at Greenwich at 22:05 UTC on 21 December 2026. **The M2.1 flare is made up**, because the
+  Sun was quiet that week. `stream.txt` shows the live stream.
+- `examples/draft/`: stages 3 to 7, **not built yet**. The values are made up to show the shape, and
+  the shapes may still change until their stage is finished. Until then the engine replies with
+  `error_not_available_yet.json`. `future_event_types.json` shows events that later stages will add.
 
 The shapes of the event object, `meta` and errors were fixed at the start and are not drafts.
 Tests check that every file here matches the engine's own models.

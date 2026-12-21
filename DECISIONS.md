@@ -23,6 +23,26 @@
 - **Later endpoints return 404 `not_available_yet`**, and their shapes are marked as drafts.
 - **The planet file is checked against a fixed SHA-256 fingerprint**, so a damaged one is never used.
 
+## Stage 2
+
+- **Each source has its own thread**, so a slow one cannot hold up the others. The next check time is
+  kept in the database, so restarting often never means asking too often.
+- **Two flare lists are read.** The "latest" file only has one flare. The 7-day list fills gaps from
+  when the engine was off.
+- **A storm is any run of neighbouring 3-hour periods with Kp 5 or more**, using NOAA's Kp values and its
+  K-index alerts. The alerts come sooner. An alert is not taken back if the Kp value turns out lower.
+- **If NOAA lowers its Kp values below storm level, the event is retracted.** A smaller flare class only
+  updates the event.
+- **Storm watches are followed by serial number.** NOAA cancels one seconds before sending its
+  replacement, so cancellations are applied last. The result is one event for each expected storm.
+- **`aurora_chance` stays a candidate**, even after a storm, because a storm does not prove aurora was seen.
+- **The time of a Sun picture is reported as unknown.** It is only printed inside the picture.
+- **Excitement** is a weighted average of strength, rarity and relevance, multiplied by 0.6 for
+  candidates. Rarity uses fixed thresholds until there are 20 earlier events of the same type.
+- **Relevance** is whether the Sun was up (flares), or whether aurora could be seen from my geomagnetic
+  latitude (storms). It does not yet consider cloud or whether it is dark.
+- **Every version of an event is kept**, with NOAA's original data, in the `event_changes` table.
+
 ## Decided early for stage 7
 
 - **Jarvis will use the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):
