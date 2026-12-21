@@ -11,6 +11,9 @@ Real replies, saved on 21 December 2026:
 - `gcn/S*`: real LIGO/Virgo/KAGRA alerts from <https://gracedb.ligo.org>. The large sky maps were taken
   out of the `.json` ones. The `.gz` ones are complete
 - `gcn/*example.json`: NASA's own examples from <https://github.com/nasa-gcn/gcn-schema>. Not real alerts
+- `callisto/*.fit.gz`: real e-CALLISTO files, credit Institute for Data Science FHNW Brugg/Windisch,
+  Switzerland. `scores.json` has the real FlareSense model's scores for them
+- `callisto/e-CALLISTO_2026_*.txt`: its published burst lists for November and December
 - `open_meteo/made_up_reply.json`: **made up**, in the documented layout
 - `sdo/latest_1024_0193.jpg`: courtesy of NASA/SDO and the AIA, EVE, and HMI science teams
 

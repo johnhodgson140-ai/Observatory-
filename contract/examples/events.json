@@ -93,6 +93,51 @@
         }
       },
       {
+        "id": "evt_3LY2CBXHLCZFLGMGFMCFEJG3",
+        "domain": "sky",
+        "type": "solar_radio_burst",
+        "title": "Solar radio burst (type IIIG)",
+        "summary": "The Sun gave off a burst of radio waves. FlareSense found it in data from Australia-ASSA, and e-CALLISTO's published list confirms it, with 9 stations.",
+        "status": "confirmed",
+        "started_at": "2026-12-09T04:41:00Z",
+        "peak_at": null,
+        "ended_at": "2026-12-09T04:42:00Z",
+        "detected_at": "2026-12-09T05:29:59Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.5,
+        "excitement_reasons": [
+          "intensity 2 of 3 in the published list",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 1)"
+        ],
+        "favourite": false,
+        "source": "e-CALLISTO with FlareSense",
+        "source_url": "https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2026/12/09/Australia-ASSA_20261209_042959_63.fit.gz",
+        "details": {
+          "score": 0.7112,
+          "found_by": [
+            {
+              "station": "Australia-ASSA",
+              "receiver": "63",
+              "score": 0.7112,
+              "spectrogram_id": "spec_L2Q6FHFGQIAWOPSCMGPQJYE4"
+            }
+          ],
+          "window_start": "2026-12-09T04:29:59Z",
+          "window_end": "2026-12-09T04:44:59Z",
+          "in_published_list": true,
+          "published": [
+            {
+              "type": "IIIG",
+              "intensity": 2,
+              "started_at": "2026-12-09T04:41:00Z",
+              "ended_at": "2026-12-09T04:42:00Z",
+              "stations": 9
+            }
+          ]
+        }
+      },
+      {
         "id": "evt_ABS7UGEZID3QSIVCHUNIRAWA",
         "domain": "sky",
         "type": "aurora_chance",
@@ -214,6 +259,44 @@
             "2026-11-27 G1"
           ],
           "noaa_message": "WATA20:1140"
+        }
+      },
+      {
+        "id": "evt_APQDOI7MRCKNV4H7WFSOBFLU",
+        "domain": "sky",
+        "type": "solar_radio_burst",
+        "title": "Possible solar radio burst",
+        "summary": "An automatic detector found what may be a burst of radio waves from the Sun, somewhere between 14:15 and 14:30 UTC, in data from GLASGOW. The detector makes mistakes and misses some bursts. e-CALLISTO's published list does not have it.",
+        "status": "candidate",
+        "started_at": "2026-11-12T14:15:00Z",
+        "peak_at": null,
+        "ended_at": "2026-11-12T14:30:00Z",
+        "detected_at": "2026-11-12T15:15:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.06,
+        "excitement_reasons": [
+          "the detector's score is 0.76",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 0)",
+          "scored lower because it is not confirmed"
+        ],
+        "favourite": false,
+        "source": "e-CALLISTO with FlareSense",
+        "source_url": "https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2026/11/12/GLASGOW_20261112_141500_01.fit.gz",
+        "details": {
+          "score": 0.7599,
+          "found_by": [
+            {
+              "station": "GLASGOW",
+              "receiver": "01",
+              "score": 0.7599,
+              "spectrogram_id": "spec_WDMH7GP5X6BLZLDVNCH4HYCL"
+            }
+          ],
+          "window_start": "2026-11-12T14:15:00Z",
+          "window_end": "2026-11-12T14:30:00Z",
+          "in_published_list": false,
+          "published": []
         }
       },
       {
@@ -1568,75 +1651,9 @@
           "altitude_km": 31.4,
           "speed_km_s": null
         }
-      },
-      {
-        "id": "evt_N7YUWILSJJWDYM2H4DV27AQJ",
-        "domain": "sky",
-        "type": "fireball",
-        "title": "Fireball at 29.1°S 151.6°E",
-        "summary": "A very bright meteor was brightest at 09:27 UTC on 21 April 2025, at 29.1°S 151.6°E, 41 km up. Its energy was about 0.082 kilotons of TNT. US government sensors recorded it, and reports can be published long afterwards.",
-        "status": "confirmed",
-        "started_at": null,
-        "peak_at": "2025-04-21T09:27:34Z",
-        "ended_at": null,
-        "detected_at": "2026-12-21T22:05:00Z",
-        "earth": {
-          "lat": -29.1,
-          "lon": 151.6,
-          "place": null
-        },
-        "sky": null,
-        "excitement": 0.07,
-        "excitement_reasons": [
-          "about 0.082 kilotons",
-          "strongest fireball in 12 days",
-          "it was too far away to be seen from your location"
-        ],
-        "favourite": false,
-        "source": "NASA JPL CNEOS",
-        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
-        "details": {
-          "energy_kt": 0.082,
-          "radiated_joules": 23000000000.0,
-          "altitude_km": 41.0,
-          "speed_km_s": null
-        }
-      },
-      {
-        "id": "evt_DGREKRY3P6XDDS5O6TCD2WGM",
-        "domain": "sky",
-        "type": "fireball",
-        "title": "Fireball at 32.2°S 10.4°E",
-        "summary": "A very bright meteor was brightest at 14:16 UTC on 8 April 2025, at 32.2°S 10.4°E, 44.9 km up. Its energy was about 0.076 kilotons of TNT. US government sensors recorded it, and reports can be published long afterwards.",
-        "status": "confirmed",
-        "started_at": null,
-        "peak_at": "2025-04-08T14:16:48Z",
-        "ended_at": null,
-        "detected_at": "2026-12-21T22:05:00Z",
-        "earth": {
-          "lat": -32.2,
-          "lon": 10.4,
-          "place": null
-        },
-        "sky": null,
-        "excitement": 0.07,
-        "excitement_reasons": [
-          "about 0.076 kilotons",
-          "strongest fireball in 10 days",
-          "it was too far away to be seen from your location"
-        ],
-        "favourite": false,
-        "source": "NASA JPL CNEOS",
-        "source_url": "https://cneos.jpl.nasa.gov/fireballs/",
-        "details": {
-          "energy_kt": 0.076,
-          "radiated_joules": 21000000000.0,
-          "altitude_km": 44.9,
-          "speed_km_s": 22.6
-        }
       }
     ],
-    "next_cursor": "MjAyNS0wNC0wOFQxNDoxNjo0OFp8ZXZ0X0RHUkVLUlkzUDZYRERTNU82VENEMldHTQ=="
+    "next_cursor": "MjAyNS0wNC0yOFQxNTowMToxNVp8ZXZ0X1JINVk1WUNRWFlBTUg0WFBUTDNZV05CUw=="
   },
   "meta": {
     "generated_at": "2026-12-21T22:05:00Z",

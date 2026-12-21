@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "station_not_found",
+    "message": "The station 'GLASGOW_02' is not collected. Stations are chosen in config.toml.",
+    "suggestions": [
+      "GLASGOW_01",
+      "Australia-ASSA_63"
+    ]
+  }
+}

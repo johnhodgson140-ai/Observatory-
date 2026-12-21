@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Observatory engine",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "servers": [
     {
@@ -1024,9 +1024,10 @@
     "/api/v1/radio/spectrograms": {
       "get": {
         "tags": [
-          "Stage 5 (draft)"
+          "Stage 5: solar radio"
         ],
-        "summary": "Solar spectrograms",
+        "summary": "Spectrograms",
+        "description": "Spectra held, newest first. The last 24 hours unless `since` is given.",
         "operationId": "spectrograms_api_v1_radio_spectrograms_get",
         "parameters": [
           {
@@ -1036,14 +1037,17 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 50
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Such as GLASGOW or GLASGOW_01",
               "title": "Station"
-            }
+            },
+            "description": "Such as GLASGOW or GLASGOW_01"
           },
           {
             "name": "since",
@@ -1060,6 +1064,18 @@
                 }
               ],
               "title": "Since"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
             }
           }
         ],
@@ -1104,18 +1120,17 @@
               }
             }
           }
-        },
-        "x-stage": 5,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/radio/spectrograms/{id}/image": {
       "get": {
         "tags": [
-          "Stage 5 (draft)"
+          "Stage 5: solar radio"
         ],
-        "summary": "The image",
-        "operationId": "spectrogram_image_api_v1_radio_spectrograms__id__image_get",
+        "summary": "Image",
+        "description": "A PNG with time and frequency axes. It never changes, so it can be kept.",
+        "operationId": "image_api_v1_radio_spectrograms__id__image_get",
         "parameters": [
           {
             "name": "id",
@@ -1123,13 +1138,14 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 64,
               "title": "Id"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "The image",
+            "description": "The picture",
             "content": {
               "image/png": {}
             }
@@ -1164,9 +1180,7 @@
               }
             }
           }
-        },
-        "x-stage": 5,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/archive/images": {
@@ -2754,6 +2768,62 @@
         ],
         "title": "PassesData"
       },
+      "RadioReceiver": {
+        "properties": {
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "receiver": {
+            "type": "string",
+            "title": "Receiver"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EarthPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sun_altitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sun Altitude",
+            "description": "Now. A station only sees the Sun in daytime"
+          },
+          "newest_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newest At",
+            "description": "End of the newest spectrum held"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station",
+          "receiver",
+          "place",
+          "sun_altitude",
+          "newest_at"
+        ],
+        "title": "RadioReceiver"
+      },
       "Reply_ApproachesData_": {
         "properties": {
           "data": {
@@ -3612,6 +3682,11 @@
             "type": "string",
             "title": "Station"
           },
+          "receiver": {
+            "type": "string",
+            "title": "Receiver",
+            "description": "Which receiver at the station, such as 01"
+          },
           "started_at": {
             "type": "string",
             "title": "Started At"
@@ -3634,7 +3709,44 @@
           },
           "source_url": {
             "type": "string",
-            "title": "Source Url"
+            "title": "Source Url",
+            "description": "The original FITS file"
+          },
+          "sun_altitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sun Altitude",
+            "description": "Height of the Sun at the station, in degrees"
+          },
+          "burst_check": {
+            "type": "string",
+            "enum": [
+              "burst",
+              "no_burst",
+              "waiting",
+              "too_short",
+              "failed",
+              "off"
+            ],
+            "title": "Burst Check"
+          },
+          "burst_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burst Score",
+            "description": "FlareSense's score, 0 to 1. Not a certainty"
           },
           "event_ids": {
             "items": {
@@ -3649,30 +3761,58 @@
         "required": [
           "id",
           "station",
+          "receiver",
           "started_at",
           "ended_at",
           "frequency_min_mhz",
           "frequency_max_mhz",
           "image_url",
           "source_url",
+          "sun_altitude",
+          "burst_check",
+          "burst_score",
           "event_ids"
         ],
         "title": "Spectrogram"
       },
       "SpectrogramsData": {
         "properties": {
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
           "spectrograms": {
             "items": {
               "$ref": "#/components/schemas/Spectrogram"
             },
             "type": "array",
             "title": "Spectrograms"
+          },
+          "receivers": {
+            "items": {
+              "$ref": "#/components/schemas/RadioReceiver"
+            },
+            "type": "array",
+            "title": "Receivers"
+          },
+          "burst_threshold": {
+            "type": "number",
+            "title": "Burst Threshold",
+            "description": "Scores from here up become events"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "spectrograms"
+          "since",
+          "spectrograms",
+          "receivers",
+          "burst_threshold",
+          "note"
         ],
         "title": "SpectrogramsData"
       },

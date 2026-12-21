@@ -24,8 +24,9 @@ from engine.api.stream import message, stream
 from engine.config import Config
 from engine.events.cosmic import GCN, LVK, read_notice, record_notice
 from engine.events.log import event_id
+from engine.radio.spectrum import read_name
 from engine.service import Engine
-from tests.fakes import FakeInternet
+from tests.fakes import FakeInternet, use_fake_detector
 
 ROOT = Path(__file__).parents[1]
 CONTRACT = ROOT / "contract"
@@ -44,9 +45,12 @@ GENERATED = {
     "sky_tonight.json": "/sky/tonight",
     "error_object_not_found.json": "/objects/Jupitr",
     "error_bad_request.json": "/objects/search?q=",
-    "error_not_available_yet.json": "/radio/spectrograms",
+    "error_not_available_yet.json": "/archive/images?object=M42",
     "asteroid_approaches.json": "/asteroids/approaches?days=3",
     "sites_best.json": "/sites/best?object=Jupiter",
+    "radio_spectrograms.json": "/radio/spectrograms",
+    "error_station_not_found.json": "/radio/spectrograms?station=GLASGOW_02",
+    "events_radio_bursts.json": "/events?type=solar_radio_burst",
     "satellites.json": "/satellites",
     "satellite_track.json": "/satellites/25544/track?minutes=5",
     "satellite_passes.json": "/satellites/25544/passes",
@@ -55,7 +59,7 @@ GENERATED = {
     "sun.json": "/sun",
     "events.json": "/events",
     "events_fireballs.json": "/events?type=fireball&limit=3",
-    "events_empty.json": "/events?type=solar_radio_burst",
+    "events_empty.json": "/events?type=satellite_pass",
     "error_event_not_found.json": "/events/evt_NOTREAL",
 }
 
@@ -67,6 +71,9 @@ ALERTS = {
         "S250720j_3_retraction.json",
     ],
 }
+
+# One that the published list confirms, and one that it does not have.
+RADIO = ["GLASGOW_20261112_141500_01.fit.gz", "Australia-ASSA_20261209_042959_63.fit.gz"]
 
 # Every example file and the model it must match.
 EXAMPLES: dict[str, Any] = {
@@ -93,7 +100,6 @@ EXAMPLES: dict[str, Any] = {
     "event_cosmic_alert_retracted.json": m.Reply[m.Event],
     "events_empty.json": m.Reply[m.EventsData],
     "event.json": m.Reply[m.Event],
-    "draft/future_event_types.json": m.Reply[m.EventsData],
     "satellites.json": m.Reply[m.SatellitesData],
     "satellite_track.json": m.Reply[m.TrackData],
     "satellite_passes.json": m.Reply[m.PassesData],
@@ -101,7 +107,9 @@ EXAMPLES: dict[str, Any] = {
     "error_satellite_not_found.json": m.ErrorReply,
     "asteroid_approaches.json": m.Reply[m.ApproachesData],
     "sites_best.json": m.Reply[m.SitesData],
-    "draft/radio_spectrograms.json": m.Reply[m.SpectrogramsData],
+    "events_radio_bursts.json": m.Reply[m.EventsData],
+    "error_station_not_found.json": m.ErrorReply,
+    "radio_spectrograms.json": m.Reply[m.SpectrogramsData],
     "draft/archive_images.json": m.Reply[m.ArchiveData],
     "draft/jarvis_ask_request.json": m.AskRequest,
     "draft/jarvis_ask.json": m.Reply[m.AskData],
@@ -142,6 +150,12 @@ def build(ephemeris: Path) -> dict[str, str]:
         )
         engine.ephemeris.path = ephemeris
         engine.load_sky()
+        use_fake_detector(engine)  # it gives the real detector's scores for the saved files
+        for name in RADIO:
+            # Two real spectra from earlier days, as if they had arrived at the time.
+            with patch("engine.clock.now", return_value=read_name(name).start + timedelta(hours=1)):
+                raw = (ROOT / "tests" / "fixtures" / "callisto" / name).read_bytes()
+                engine.radio.store(engine.radio.parse(([(name, raw)], [])))
         for source in engine.collectors:
             if source.interval:
                 source.collect()

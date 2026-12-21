@@ -72,6 +72,7 @@ def test_sun_and_events(engine: Engine) -> None:
         engine.alerts,
         engine.fireballs,
         engine.asteroids,
+        engine.burst_list,
     ):
         source.collect()
     assert get(client, "/events")["meta"]["stale"] is False
@@ -146,7 +147,7 @@ def test_errors(client: TestClient) -> None:
     assert get(client, "/objects/HD 1", 503)["error"]["code"] == "lookup_unavailable"
     assert get(client, "/objects/search", 400)["error"]["code"] == "bad_request"
     assert get(client, "/nowhere", 404)["error"]["code"] == "not_found"
-    assert get(client, "/radio/spectrograms", 404)["error"]["code"] == "not_available_yet"
+    assert get(client, "/archive/images?object=M42", 404)["error"]["code"] == "not_available_yet"
     assert get(client, "/health")["data"]["status"] == "degraded"
     get(client, "/objects/Sirius")  # SIMBAD being down must not matter here
 

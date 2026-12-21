@@ -1,0 +1,47 @@
+Product: e-CALLISTO_2026_12.txt
+# Produced by deARCE_v3: th=50 probability, k=3 coincident stations
+# Coincidence criterion relaxed to k=2 stations in the Australia / New Zealand zone
+# Burst type assigned by observers on duty; no automatic classification for the moment.
+# Type III subtypes as per Zuerich Classification (1988): G= group of 5< bursts <=10; GG= group of >10 bursts
+# This list is produced with machine-learning-based SRB identification methods by the e-Callisto Collaboration
+#    Please send comments and suggestions to astrodoncel(at)uah.es and to cmonstein(at)swissonline.ch
+#    see daily output at https://astrodoncel.uah.es/dashboard/burst.php
+#    see DAILY CROSS-MATCH PLOT at https://astrodoncel.uah.es/dashboard/xmatch.php 
+# A day with no bursts is marked as ##:##-##:##
+
+#Date 		Time		Type	Stations
+#-------------------------------------------------------------------------------------------------
+20261201        ##:##-##:##
+20261202	12:20-12:20	III/1	GLASGOW, SWISS-Landschlacht, GERMANY-DLR
+20261203	00:13-00:13	III/2	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261203	04:11-04:11	III/1	INDIA-GAURI, SSRT, INDONESIA, Australia-ASSA
+20261203	21:24-21:29	IIIGG/2	Australia-ASSA, NZ-WAIRAKEI-DLR, MEXICO-LANCE
+20261203	23:46-23:46	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR	
+20261204	04:16-04:16	III/1	INDIA-GAURI, Australia-ASSA, NZ-WAIRAKEI-DLR	
+20261205	23:00-23:00	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261206	00:25-00:25	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261206	00:33-00:33	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261206	00:46-00:49	III/2	TAIWAN-NCU, Australia-ASSA, NZ-WAIRAKEI-DLR
+20261206	11:08-11:08	III/1	GLASGOW, POLAND-BALDY, INDIA-GAURI
+20261207	21:37-21:37	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR, MEXICO-LANCE
+20261208	04:00-04:00	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261208	06:53-06:53	III/1	HURBANOVO, INDIA-GAURI, Australia-ASSA
+20261209	04:41-04:42	IIIG/2	INDIA-UDAIPUR, INDIA-OOTY, INDIA-GAURI, SRI-Lanka, SSRT, TAIWAN-NCU, INDONESIA, Australia-ASSA, NZ-WAIRAKEI-DLR
+20261209	06:02-06:04	III/2	POLAND-Grotniki, INDIA-UDAIPUR, INDIA-OOTY, INDIA-GAURI, TAIWAN-NCU, Australia-ASSA
+20261209	06:54-06:54	III/2	AUSTRIA-UNIGRAZ, INDIA-UDAIPUR, INDIA-OOTY, INDIA-GAURI, TAIWAN-NCU, INDONESIA, Australia-ASSA
+20261209	08:40-08:41	III/1	HUMAIN, AUSTRIA-UNIGRAZ, EGYPT-Alexandria, INDIA-UDAIPUR, INDIA-OOTY, INDIA-GAURI, INDONESIA, Australia-ASSA
+20261209	23:26-23:27	III/3	TAIWAN-NCU, Australia-ASSA, NZ-WAIRAKEI-DLR, ALASKA-COHOE, MEXICO-LANCE
+20261210	05:16-05:19	III/3	EGYPT-Alexandria, RWANDA, UZBEKISTAN, INDIA-UDAIPUR, INDIA-OOTY, INDIA-GAURI, SRI-Lanka, SSRT, KASI, Australia-ASSA, NZ-WAIRAKEI-DLR
+20261211	00:13-00:13	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261211	01:14-01:14	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261211	02:24-02:24	III/2	INDIA-GAURI, INDONESIA, Australia-ASSA, NZ-WAIRAKEI-DLR
+20261211	05:20-05:21	III/2	INDIA-UDAIPUR, INDIA-OOTY, INDIA-GAURI, SRI-Lanka, Australia-ASSA, NZ-WAIRAKEI-DLR
+20261211	19:14-19:16	III/2	NZ-WAIRAKEI-DLR, MEXART, MEXICO-LANCE
+20261211	23:25-23:25	RBR/2	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261212	00:32-00:42	II/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261213	23:04-23:04	III/1	Australia-ASSA, NZ-WAIRAKEI-DLR
+20261214	##:##-##:##		
+20261215	##:##-##:##		
+20261216	##:##-##:##		
+20261217	##:##-##:##		
+20261218	05:13-05:13	---	HURBANOVO, INDIA-UDAIPUR, ALMATY

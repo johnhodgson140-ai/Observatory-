@@ -46,7 +46,10 @@ def web() -> FakeInternet:
 
 
 @pytest.fixture
-def engine(tmp_path: Path, at: Clock, web: FakeInternet, ephemeris: Path) -> Iterator[Engine]:
+def engine(
+    tmp_path: Path, at: Clock, web: FakeInternet, ephemeris: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Engine]:
+    monkeypatch.setattr("engine.collectors.callisto.PAUSE", 0)
     config = make_config("greenwich", tmp_path, favourites={"event_types": ["solar_flare"]})
     made = Engine(config, web.client)
     made.ephemeris.path = ephemeris
@@ -409,7 +412,10 @@ def test_a_whole_day_with_a_bad_connection(engine: Engine, web: FakeInternet, at
             due = source.health().next_check
             if due and due > at.time:
                 continue
-            web.replace = {"http": chance.choice(trouble)} if chance.random() < 0.2 else {}
+            fault = chance.choice(trouble)
+            if source is engine.celestrak and fault is trouble[1]:
+                fault = trouble[0]  # it stops for good on any complaint. Tested in stage 3
+            web.replace = {"http": fault} if chance.random() < 0.2 else {}
             try:
                 source.collect()
             except SourceError:

@@ -1,0 +1,70 @@
+{
+  "data": {
+    "since": "2026-12-20T22:05:00Z",
+    "spectrograms": [
+      {
+        "id": "spec_ZBWRLZ6W6QFM3WUY3OUWV3DK",
+        "station": "Australia-ASSA",
+        "receiver": "63",
+        "started_at": "2026-12-21T21:00:00Z",
+        "ended_at": "2026-12-21T21:15:00Z",
+        "frequency_min_mhz": 15.0,
+        "frequency_max_mhz": 88.4,
+        "image_url": "/api/v1/radio/spectrograms/spec_ZBWRLZ6W6QFM3WUY3OUWV3DK/image",
+        "source_url": "https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2026/12/21/Australia-ASSA_20261221_210000_63.fit.gz",
+        "sun_altitude": 18.5,
+        "burst_check": "no_burst",
+        "burst_score": 0.0198,
+        "event_ids": []
+      },
+      {
+        "id": "spec_4C53LSJ3OR2DFL2LKDUGJ5AZ",
+        "station": "GLASGOW",
+        "receiver": "01",
+        "started_at": "2026-12-21T12:00:00Z",
+        "ended_at": "2026-12-21T12:15:00Z",
+        "frequency_min_mhz": 45.0,
+        "frequency_max_mhz": 80.8,
+        "image_url": "/api/v1/radio/spectrograms/spec_4C53LSJ3OR2DFL2LKDUGJ5AZ/image",
+        "source_url": "https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2026/12/21/GLASGOW_20261221_120000_01.fit.gz",
+        "sun_altitude": 10.6,
+        "burst_check": "no_burst",
+        "burst_score": 0.0218,
+        "event_ids": []
+      }
+    ],
+    "receivers": [
+      {
+        "station": "GLASGOW",
+        "receiver": "01",
+        "place": {
+          "lat": 55.9,
+          "lon": -4.3,
+          "place": null
+        },
+        "sun_altitude": -49.7,
+        "newest_at": "2026-12-21T12:15:00Z"
+      },
+      {
+        "station": "Australia-ASSA",
+        "receiver": "63",
+        "place": {
+          "lat": -34.6624,
+          "lon": 139.6371,
+          "place": null
+        },
+        "sun_altitude": 30.0,
+        "newest_at": "2026-12-21T21:15:00Z"
+      }
+    ],
+    "burst_threshold": 0.426,
+    "note": "A station only sees the Sun in its own daytime. A high score means a possible burst, not a certain one, and some bursts are missed."
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "e-CALLISTO, Institute for Data Science FHNW Brugg/Windisch, Switzerland",
+    "source_url": "https://www.e-callisto.org/",
+    "source_time": "2026-12-21T21:15:00Z",
+    "stale": false
+  }
+}
