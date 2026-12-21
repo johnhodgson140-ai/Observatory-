@@ -30,17 +30,41 @@ tonight_max_stars = 5
 [sources]
 # Online name lookup for objects that are not in the built-in list.
 simbad = true
+# NASA's pictures of the Sun.
+sdo = true
+# NOAA's solar flares, X-ray level, Kp index and alerts.
+noaa = true
 
-# The settings below are checked now, but only used from stage 2 onwards.
+[sun]
+# Others: 0094 0131 0211 0335 1600 1700 hmib hmibc hmii hmiif hmid
+wavelengths = ["0171", "0193", "0304", "hmiic"]
+# 512, 1024, 2048 or 4096 pixels.
+image_size = 1024
+
 [favourites]
+# Events of these types are marked as favourites, for example ["solar_flare", "aurora_chance"].
 event_types = []
+# Used in a later stage.
 objects = []
 
 [alerts]
+# Smaller flares and weaker storms than these do not become events.
 minimum_flare_class = "M1.0"
 minimum_kp = 5
 
+[scoring]
+# How much each part counts towards "excitement". Only their sizes compared with each other matter.
+strength = 0.5
+rarity = 0.3
+relevance = 0.2
+# Unconfirmed events are multiplied by this.
+candidate_factor = 0.6
+# How many earlier events of the same type are needed before rarity uses your own log.
+history_needed = 20
+
 [storage]
 data_dir = "data"
+# The most disk space the pictures may use.
 max_gb = 10
+# Keep every picture this many days, then one a day.
 image_days = 7

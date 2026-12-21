@@ -51,7 +51,13 @@ def main() -> None:
     logging.info("Observatory engine %s on %s", __version__, platform.system())
     if not config.location.is_set:
         logging.warning("No location yet. Fill in latitude and longitude in config.toml.")
-    uvicorn.run(create_app(engine), host="127.0.0.1", port=config.api.port, log_level="info")
+    uvicorn.run(
+        create_app(engine),
+        host="127.0.0.1",
+        port=config.api.port,
+        log_level="info",
+        timeout_graceful_shutdown=3,
+    )
 
 
 if __name__ == "__main__":

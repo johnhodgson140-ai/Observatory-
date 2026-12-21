@@ -1,0 +1,198 @@
+{
+  "data": {
+    "events": [
+      {
+        "id": "evt_MOXEUF7SL5OZAZATOS4SNGAF",
+        "domain": "sky",
+        "type": "solar_flare",
+        "title": "M2.1 solar flare",
+        "summary": "A moderate flare peaked at 20:41 UTC.",
+        "status": "confirmed",
+        "started_at": "2026-12-21T20:33:00Z",
+        "peak_at": "2026-12-21T20:41:00Z",
+        "ended_at": "2026-12-21T20:52:00Z",
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.46,
+        "excitement_reasons": [
+          "M class, moderate",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 0)",
+          "the Sun was below the horizon at your location"
+        ],
+        "favourite": false,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+        "details": {
+          "class": "M2.1",
+          "satellite": "GOES-18"
+        }
+      },
+      {
+        "id": "evt_XOEEXUKQBN747E2OMEKIGDRZ",
+        "domain": "sky",
+        "type": "aurora_chance",
+        "title": "Chance of aurora: G1 storm watch",
+        "summary": "NOAA predicted a minor (G1) geomagnetic storm for 20 December to 21 December (UTC). At this level, aurora could be low on the horizon at your latitude. This is a chance, not a forecast of what you will see. You also need a dark, clear sky, away from city lights.",
+        "status": "candidate",
+        "started_at": "2026-12-20T00:00:00Z",
+        "peak_at": null,
+        "ended_at": "2026-12-22T00:00:00Z",
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.26,
+        "excitement_reasons": [
+          "K-index 5 expected",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 3)",
+          "aurora could be low on the horizon at your latitude",
+          "scored lower because it is not confirmed"
+        ],
+        "favourite": false,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.spaceweather.gov/products/alerts-watches-and-warnings",
+        "details": {
+          "expected_k": 5,
+          "g_scale": 1,
+          "days": [
+            "2026-12-20 G1",
+            "2026-12-21 G1"
+          ],
+          "noaa_message": "WATA20:1145"
+        }
+      },
+      {
+        "id": "evt_ABS7UGEZID3QSIVCHUNIRAWA",
+        "domain": "sky",
+        "type": "aurora_chance",
+        "title": "Chance of aurora: G1 storm watch",
+        "summary": "NOAA predicted a minor (G1) geomagnetic storm for 4 December to 5 December (UTC). At this level, aurora could be low on the horizon at your latitude. This is a chance, not a forecast of what you will see. You also need a dark, clear sky, away from city lights.",
+        "status": "candidate",
+        "started_at": "2026-12-04T00:00:00Z",
+        "peak_at": null,
+        "ended_at": "2026-12-06T00:00:00Z",
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.26,
+        "excitement_reasons": [
+          "K-index 5 expected",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 2)",
+          "aurora could be low on the horizon at your latitude",
+          "scored lower because it is not confirmed"
+        ],
+        "favourite": false,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.spaceweather.gov/products/alerts-watches-and-warnings",
+        "details": {
+          "expected_k": 5,
+          "g_scale": 1,
+          "days": [
+            "2026-12-04 G1",
+            "2026-12-05 G1"
+          ],
+          "noaa_message": "WATA20:1142"
+        }
+      },
+      {
+        "id": "evt_XKGRZWS333K3IXRXUPWMHVNL",
+        "domain": "sky",
+        "type": "aurora_chance",
+        "title": "Chance of aurora: G1 storm warning",
+        "summary": "NOAA expected the K-index to reach 5 between 19:22 on 28 November and 06:00 on 29 November (UTC). At this level, aurora could be low on the horizon at your latitude. This is a chance, not a forecast of what you will see. You also need a dark, clear sky, away from city lights.",
+        "status": "candidate",
+        "started_at": "2026-11-28T19:22:00Z",
+        "peak_at": null,
+        "ended_at": "2026-11-29T06:00:00Z",
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.26,
+        "excitement_reasons": [
+          "K-index 5 expected",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 1)",
+          "aurora could be low on the horizon at your latitude",
+          "scored lower because it is not confirmed"
+        ],
+        "favourite": false,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.spaceweather.gov/products/alerts-watches-and-warnings",
+        "details": {
+          "expected_k": 5,
+          "g_scale": 1,
+          "days": [],
+          "noaa_message": "WARK05:2277"
+        }
+      },
+      {
+        "id": "evt_IU56VMY6GAPNXC3OCYH276BH",
+        "domain": "sky",
+        "type": "geomagnetic_storm",
+        "title": "G1 geomagnetic storm",
+        "summary": "The planetary K-index reached 5, which is minor (G1).",
+        "status": "confirmed",
+        "started_at": "2026-11-28T18:00:00Z",
+        "peak_at": null,
+        "ended_at": "2026-11-28T21:00:00Z",
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.44,
+        "excitement_reasons": [
+          "K-index 5, minor (G1)",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 0)",
+          "aurora could be low on the horizon at your latitude"
+        ],
+        "favourite": false,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.spaceweather.gov/products/planetary-k-index",
+        "details": {
+          "kp": null,
+          "g_scale": 1,
+          "strongest_period_start": "2026-11-28T18:00:00Z"
+        }
+      },
+      {
+        "id": "evt_JVN2MTSFJ2FQYDKRFQS5HUEH",
+        "domain": "sky",
+        "type": "aurora_chance",
+        "title": "Chance of aurora: G1 storm watch",
+        "summary": "NOAA predicted a minor (G1) geomagnetic storm for 26 November to 27 November (UTC). At this level, aurora could be low on the horizon at your latitude. This is a chance, not a forecast of what you will see. You also need a dark, clear sky, away from city lights.",
+        "status": "candidate",
+        "started_at": "2026-11-26T00:00:00Z",
+        "peak_at": null,
+        "ended_at": "2026-11-28T00:00:00Z",
+        "detected_at": "2026-12-21T22:05:00Z",
+        "earth": null,
+        "sky": null,
+        "excitement": 0.26,
+        "excitement_reasons": [
+          "K-index 5 expected",
+          "rarity from fixed thresholds until the log has 20 earlier events of this type (now 0)",
+          "aurora could be low on the horizon at your latitude",
+          "scored lower because it is not confirmed"
+        ],
+        "favourite": false,
+        "source": "NOAA SWPC",
+        "source_url": "https://www.spaceweather.gov/products/alerts-watches-and-warnings",
+        "details": {
+          "expected_k": 5,
+          "g_scale": 1,
+          "days": [
+            "2026-11-26 G1",
+            "2026-11-27 G1"
+          ],
+          "noaa_message": "WATA20:1140"
+        }
+      }
+    ],
+    "next_cursor": null
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": "2026-12-21T22:05:00Z",
+    "stale": false
+  }
+}

@@ -47,23 +47,43 @@ def retry_after(header: str | None, at: datetime) -> timedelta | None:
     return max(until - at, timedelta(0))
 
 
-def download(
+@dataclass(frozen=True)
+class Fetched:
+    """`changed` is False when the source said 304, "nothing new"."""
+
+    changed: bool
+    body: bytes = b""
+    etag: str | None = None
+    last_modified: str | None = None
+
+
+def request(
     client: httpx.Client,
     url: str,
     *,
     max_bytes: int,
     params: dict[str, str] | None = None,
+    etag: str | None = None,
+    last_modified: str | None = None,
     to_file: Path | None = None,
     max_seconds: float = 30,
     timeout: float = 12,
-) -> bytes:
-    """GET with a size limit. With `to_file` the body goes to disk and b"" is returned."""
+) -> Fetched:
+    """GET with size and time limits. With `to_file` the body goes to disk instead."""
     deadline = time.monotonic() + max_seconds
+    host = httpx.URL(url).host
+    headers = {}
+    if etag:
+        headers["If-None-Match"] = etag
+    if last_modified:
+        headers["If-Modified-Since"] = last_modified
     try:
-        with client.stream("GET", url, params=params, timeout=timeout) as reply:
+        with client.stream("GET", url, params=params, headers=headers, timeout=timeout) as reply:
+            if reply.status_code == 304 and headers:
+                return Fetched(changed=False)
             if reply.status_code != 200:
                 raise SourceError(
-                    f"{httpx.URL(url).host} replied {reply.status_code}",
+                    f"{host} replied {reply.status_code}",
                     blocked=reply.status_code == 403,
                     retry_after=retry_after(reply.headers.get("Retry-After"), clock.now()),
                 )
@@ -74,9 +94,9 @@ def download(
                 for chunk in reply.iter_bytes():
                     size += len(chunk)
                     if size > max_bytes:
-                        raise SourceError(f"{httpx.URL(url).host} sent more than {max_bytes} bytes")
+                        raise SourceError(f"{host} sent more than {max_bytes} bytes")
                     if time.monotonic() > deadline:
-                        raise SourceError(f"{httpx.URL(url).host} was too slow")
+                        raise SourceError(f"{host} was too slow")
                     if handle:
                         handle.write(chunk)
                     else:
@@ -87,10 +107,19 @@ def download(
             finally:
                 if handle:
                     handle.close()
-            return b"".join(chunks)
+            return Fetched(
+                changed=True,
+                body=b"".join(chunks),
+                etag=reply.headers.get("ETag"),
+                last_modified=reply.headers.get("Last-Modified"),
+            )
     except httpx.HTTPError as exc:
         reason = str(exc) or type(exc).__name__
-        raise SourceError(f"{httpx.URL(url).host} could not be reached: {reason}") from exc
+        raise SourceError(f"{host} could not be reached: {reason}") from exc
+
+
+def download(client: httpx.Client, url: str, *, max_bytes: int, **options: Any) -> bytes:
+    return request(client, url, max_bytes=max_bytes, **options).body
 
 
 @dataclass(frozen=True)
@@ -125,12 +154,16 @@ class Collector(ABC):
     def parse(self, raw: Any) -> Any:
         """Check and convert the reply. Uses no network, so it can be tested offline."""
 
+    def store(self, result: Any) -> None:  # noqa: B027
+        """Save what was parsed. A failure here counts as a failed check."""
+
     def collect(self, request: str = "") -> Any:
-        """Fetch and parse, keep the health record, and refuse while backing off."""
+        """Fetch, parse and store, keep the health record, and refuse while backing off."""
         with self._guard:
             self._check_allowed()
             try:
                 result = self.parse(self.fetch(request))
+                self.store(result)
             except SourceError as exc:
                 self._failed(exc)
                 raise
@@ -188,6 +221,13 @@ class Collector(ABC):
                 "next_check = excluded.next_check",
                 (self.name, status, clock.iso(at), str(exc), failures, due),
             )
+
+    def is_late(self) -> bool:
+        """True when a regular source has not been read for three times its interval."""
+        if not self.enabled or self.interval is None:
+            return False
+        last = self.health().last_success
+        return last is None or clock.now() - last > 3 * self.interval
 
     def unblock(self) -> None:
         with self.db.transaction() as db:

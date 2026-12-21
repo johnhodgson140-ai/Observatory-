@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "event_not_found",
+    "message": "There is no event 'evt_NOTREAL'.",
+    "suggestions": []
+  }
+}

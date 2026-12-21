@@ -1,0 +1,36 @@
+{
+  "data": {
+    "id": "evt_MOXEUF7SL5OZAZATOS4SNGAF",
+    "domain": "sky",
+    "type": "solar_flare",
+    "title": "M2.1 solar flare",
+    "summary": "A moderate flare peaked at 20:41 UTC.",
+    "status": "confirmed",
+    "started_at": "2026-12-21T20:33:00Z",
+    "peak_at": "2026-12-21T20:41:00Z",
+    "ended_at": "2026-12-21T20:52:00Z",
+    "detected_at": "2026-12-21T22:05:00Z",
+    "earth": null,
+    "sky": null,
+    "excitement": 0.46,
+    "excitement_reasons": [
+      "M class, moderate",
+      "rarity from fixed thresholds until the log has 20 earlier events of this type (now 0)",
+      "the Sun was below the horizon at your location"
+    ],
+    "favourite": false,
+    "source": "NOAA SWPC",
+    "source_url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+    "details": {
+      "class": "M2.1",
+      "satellite": "GOES-18"
+    }
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": "2026-12-21T22:05:00Z",
+    "stale": false
+  }
+}

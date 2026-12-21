@@ -1,0 +1,201 @@
+{
+  "data": {
+    "images": [
+      {
+        "wavelength": "0171",
+        "title": "Quiet corona and loops, 171 ångström",
+        "image_url": "/api/v1/sun/image/0171",
+        "image_time": null,
+        "published_at": "2026-12-21T21:52:07Z",
+        "fetched_at": "2026-12-21T22:05:00Z",
+        "stale": false,
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+      },
+      {
+        "wavelength": "0193",
+        "title": "Hot corona and coronal holes, 193 ångström",
+        "image_url": "/api/v1/sun/image/0193",
+        "image_time": null,
+        "published_at": "2026-12-21T21:52:07Z",
+        "fetched_at": "2026-12-21T22:05:00Z",
+        "stale": false,
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+      },
+      {
+        "wavelength": "0304",
+        "title": "Chromosphere and prominences, 304 ångström",
+        "image_url": "/api/v1/sun/image/0304",
+        "image_time": null,
+        "published_at": "2026-12-21T21:52:07Z",
+        "fetched_at": "2026-12-21T22:05:00Z",
+        "stale": false,
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+      },
+      {
+        "wavelength": "hmiic",
+        "title": "Visible surface, coloured",
+        "image_url": "/api/v1/sun/image/hmiic",
+        "image_time": null,
+        "published_at": "2026-12-21T21:52:07Z",
+        "fetched_at": "2026-12-21T22:05:00Z",
+        "stale": false,
+        "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+      }
+    ],
+    "flares": [
+      {
+        "flare_class": "B3.4",
+        "started_at": "2026-12-21T21:14:00Z",
+        "peak_at": "2026-12-21T21:28:00Z",
+        "ended_at": "2026-12-21T21:50:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "M2.1",
+        "started_at": "2026-12-21T20:33:00Z",
+        "peak_at": "2026-12-21T20:41:00Z",
+        "ended_at": "2026-12-21T20:52:00Z",
+        "event_id": "evt_MOXEUF7SL5OZAZATOS4SNGAF"
+      },
+      {
+        "flare_class": "B2.5",
+        "started_at": "2026-12-21T17:12:00Z",
+        "peak_at": "2026-12-21T17:20:00Z",
+        "ended_at": "2026-12-21T17:34:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B2.7",
+        "started_at": "2026-12-18T21:09:00Z",
+        "peak_at": "2026-12-18T21:16:00Z",
+        "ended_at": "2026-12-18T21:20:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B2.5",
+        "started_at": "2026-12-18T13:11:00Z",
+        "peak_at": "2026-12-18T13:18:00Z",
+        "ended_at": "2026-12-18T13:25:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B5.7",
+        "started_at": "2026-12-18T12:10:00Z",
+        "peak_at": "2026-12-18T12:19:00Z",
+        "ended_at": "2026-12-18T12:25:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B3.4",
+        "started_at": "2026-12-18T10:39:00Z",
+        "peak_at": "2026-12-18T10:45:00Z",
+        "ended_at": "2026-12-18T10:48:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B7.8",
+        "started_at": "2026-12-18T09:42:00Z",
+        "peak_at": "2026-12-18T09:47:00Z",
+        "ended_at": "2026-12-18T09:49:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B4.3",
+        "started_at": "2026-12-18T08:57:00Z",
+        "peak_at": "2026-12-18T09:02:00Z",
+        "ended_at": "2026-12-18T09:04:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B8.0",
+        "started_at": "2026-12-18T08:10:00Z",
+        "peak_at": "2026-12-18T08:15:00Z",
+        "ended_at": "2026-12-18T08:20:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B1.9",
+        "started_at": "2026-12-18T00:03:00Z",
+        "peak_at": "2026-12-18T00:10:00Z",
+        "ended_at": "2026-12-18T00:24:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B1.8",
+        "started_at": "2026-12-17T23:16:00Z",
+        "peak_at": "2026-12-17T23:22:00Z",
+        "ended_at": "2026-12-17T23:26:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B1.9",
+        "started_at": "2026-12-17T23:03:00Z",
+        "peak_at": "2026-12-17T23:11:00Z",
+        "ended_at": "2026-12-17T23:16:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B4.4",
+        "started_at": "2026-12-17T19:39:00Z",
+        "peak_at": "2026-12-17T19:45:00Z",
+        "ended_at": "2026-12-17T19:47:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B3.6",
+        "started_at": "2026-12-16T12:18:00Z",
+        "peak_at": "2026-12-16T12:24:00Z",
+        "ended_at": "2026-12-16T12:29:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B3.4",
+        "started_at": "2026-12-16T10:38:00Z",
+        "peak_at": "2026-12-16T10:44:00Z",
+        "ended_at": "2026-12-16T10:47:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B6.2",
+        "started_at": "2026-12-15T23:40:00Z",
+        "peak_at": "2026-12-15T23:53:00Z",
+        "ended_at": "2026-12-16T00:04:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B5.4",
+        "started_at": "2026-12-15T16:33:00Z",
+        "peak_at": "2026-12-15T16:40:00Z",
+        "ended_at": "2026-12-15T16:42:00Z",
+        "event_id": null
+      },
+      {
+        "flare_class": "B5.5",
+        "started_at": "2026-12-15T04:56:00Z",
+        "peak_at": "2026-12-15T05:05:00Z",
+        "ended_at": "2026-12-15T05:13:00Z",
+        "event_id": null
+      }
+    ],
+    "xray": {
+      "level": 2.414009543372231e-07,
+      "flare_class": "B2.4",
+      "observed_at": "2026-12-21T21:56:00Z",
+      "stale": false
+    },
+    "kp": {
+      "value": 2.0,
+      "period_start": "2026-12-21T18:00:00Z",
+      "period_end": "2026-12-21T21:00:00Z",
+      "g_scale": null,
+      "stale": false
+    }
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "NASA SDO and NOAA SWPC",
+    "source_url": "https://www.spaceweather.gov/",
+    "source_time": "2026-12-21T21:56:00Z",
+    "stale": false
+  }
+}

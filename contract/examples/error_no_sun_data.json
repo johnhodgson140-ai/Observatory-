@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "source_unavailable",
+    "message": "There is no Sun data yet. NASA and NOAA may still be loading or may be down. See /health.",
+    "suggestions": []
+  }
+}

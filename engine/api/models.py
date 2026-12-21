@@ -166,7 +166,7 @@ class TonightData(Model):
     note: str | None
 
 
-# ---------------------------------------------------------------- stage 2 (DRAFT)
+# ---------------------------------------------------------------- stage 2
 
 
 class EarthPlace(Model):
@@ -211,8 +211,12 @@ class SunImage(Model):
     wavelength: str
     title: str
     image_url: str
-    image_time: Time | None = Field(description="null unless really known")
+    image_time: Time | None = Field(
+        description="When the picture was taken. null, because NASA only prints it in the picture"
+    )
+    published_at: Time | None = Field(description="When the file last changed at NASA")
     fetched_at: Time
+    stale: bool
     credit: str
 
 
@@ -220,16 +224,28 @@ class Xray(Model):
     level: float = Field(description="Watts per square metre, 0.1 to 0.8 nm")
     flare_class: str
     observed_at: Time
+    stale: bool
 
 
 class Kp(Model):
     value: float
-    observed_at: Time
+    period_start: Time = Field(description="Each value covers the 3 hours from here")
+    period_end: Time
+    g_scale: int | None = Field(description="Storm level 1 to 5, or null below a storm")
+    stale: bool
+
+
+class FlareBrief(Model):
+    flare_class: str
+    started_at: Time
+    peak_at: Time | None
+    ended_at: Time | None
+    event_id: str | None = Field(description="null if too small to be an event")
 
 
 class SunData(Model):
     images: list[SunImage]
-    flares: list[Event]
+    flares: list[FlareBrief] = Field(description="Every size, last 7 days, newest first")
     xray: Xray | None
     kp: Kp | None
 

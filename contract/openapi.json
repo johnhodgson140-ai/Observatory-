@@ -259,9 +259,10 @@
     "/api/v1/sun": {
       "get": {
         "tags": [
-          "Stage 2 (draft)"
+          "Stage 2: the live Sun"
         ],
-        "summary": "Latest images, flares, X-ray level and Kp",
+        "summary": "Sun",
+        "description": "Latest pictures, recent flares, X-ray level and Kp index.",
         "operationId": "sun_api_v1_sun_get",
         "responses": {
           "200": {
@@ -304,17 +305,16 @@
               }
             }
           }
-        },
-        "x-stage": 2,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/sun/image/{wavelength}": {
       "get": {
         "tags": [
-          "Stage 2 (draft)"
+          "Stage 2: the live Sun"
         ],
-        "summary": "The cached image file",
+        "summary": "Sun Image",
+        "description": "The newest picture held. Its ETag only changes when the picture does.",
         "operationId": "sun_image_api_v1_sun_image__wavelength__get",
         "parameters": [
           {
@@ -323,13 +323,14 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 10,
               "title": "Wavelength"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "The cached image file",
+            "description": "The picture",
             "content": {
               "image/jpeg": {}
             }
@@ -364,17 +365,16 @@
               }
             }
           }
-        },
-        "x-stage": 2,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/events": {
       "get": {
         "tags": [
-          "Stage 2 (draft)"
+          "Stage 2: the live Sun"
         ],
-        "summary": "Events, newest first",
+        "summary": "Events",
+        "description": "Events, newest first by when they happened. Pass `next_cursor` back for more.",
         "operationId": "events_api_v1_events_get",
         "parameters": [
           {
@@ -418,14 +418,17 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 200
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "One or more, with commas",
               "title": "Type"
-            }
+            },
+            "description": "One or more, with commas"
           },
           {
             "name": "status",
@@ -483,7 +486,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 200
                 },
                 {
                   "type": "null"
@@ -534,17 +538,16 @@
               }
             }
           }
-        },
-        "x-stage": 2,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/events/{id}": {
       "get": {
         "tags": [
-          "Stage 2 (draft)"
+          "Stage 2: the live Sun"
         ],
-        "summary": "One event",
+        "summary": "Event",
+        "description": "One event.",
         "operationId": "event_api_v1_events__id__get",
         "parameters": [
           {
@@ -553,6 +556,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 64,
               "title": "Id"
             }
           }
@@ -598,21 +602,38 @@
               }
             }
           }
-        },
-        "x-stage": 2,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/stream": {
       "get": {
         "tags": [
-          "Stage 2 (draft)"
+          "Stage 2: the live Sun"
         ],
-        "summary": "Live events (Server-Sent Events)",
-        "operationId": "stream_api_v1_stream_get",
+        "summary": "Live",
+        "description": "`event.created`, `event.updated`, `source.status` and `heartbeat`, as they happen.",
+        "operationId": "live_api_v1_stream_get",
+        "parameters": [
+          {
+            "name": "last-event-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Live events (Server-Sent Events)",
+            "description": "Live changes",
             "content": {
               "text/event-stream": {}
             }
@@ -647,9 +668,7 @@
               }
             }
           }
-        },
-        "x-stage": 2,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/satellites": {
@@ -2075,6 +2094,62 @@
         ],
         "title": "EventsData"
       },
+      "FlareBrief": {
+        "properties": {
+          "flare_class": {
+            "type": "string",
+            "title": "Flare Class"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "peak_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id",
+            "description": "null if too small to be an event"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "flare_class",
+          "started_at",
+          "peak_at",
+          "ended_at",
+          "event_id"
+        ],
+        "title": "FlareBrief"
+      },
       "HealthData": {
         "properties": {
           "version": {
@@ -2146,16 +2221,40 @@
             "type": "number",
             "title": "Value"
           },
-          "observed_at": {
+          "period_start": {
             "type": "string",
-            "title": "Observed At"
+            "title": "Period Start",
+            "description": "Each value covers the 3 hours from here"
+          },
+          "period_end": {
+            "type": "string",
+            "title": "Period End"
+          },
+          "g_scale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "G Scale",
+            "description": "Storm level 1 to 5, or null below a storm"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "value",
-          "observed_at"
+          "period_start",
+          "period_end",
+          "g_scale",
+          "stale"
         ],
         "title": "Kp"
       },
@@ -3425,10 +3524,11 @@
           },
           "flares": {
             "items": {
-              "$ref": "#/components/schemas/Event"
+              "$ref": "#/components/schemas/FlareBrief"
             },
             "type": "array",
-            "title": "Flares"
+            "title": "Flares",
+            "description": "Every size, last 7 days, newest first"
           },
           "xray": {
             "anyOf": [
@@ -3485,11 +3585,27 @@
               }
             ],
             "title": "Image Time",
-            "description": "null unless really known"
+            "description": "When the picture was taken. null, because NASA only prints it in the picture"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At",
+            "description": "When the file last changed at NASA"
           },
           "fetched_at": {
             "type": "string",
             "title": "Fetched At"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
           },
           "credit": {
             "type": "string",
@@ -3503,7 +3619,9 @@
           "title",
           "image_url",
           "image_time",
+          "published_at",
           "fetched_at",
+          "stale",
           "credit"
         ],
         "title": "SunImage"
@@ -3748,6 +3866,10 @@
           "observed_at": {
             "type": "string",
             "title": "Observed At"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
           }
         },
         "additionalProperties": false,
@@ -3755,7 +3877,8 @@
         "required": [
           "level",
           "flare_class",
-          "observed_at"
+          "observed_at",
+          "stale"
         ],
         "title": "Xray"
       }

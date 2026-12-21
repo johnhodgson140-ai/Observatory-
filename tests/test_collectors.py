@@ -175,5 +175,5 @@ def test_database_reopens_without_repeating_migrations(tmp_path: Path) -> None:
     mode = first.one("PRAGMA journal_mode")
     first.close()
     second = Database(tmp_path / "a.sqlite3")
-    assert second.version == version == 1 and mode and mode[0] == "wal"
+    assert second.version == version == 2 and mode and mode[0] == "wal"
     second.close()

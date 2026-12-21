@@ -3,6 +3,7 @@
 import os
 import tomllib
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -67,6 +68,41 @@ class Sky(Section):
 
 class Sources(Section):
     simbad: bool = True
+    sdo: bool = True
+    noaa: bool = True
+
+
+SUN_IMAGES = {
+    "0094", "0131", "0171", "0193", "0211", "0304", "0335", "1600", "1700",
+    "hmib", "hmibc", "hmii", "hmiic", "hmiif", "hmid",
+}  # fmt: skip
+
+
+class Sun(Section):
+    wavelengths: list[str] = ["0171", "0193", "0304", "hmiic"]
+    image_size: Literal[512, 1024, 2048, 4096] = 1024
+
+    @field_validator("wavelengths")
+    @classmethod
+    def known(cls, value: list[str]) -> list[str]:
+        value = list(dict.fromkeys(v.lower() for v in value))
+        if unknown := set(value) - SUN_IMAGES:
+            raise ValueError(f"unknown: {sorted(unknown)}. Choose from {sorted(SUN_IMAGES)}")
+        return value
+
+
+class Scoring(Section):
+    strength: float = Field(0.5, ge=0)
+    rarity: float = Field(0.3, ge=0)
+    relevance: float = Field(0.2, ge=0)
+    candidate_factor: float = Field(0.6, ge=0, le=1)
+    history_needed: int = Field(20, ge=1)
+
+    @model_validator(mode="after")
+    def something_counts(self) -> "Scoring":
+        if self.strength <= 0:
+            raise ValueError("strength must be more than 0")
+        return self
 
 
 class Favourites(Section):
@@ -92,6 +128,8 @@ class Config(Section):
     sources: Sources = Sources()
     favourites: Favourites = Favourites()
     alerts: Alerts = Alerts()  # type: ignore[call-arg]
+    sun: Sun = Sun()
+    scoring: Scoring = Scoring()  # type: ignore[call-arg]
     storage: Storage = Storage()  # type: ignore[call-arg]
 
 

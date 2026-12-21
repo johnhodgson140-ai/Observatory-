@@ -1,5 +1,6 @@
+import asyncio
 import json
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -7,10 +8,84 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from engine import clock
 from engine.api.app import PREFIX, create_app
+from engine.api.models import Event
+from engine.api.stream import stream
+from engine.collectors.noaa import Flare
 from engine.service import Engine
 from scripts.export_contract import CONTRACT, EXAMPLES, build
 from tests.conftest import FIXTURES, make_config
+from tests.fakes import PICTURE, FakeInternet
+
+
+def frames(text: str) -> list[tuple[str | None, str, Any]]:
+    out = []
+    for block in text.strip().split("\n\n"):
+        parts = dict(line.split(": ", 1) for line in block.splitlines())
+        out.append((parts.get("id"), parts["event"], json.loads(parts["data"])))
+    return out
+
+
+async def read(live: AsyncIterator[str], count: int) -> list[tuple[str | None, str, Any]]:
+    got = [await anext(live) for _ in range(count)]
+    return frames("".join(got))
+
+
+def test_stream_replays_what_was_missed(engine: Engine) -> None:
+    engine.flares.collect()
+    engine.alerts.collect()
+    newest = engine.events.newest_seq()
+
+    async def check() -> None:
+        first, *missed = await read(stream(engine, newest - 2, poll=0), 3)
+        assert first[1] == "heartbeat"
+        assert [m[0] for m in missed] == [str(newest - 1), str(newest)]
+        assert all(m[1].startswith("event.") and Event.model_validate(m[2]) for m in missed)
+
+        live = stream(engine, None, poll=0, heartbeat=60)
+        assert (await read(live, 1))[0][1] == "heartbeat"  # a new visitor gets no old events
+        engine._use_flares([Flare(begin_time=clock.now(), max_class="X1.0", satellite=18)])
+        ((ident, name, data),) = await read(live, 1)
+        assert (ident, name) == (str(newest + 1), "event.created")
+        assert data["details"]["class"] == "X1.0"
+        engine.kp.collect()
+        ((ident, name, data),) = await read(live, 1)
+        assert ident is None and name == "source.status" and data["name"] == "noaa_kp"
+
+        beats = await read(stream(engine, 10**9, poll=0, heartbeat=0), 3)
+        assert [b[1] for b in beats] == ["heartbeat"] * 3
+
+    asyncio.run(check())
+
+
+def test_sun_and_events(engine: Engine) -> None:
+    client = TestClient(create_app(engine), base_url="http://127.0.0.1")
+    assert get(client, "/sun", 503)["error"]["code"] == "source_unavailable"
+    assert get(client, "/events")["meta"]["stale"] is True  # nothing has been read yet
+    get(client, "/sun/image/0171", 503)
+    for source in (engine.sun_images, engine.flares, engine.xray, engine.kp, engine.alerts):
+        source.collect()
+    assert get(client, "/events")["meta"]["stale"] is False
+
+    image = client.get(f"{PREFIX}/sun/image/HMIIC")
+    assert image.headers["content-type"] == "image/jpeg" and image.content == PICTURE.read_bytes()
+    again = {"If-None-Match": image.headers["etag"]}
+    assert client.get(f"{PREFIX}/sun/image/hmiic", headers=again).status_code == 304
+    assert get(client, "/sun/image/..%5Cx", 404)["error"]["code"] == "image_not_found"
+    get(client, "/sun/image/1700", 404)
+
+    found = get(client, "/events?type=solar_flare,geomagnetic_storm")["data"]["events"]
+    assert {e["type"] for e in found} == {"solar_flare", "geomagnetic_storm"}
+    assert get(client, f"/events/{found[0]['id']}")["data"] == found[0]
+    assert get(client, "/events/evt_none", 404)["error"]["code"] == "event_not_found"
+    for bad in ("since=yesterday", "since=2026-01-01T00:00:00", "status=maybe", "limit=0",
+                "cursor=zz"):  # fmt: skip
+        get(client, f"/events?{bad}", 400)
+    # /sun links each big flare to its event
+    linked = [f["event_id"] for f in get(client, "/sun")["data"]["flares"] if f["event_id"]]
+    assert all(get(client, f"/events/{ident}") for ident in linked)
+
 
 UI = "http://localhost:5173"
 REPLY = (FIXTURES / "simbad" / "made_up_reply.json").read_text("utf-8")
@@ -29,6 +104,15 @@ def make_client(
 
 
 @pytest.fixture
+def engine(tmp_path: Path, ephemeris: Path) -> Iterator[Engine]:
+    made = Engine(make_config("greenwich", tmp_path), FakeInternet().client)
+    made.ephemeris.path = ephemeris
+    made.load_sky()
+    yield made
+    made.close()
+
+
+@pytest.fixture
 def client(tmp_path: Path, ephemeris: Path) -> Iterator[TestClient]:
     with make_client(tmp_path, ephemeris, "greenwich") as c:
         yield c
@@ -41,7 +125,7 @@ def get(client: TestClient, path: str, status: int = 200) -> Any:
 
 
 def test_health_and_object(client: TestClient) -> None:
-    assert get(client, "/health")["data"]["status"] == "ok"
+    assert get(client, "/health")["data"]["location_set"] is True
     data = get(client, "/objects/M 42")["data"]
     assert data["name"] == "Orion Nebula" and data["time"].endswith("Z")
     warnings = get(client, "/objects/sun")["data"]["warnings"]
@@ -54,7 +138,7 @@ def test_errors(client: TestClient) -> None:
     assert get(client, "/objects/HD 1", 503)["error"]["code"] == "lookup_unavailable"
     assert get(client, "/objects/search", 400)["error"]["code"] == "bad_request"
     assert get(client, "/nowhere", 404)["error"]["code"] == "not_found"
-    assert get(client, "/events", 404)["error"]["code"] == "not_available_yet"
+    assert get(client, "/satellites", 404)["error"]["code"] == "not_available_yet"
     assert get(client, "/health")["data"]["status"] == "degraded"
     get(client, "/objects/Sirius")  # SIMBAD being down must not matter here
 

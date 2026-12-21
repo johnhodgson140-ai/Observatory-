@@ -6,16 +6,19 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, FastAPI, Path, Query, Request
+from fastapi import APIRouter, FastAPI, Header, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from pydantic import AwareDatetime
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from engine import __version__, clock
 from engine.api import models as m
+from engine.api.stream import stream
 from engine.errors import ApiError
+from engine.events.log import BadCursor
 from engine.service import Engine, calculated
 
 log = logging.getLogger(__name__)
@@ -77,6 +80,94 @@ def stage_one(engine: Engine) -> APIRouter:
     return r
 
 
+def stage_two(engine: Engine) -> APIRouter:
+    r = APIRouter(responses=ERRORS, tags=["Stage 2: the live Sun"])
+
+    @r.get("/sun")
+    def sun() -> m.Reply[m.SunData]:
+        """Latest pictures, recent flares, X-ray level and Kp index."""
+        data, newest = engine.sun()
+        parts = [*data.images, data.xray, data.kp]
+        meta = m.Meta(
+            generated_at=clock.now(),
+            source="NASA SDO and NOAA SWPC",
+            source_url="https://www.spaceweather.gov/",
+            source_time=newest,
+            stale=any(p is not None and p.stale for p in parts) or engine.flares.is_late(),
+        )
+        return m.Reply(data=data, meta=meta)
+
+    @r.get(
+        "/sun/image/{wavelength}",
+        response_class=FileResponse,
+        responses={200: {"description": "The picture", "content": {"image/jpeg": {}}}},
+    )
+    def sun_image(wavelength: Annotated[str, Path(max_length=10)], request: Request) -> Response:
+        """The newest picture held. Its ETag only changes when the picture does."""
+        image = engine.sun_image(wavelength)
+        headers = {"ETag": f'"{image.sha256[:32]}"', "Cache-Control": "no-cache"}
+        if headers["ETag"] in request.headers.get("If-None-Match", ""):
+            return Response(status_code=304, headers=headers)
+        return FileResponse(image.path, media_type="image/jpeg", headers=headers)
+
+    def log_meta(newest: datetime | None) -> m.Meta:
+        return m.Meta(
+            generated_at=clock.now(),
+            source="Observatory event log",
+            source_url=None,
+            source_time=newest,
+            stale=engine.events_stale(),
+        )
+
+    @r.get("/events")
+    def events(
+        since: AwareDatetime | None = None,
+        until: AwareDatetime | None = None,
+        type: Annotated[
+            str | None, Query(max_length=200, description="One or more, with commas")
+        ] = None,
+        status: Literal["candidate", "confirmed", "retracted"] | None = None,
+        favourite: bool | None = None,
+        limit: Annotated[int, Query(ge=1, le=500)] = 50,
+        cursor: Annotated[str | None, Query(max_length=200)] = None,
+    ) -> m.Reply[m.EventsData]:
+        """Events, newest first by when they happened. Pass `next_cursor` back for more."""
+        types = [t.strip() for t in (type or "").split(",") if t.strip()]
+        try:
+            found, more = engine.events.page(
+                since=since, until=until, types=types, status=status,
+                favourite=favourite, limit=limit, cursor=cursor,
+            )  # fmt: skip
+        except BadCursor as exc:
+            raise ApiError(400, "bad_request", str(exc)) from exc
+        newest = max((e.detected_at for e in found), default=None)
+        return m.Reply(data=m.EventsData(events=found, next_cursor=more), meta=log_meta(newest))
+
+    @r.get("/events/{id}")
+    def event(id: Annotated[str, Path(max_length=64)]) -> m.Reply[m.Event]:
+        """One event."""
+        found = engine.events.get(id)
+        if found is None:
+            raise ApiError(404, "event_not_found", f"There is no event '{id}'.")
+        return m.Reply(data=found, meta=log_meta(found.detected_at))
+
+    @r.get(
+        "/stream",
+        response_class=StreamingResponse,
+        responses={200: {"description": "Live changes", "content": {"text/event-stream": {}}}},
+    )
+    def live(last_event_id: Annotated[str | None, Header()] = None) -> StreamingResponse:
+        """`event.created`, `event.updated`, `source.status` and `heartbeat`, as they happen."""
+        text = (last_event_id or "").strip()
+        last = int(text) if text.isdecimal() and len(text) < 19 else None
+        headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+        return StreamingResponse(
+            stream(engine, last), media_type="text/event-stream", headers=headers
+        )
+
+    return r
+
+
 def planned() -> APIRouter:
     """Later stages. The shapes are drafts, and every call says so."""
     r = APIRouter(responses=ERRORS)
@@ -97,28 +188,7 @@ def planned() -> APIRouter:
     def later(stage: int) -> ApiError:
         return ApiError(404, "not_available_yet", f"This arrives in stage {stage}.")
 
-    Limit = Annotated[int, Query(ge=1, le=500)]
-    Status = Literal["candidate", "confirmed", "retracted"]
     OptTime = datetime | None
-
-    def sun() -> None:
-        raise later(2)
-
-    def sun_image(wavelength: str) -> None:
-        raise later(2)
-
-    def events(
-        since: OptTime = None, until: OptTime = None, type: str | None = None,
-        status: Status | None = None, favourite: bool | None = None,
-        limit: Limit = 50, cursor: str | None = None,
-    ) -> None:  # fmt: skip
-        raise later(2)
-
-    def event(id: str) -> None:
-        raise later(2)
-
-    def stream() -> None:
-        raise later(2)
 
     def satellites(group: str = "stations") -> None:
         raise later(3)
@@ -153,11 +223,6 @@ def planned() -> APIRouter:
     def report(id: str) -> None:
         raise later(7)
 
-    add(2, "GET", "/sun", m.SunData, sun, "Latest images, flares, X-ray level and Kp")
-    add(2, "GET", "/sun/image/{wavelength}", "image/jpeg", sun_image, "The cached image file")
-    add(2, "GET", "/events", m.EventsData, events, "Events, newest first")
-    add(2, "GET", "/events/{id}", m.Event, event, "One event")
-    add(2, "GET", "/stream", "text/event-stream", stream, "Live events (Server-Sent Events)")
     add(3, "GET", "/satellites", m.SatellitesData, satellites, "Positions now, for one group")
     add(3, "GET", "/satellites/{norad_id}/track", m.TrackData, track, "Path over the ground")
     add(3, "GET", "/satellites/{norad_id}/passes", m.PassesData, passes, "Visible passes")
@@ -218,6 +283,7 @@ def create_app(engine: Engine) -> FastAPI:
         return error(500, "internal_error", "Something went wrong. The engine log has details.")
 
     app.include_router(stage_one(engine), prefix=PREFIX)
+    app.include_router(stage_two(engine), prefix=PREFIX)
     app.include_router(planned(), prefix=PREFIX)
     _tidy_schema(app)
     return app

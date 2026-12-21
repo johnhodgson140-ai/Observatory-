@@ -1,16 +1,16 @@
 {
   "data": {
     "version": "0.1.0",
-    "stage": 1,
+    "stage": 2,
     "status": "ok",
     "location_set": true,
-    "started_at": "2026-12-21T21:30:00Z",
+    "started_at": "2026-12-21T22:05:00Z",
     "sources": [
       {
         "name": "jpl_ephemeris",
         "title": "NASA JPL planet positions (DE440s)",
         "status": "ok",
-        "last_success": "2026-12-21T21:30:00Z",
+        "last_success": "2026-12-21T22:05:00Z",
         "last_error_at": null,
         "last_error": null,
         "next_check": null
@@ -23,11 +23,56 @@
         "last_error_at": null,
         "last_error": null,
         "next_check": null
+      },
+      {
+        "name": "nasa_sdo",
+        "title": "NASA SDO pictures of the Sun",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-21T22:20:00Z"
+      },
+      {
+        "name": "noaa_flares",
+        "title": "NOAA solar flares",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-21T22:10:00Z"
+      },
+      {
+        "name": "noaa_xray",
+        "title": "NOAA X-ray level",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-21T22:10:00Z"
+      },
+      {
+        "name": "noaa_kp",
+        "title": "NOAA Kp index",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-21T22:20:00Z"
+      },
+      {
+        "name": "noaa_alerts",
+        "title": "NOAA alerts, watches and warnings",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-21T22:10:00Z"
       }
     ]
   },
   "meta": {
-    "generated_at": "2026-12-21T21:30:00Z",
+    "generated_at": "2026-12-21T22:05:00Z",
     "source": "Observatory engine",
     "source_url": null,
     "source_time": null,

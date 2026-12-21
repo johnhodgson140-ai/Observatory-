@@ -5,6 +5,7 @@ import threading
 import time
 from concurrent.futures import Future
 from datetime import datetime, timedelta
+from typing import Any
 
 import httpx
 
@@ -15,13 +16,28 @@ from engine.astro.catalogue import Catalogue, SkyObject
 from engine.astro.sky import SUN_WARNING, Report, Sky
 from engine.collectors.base import USER_AGENT, Collector, SourceError
 from engine.collectors.ephemeris import EphemerisCollector
+from engine.collectors.noaa import (
+    AlertCollector,
+    FlareCollector,
+    KpCollector,
+    XrayCollector,
+    XrayRow,
+)
+from engine.collectors.sdo import CREDIT, TITLES, Image, SunImageCollector
 from engine.collectors.simbad import SimbadCollector
 from engine.config import Config
 from engine.errors import ApiError, location_not_set
+from engine.events import space_weather as weather
+from engine.events.log import EventLog, event_id
 from engine.store.db import Database
 
 log = logging.getLogger(__name__)
-STAGE = 1
+STAGE = 2
+# Older than this is reported as stale. NASA's pictures normally change several times an hour,
+# X-ray values every minute, and Kp values soon after each 3-hour period ends.
+IMAGE_STALE = timedelta(hours=2)
+XRAY_STALE = timedelta(minutes=20)
+KP_STALE = timedelta(hours=4)
 TONIGHT_KEEP = timedelta(minutes=5)
 CALCULATED = "Engine calculation using NASA JPL DE440s"
 CALCULATED_URL = "https://ssd.jpl.nasa.gov/planets/eph_export.html"
@@ -41,6 +57,11 @@ def calculated(simbad: bool = False) -> m.Meta:
     )
 
 
+def newest_xray(rows: list[XrayRow]) -> XrayRow | None:
+    good = [r for r in rows if r.energy == "0.1-0.8nm" and r.flux > 0]
+    return max(good, key=lambda r: r.time_tag, default=None)
+
+
 class Engine:
     def __init__(self, config: Config, client: httpx.Client | None = None) -> None:
         self.config = config
@@ -53,24 +74,80 @@ class Engine:
         self.catalogue = Catalogue()
         self.ephemeris = EphemerisCollector(self.db, self.client, folder)
         self.simbad = SimbadCollector(self.db, self.client, enabled=config.sources.simbad)
-        self.collectors: list[Collector] = [self.ephemeris, self.simbad]
         self._sky: Sky | None = None
+        self.events = EventLog(self.db, config)
+        self.observer = weather.Observer(
+            config.location.latitude, config.location.longitude, self._sun_altitude
+        )
+        noaa = config.sources.noaa
+        self.sun_images = SunImageCollector(self.db, self.client, config)
+        self.flares = FlareCollector(self.db, self.client, enabled=noaa, use=self._use_flares)
+        self.xray = XrayCollector(self.db, self.client, enabled=noaa)
+        self.kp = KpCollector(self.db, self.client, enabled=noaa, use=self._use_kp)
+        self.alerts = AlertCollector(self.db, self.client, enabled=noaa, use=self._use_alerts)
+        self.collectors: list[Collector] = [
+            self.ephemeris,
+            self.simbad,
+            self.sun_images,
+            self.flares,
+            self.xray,
+            self.kp,
+            self.alerts,
+        ]
+        self._storms = threading.Lock()  # two sources feed the same storms
+        self._prepared = threading.Event()
         self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
+        self._threads: list[threading.Thread] = []
         self._tonight: tuple[datetime, Future[m.TonightData]] | None = None
         self._tonight_lock = threading.Lock()
 
     # ---- background work
 
     def start(self) -> None:
-        self._thread = threading.Thread(target=self._prepare, name="prepare", daemon=True)
-        self._thread.start()
+        """One thread for each source, so a slow or broken one cannot hold up the others."""
+        jobs = [threading.Thread(target=self._prepare, name="prepare", daemon=True)]
+        for source in self.collectors:
+            if source.enabled and source.interval:
+                jobs.append(
+                    threading.Thread(
+                        target=self._repeat, args=(source,), name=source.name, daemon=True
+                    )
+                )
+        self._threads = jobs
+        for job in jobs:
+            job.start()
+
+    @property
+    def stopping(self) -> bool:
+        return self._stop.is_set()
+
+    def _repeat(self, source: Collector) -> None:
+        # Give the planet file a moment, because scoring asks whether the Sun was up.
+        self._prepared.wait(timeout=30)
+        while not self._stop.is_set():
+            wait = 60.0
+            try:
+                health = source.health()
+                if health.status != "blocked":
+                    # Kept in the database, so restarting never means asking too often.
+                    due = health.next_check
+                    if due is None or due <= clock.now():
+                        source.collect()
+                        due = source.health().next_check
+                    if due:
+                        wait = (due - clock.now()).total_seconds()
+            except SourceError:
+                pass  # already logged and in the health report
+            except Exception:
+                log.exception("%s: the scheduler had a problem and carries on", source.name)
+            self._stop.wait(min(max(wait, 1), 60))
 
     def _prepare(self) -> None:
         """Get the JPL file, trying again with longer and longer waits."""
         while not self._stop.is_set():
             try:
                 self.load_sky()
+                self._prepared.set()
                 return
             except SourceError as exc:
                 health = self.ephemeris.health()
@@ -87,9 +164,10 @@ class Engine:
 
     def close(self) -> None:
         self._stop.set()
+        self._prepared.set()
         self.client.close()
-        if self._thread:
-            self._thread.join(timeout=5)
+        for job in self._threads:
+            job.join(timeout=5)
         self.db.close()
 
     @property
@@ -105,10 +183,122 @@ class Engine:
             )
         return self._sky
 
+    # ---- turning data into events
+
+    def _sun_altitude(self, at: datetime) -> float | None:
+        if self._sky is None:
+            return None
+        return float(self._sky.sun_altitude(self._sky.ts.from_datetime(at)))
+
+    def _use_flares(self, rows: list[Any]) -> None:
+        weather.record_flares(self.events, rows, self.observer)
+
+    def _use_kp(self, rows: list[Any]) -> None:
+        with self._storms:
+            weather.save_kp(self.db, "kp", {r.time_tag: r.Kp for r in rows})
+            weather.record_storms(self.db, self.events, self.observer)
+
+    def _use_alerts(self, rows: list[Any]) -> None:
+        messages = []
+        for row in rows:
+            try:
+                message = weather.read_message(row.message)
+            except ValueError as exc:
+                log.warning("skipped a NOAA message (%s): %s", row.product_id, exc)
+                continue
+            if message:
+                messages.append(message)
+        with self._storms:
+            weather.record_messages(self.db, self.events, messages, self.observer)
+
     # ---- answers
 
+    def sun(self) -> tuple[m.SunData, datetime | None]:
+        """What is held about the Sun, and the time of the newest measurement."""
+        now = clock.now()
+        images = []
+        for wavelength in self.sun_images.wavelengths:
+            image = self.sun_images.newest(wavelength)
+            if image:
+                images.append(
+                    m.SunImage(
+                        wavelength=wavelength,
+                        title=TITLES[wavelength],
+                        image_url=f"/api/v1/sun/image/{wavelength}",
+                        image_time=None,
+                        published_at=image.published_at,
+                        fetched_at=image.fetched_at,
+                        stale=now - (image.published_at or image.fetched_at) > IMAGE_STALE,
+                        credit=CREDIT,
+                    )
+                )
+        flares = []
+        for f in reversed(self.flares.kept()):
+            if f.max_class and now - f.begin_time <= timedelta(days=7):
+                ident = event_id(weather.NOAA, f"flare:{clock.iso(f.begin_time)}")
+                flares.append(
+                    m.FlareBrief(
+                        flare_class=f.max_class,
+                        started_at=f.begin_time,
+                        peak_at=f.max_time,
+                        ended_at=f.end_time,
+                        event_id=ident if self.events.get(ident) else None,
+                    )
+                )
+        xray = None
+        row = newest_xray(self.xray.kept())
+        if row:
+            xray = m.Xray(
+                level=row.flux,
+                flare_class=weather.flare_class(row.flux),
+                observed_at=row.time_tag,
+                stale=now - row.time_tag > XRAY_STALE,
+            )
+        kp = None
+        periods = self.kp.kept()
+        if periods:
+            last = max(periods, key=lambda r: r.time_tag)
+            end = last.time_tag + weather.INTERVAL
+            kp = m.Kp(
+                value=last.Kp,
+                period_start=last.time_tag,
+                period_end=end,
+                g_scale=weather.storm_level(last.Kp) or None,
+                stale=now - end > KP_STALE,
+            )
+        if not images and not xray and not kp and not flares:
+            raise ApiError(
+                503,
+                "source_unavailable",
+                "There is no Sun data yet. NASA and NOAA may still be loading or may be down. "
+                "See /health.",
+            )
+        return m.SunData(images=images, flares=flares, xray=xray, kp=kp), (
+            xray.observed_at if xray else None
+        )
+
+    def sun_image(self, wavelength: str) -> Image:
+        wavelength = wavelength.lower()
+        if wavelength not in self.sun_images.wavelengths:
+            raise ApiError(
+                404,
+                "image_not_found",
+                "That picture is not collected. Wavelengths are chosen in config.toml.",
+                self.sun_images.wavelengths,
+            )
+        image = self.sun_images.newest(wavelength)
+        if image is None:
+            raise ApiError(503, "source_unavailable", "No picture has arrived from NASA yet.")
+        return image
+
+    def events_stale(self) -> bool:
+        return any(c.is_late() for c in (self.flares, self.kp, self.alerts))
+
+    def source_health(self) -> list[m.SourceHealth]:
+        return [m.SourceHealth(**vars(c.health())) for c in self.collectors]
+
     def health(self) -> m.HealthData:
-        reports = [m.SourceHealth(**vars(c.health())) for c in self.collectors]
+        reports = self.source_health()
         bad = any(r.status in ("error", "blocked") for r in reports)
         return m.HealthData(
             version=__version__,
