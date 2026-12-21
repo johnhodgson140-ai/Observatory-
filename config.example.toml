@@ -34,12 +34,23 @@ simbad = true
 sdo = true
 # NOAA's solar flares, X-ray level, Kp index and alerts.
 noaa = true
+# CelesTrak's satellite orbits.
+celestrak = true
 
 [sun]
 # Others: 0094 0131 0211 0335 1600 1700 hmib hmibc hmii hmiif hmid
 wavelengths = ["0171", "0193", "0304", "hmiic"]
 # 512, 1024, 2048 or 4096 pixels.
 image_size = 1024
+
+[satellites]
+# Names from https://celestrak.org/NORAD/elements/ (the part after GROUP= in each link).
+# "starlink" and "active" have thousands of satellites, so they would make everything slow.
+groups = ["stations", "visual", "weather"]
+# Only list passes that climb above this.
+minimum_altitude = 10
+# How dark the sky must be. Satellites are bright, so twilight (-6) is dark enough.
+dark_sun_altitude = -6
 
 [favourites]
 # Events of these types are marked as favourites, for example ["solar_flare", "aurora_chance"].

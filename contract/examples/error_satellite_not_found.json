@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "satellite_not_found",
+    "message": "No satellite 1 in the collected groups.",
+    "suggestions": []
+  }
+}

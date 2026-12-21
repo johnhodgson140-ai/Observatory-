@@ -168,6 +168,47 @@ def stage_two(engine: Engine) -> APIRouter:
     return r
 
 
+def stage_three(engine: Engine) -> APIRouter:
+    r = APIRouter(responses=ERRORS, tags=["Stage 3: satellites"])
+    Norad = Annotated[int, Path(ge=1, le=999_999_999)]
+
+    def orbit_meta(epoch: datetime | None, stale: bool) -> m.Meta:
+        return m.Meta(
+            generated_at=clock.now(),
+            source="Engine calculation using CelesTrak orbits",
+            source_url="https://celestrak.org/",
+            source_time=epoch,
+            stale=stale or engine.celestrak.is_late(),
+        )
+
+    @r.get("/satellites")
+    def satellites(
+        group: Annotated[str, Query(max_length=30)] = "stations",
+    ) -> m.Reply[m.SatellitesData]:
+        """Where each satellite in a group is now. Works without a location."""
+        data, newest = engine.satellites(group)
+        old = bool(data.satellites) and all(s.orbit_stale for s in data.satellites)
+        return m.Reply(data=data, meta=orbit_meta(newest, old))
+
+    @r.get("/satellites/{norad_id}/track")
+    def track(
+        norad_id: Norad, minutes: Annotated[int, Query(ge=1, le=1440)] = 90
+    ) -> m.Reply[m.TrackData]:
+        """The path over the ground from now on. Works without a location."""
+        data = engine.track(norad_id, minutes)
+        return m.Reply(data=data, meta=orbit_meta(data.orbit_epoch, data.orbit_stale))
+
+    @r.get("/satellites/{norad_id}/passes")
+    def passes(
+        norad_id: Norad, days: Annotated[int, Query(ge=1, le=10)] = 3
+    ) -> m.Reply[m.PassesData]:
+        """Passes that could be seen from my location: sunlit, in a dark sky, and high enough."""
+        data = engine.passes(norad_id, days)
+        return m.Reply(data=data, meta=orbit_meta(data.orbit_epoch, data.orbit_stale))
+
+    return r
+
+
 def planned() -> APIRouter:
     """Later stages. The shapes are drafts, and every call says so."""
     r = APIRouter(responses=ERRORS)
@@ -189,15 +230,6 @@ def planned() -> APIRouter:
         return ApiError(404, "not_available_yet", f"This arrives in stage {stage}.")
 
     OptTime = datetime | None
-
-    def satellites(group: str = "stations") -> None:
-        raise later(3)
-
-    def track(norad_id: int, minutes: Annotated[int, Query(ge=1, le=1440)] = 90) -> None:
-        raise later(3)
-
-    def passes(norad_id: int) -> None:
-        raise later(3)
 
     def approaches(days: Annotated[int, Query(ge=1, le=60)] = 7) -> None:
         raise later(4)
@@ -223,9 +255,6 @@ def planned() -> APIRouter:
     def report(id: str) -> None:
         raise later(7)
 
-    add(3, "GET", "/satellites", m.SatellitesData, satellites, "Positions now, for one group")
-    add(3, "GET", "/satellites/{norad_id}/track", m.TrackData, track, "Path over the ground")
-    add(3, "GET", "/satellites/{norad_id}/passes", m.PassesData, passes, "Visible passes")
     add(4, "GET", "/asteroids/approaches", m.ApproachesData, approaches, "Asteroids passing Earth")
     add(4, "GET", "/sites/best", m.SitesData, sites, "Observatory sites ranked for an object")
     add(5, "GET", "/radio/spectrograms", m.SpectrogramsData, spectrograms, "Solar spectrograms")
@@ -284,6 +313,7 @@ def create_app(engine: Engine) -> FastAPI:
 
     app.include_router(stage_one(engine), prefix=PREFIX)
     app.include_router(stage_two(engine), prefix=PREFIX)
+    app.include_router(stage_three(engine), prefix=PREFIX)
     app.include_router(planned(), prefix=PREFIX)
     _tidy_schema(app)
     return app

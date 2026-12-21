@@ -9,12 +9,13 @@
 | NASA SDO, `sdo.gsfc.nasa.gov` | Pictures of the Sun | Every 15 minutes, only downloading changed ones | "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams." Not copyrighted, free for non-commercial use ([rules](https://sdo.gsfc.nasa.gov/data/rules.php)) |
 | NOAA SWPC, `services.swpc.noaa.gov` | Flares, X-ray level and alerts | Every 5 minutes | Public domain. Do not claim it as your own, imply NOAA's approval, or present changed content as official ([terms](https://www.weather.gov/disclaimer)) |
 | NOAA SWPC | Kp index | Every 15 minutes | As above |
+| CelesTrak, `celestrak.org` | Satellite orbits | Each group at most every 2 hours | Credit: CelesTrak, Dr T.S. Kelso. Free. Its [usage policy](https://celestrak.org/usage-policy.php) asks programs to stop on any error, so the engine does |
 
 The link between Kp and how far south aurora can be seen comes from NOAA's
 [Tips on Viewing the Aurora](https://www.spaceweather.gov/content/tips-viewing-aurora).
 
-Used only for testing, with saved replies in `tests/fixtures/`: JPL Horizons (NASA/JPL) and
-Stellarium 23.4 (GPL).
+Used only for testing, with saved replies in `tests/fixtures/`: JPL Horizons (NASA/JPL),
+Stellarium 23.4 (GPL) and NASA's published space station trajectory (NASA Johnson Space Center).
 
 ## Changes found in December 2026
 

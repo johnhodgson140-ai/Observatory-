@@ -250,20 +250,20 @@ class SunData(Model):
     kp: Kp | None
 
 
-# ---------------------------------------------------------------- stage 3 (DRAFT)
+# ---------------------------------------------------------------- stage 3
 
 
 class SatelliteNow(Model):
-    norad_id: int
+    norad_id: int = Field(description="Catalogue number. Can have six digits or more")
     name: str
     lat: Lat
     lon: Lon
     altitude_km: float
     speed_km_s: float
     sunlit: bool
-    orbit_epoch: Time
+    orbit_epoch: Time = Field(description="When the orbit was measured")
     orbit_age_hours: float
-    orbit_stale: bool
+    orbit_stale: bool = Field(description="Too old to trust the position")
 
 
 class SatellitesData(Model):
@@ -277,11 +277,14 @@ class TrackPoint(Model):
     lat: Lat
     lon: Lon
     altitude_km: float
+    sunlit: bool
 
 
 class TrackData(Model):
     norad_id: int
     name: str
+    orbit_epoch: Time
+    orbit_stale: bool
     points: list[TrackPoint]
 
 
@@ -292,16 +295,24 @@ class PassPoint(Model):
 
 
 class SatellitePass(Model):
-    start: PassPoint
+    start: PassPoint = Field(description="When it can first be seen, not always when it rises")
     highest: PassPoint
     end: PassPoint
-    event_id: str | None
+    enters_shadow: bool = Field(description="It fades out in mid-sky at the end")
+    leaves_shadow: bool = Field(description="It appears in mid-sky at the start")
 
 
 class PassesData(Model):
     norad_id: int
     name: str
+    orbit_epoch: Time
+    orbit_stale: bool
+    since: Time
+    until: Time
     passes: list[SatellitePass]
+    note: Literal["orbit_too_high"] | None = Field(
+        description="Why passes are never listed for this satellite: it is too high and faint"
+    )
 
 
 # ---------------------------------------------------------------- stage 4 (DRAFT)

@@ -1,6 +1,6 @@
 [project]
 name = "observatory-engine"
-version = "0.2.0"
+version = "0.3.0"
 description = "Private astronomy engine: positions, events and an API for the Atlas UI"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

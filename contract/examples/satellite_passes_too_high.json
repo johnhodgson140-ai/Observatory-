@@ -1,0 +1,19 @@
+{
+  "data": {
+    "norad_id": 28912,
+    "name": "METEOSAT-9 (MSG-2)",
+    "orbit_epoch": "2026-12-21T07:46:44Z",
+    "orbit_stale": false,
+    "since": "2026-12-21T22:05:00Z",
+    "until": "2026-12-24T22:05:00Z",
+    "passes": [],
+    "note": "orbit_too_high"
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Engine calculation using CelesTrak orbits",
+    "source_url": "https://celestrak.org/",
+    "source_time": "2026-12-21T07:46:44Z",
+    "stale": false
+  }
+}

@@ -43,6 +43,22 @@
   latitude (storms). It does not yet consider cloud or whether it is dark.
 - **Every version of an event is kept**, with NOAA's original data, in the `event_changes` table.
 
+## Stage 3
+
+- **Any reply from CelesTrak other than 200 stops it** until `--unblock celestrak`, as its rules ask.
+  500, 503 and lost connections are temporary, and wait at least 15 minutes. Groups that did arrive
+  are kept and not asked for again.
+- **The space station is checked against NASA's own trajectory and JPL Horizons.** Neither uses
+  CelesTrak's orbits, so they are a stronger test than a tracker website, which usually does.
+- **Orbits are trusted for 3 days** below about 2,000 km and 14 days above. This is a judgement, not a
+  published limit.
+- **No passes for high satellites.** They are too faint to see, and many never rise or set.
+- **"Dark" for passes is the Sun 6 degrees down**, because bright satellites show in twilight.
+- **Passes are not events yet.** Several each night would fill the event log. This can be added
+  for chosen satellites if the owner wants it.
+- **The sgp4 library refuses catalogue numbers above 339999.** It only uses them as a label, so it is
+  given 0 and the real number is kept beside it.
+
 ## Decided early for stage 7
 
 - **Jarvis will use the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):

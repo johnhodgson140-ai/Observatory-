@@ -13,11 +13,13 @@ Browsers may only read it from addresses listed under `allowed_origins` in `conf
 | `GET /objects/search?q=&limit=` | Built-in list only, so it is instant. `limit` is 1 to 50, default 10. Works without a location |
 | `GET /objects/{name}` | Any built-in name, or anything SIMBAD knows |
 | `GET /sky/tonight` | The night in progress, or the next one. Recalculated at most every 5 minutes |
-
 | `GET /sun` | Pictures, every flare of the last 7 days, X-ray level and Kp. A missing part is `null` or an empty list. 503 only if there is nothing at all |
 | `GET /sun/image/{wavelength}` | The JPEG itself. Send its `ETag` back as `If-None-Match` to get a quick 304 if nothing changed |
 | `GET /events` | Newest first, by when it happened. `type` can be several, with commas. `since` and `until` need a time zone. Pass `next_cursor` back as `cursor` for the next page |
 | `GET /events/{id}` | One event |
+| `GET /satellites?group=` | Where each one is now. `stations` (default), `visual` (bright ones) or `weather`. Works without a location |
+| `GET /satellites/{norad_id}/track?minutes=` | Its path from now. 1 to 1440 minutes, default 90. A point every 30 seconds, or every 60 above 180 minutes. Works without a location |
+| `GET /satellites/{norad_id}/passes?days=` | Passes you could see. 1 to 10 days, default 3 |
 | `GET /stream` | Live updates, described below |
 
 Everything else in the contract is described as a draft and returns 404 `not_available_yet`.
@@ -44,6 +46,19 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
 - **Each part has its own `stale`.** `meta.stale` is `true` if any part is.
 - **`flares`** holds every size. `event_id` is `null` for one too small to be an event.
 - **`kp`** covers a 3-hour period, and is published after that period ends.
+
+### Satellites
+
+- **To move them smoothly on a globe**, ask for a track and draw between its points. Do not ask for
+  `/satellites` every second. A track crosses from longitude 180 to -180, so do not join those points.
+- **`norad_id`** can have six digits or more. Do not limit its length.
+- **`orbit_stale`** means the orbit is over 3 days old (14 for high satellites), so show the position
+  as uncertain. `meta.stale` means the download from CelesTrak is late.
+- **`passes`** lists only the longest part of each pass when the satellite is sunlit, your sky is dark
+  and it is high enough. `start` and `end` can be in mid-sky: see `leaves_shadow` and `enters_shadow`.
+  It does not know about cloud, or how bright the satellite is. Some will be too faint to see by eye.
+- **Predictions change**, most of all for the space station, which fires its engines. Ask again each day.
+- **`note`** is `orbit_too_high` for satellites above about 2,000 km, which never have passes listed.
 
 ### Events
 
@@ -80,10 +95,11 @@ If no heartbeat comes for 60 seconds, treat the connection as lost. See `contrac
 | 400 | `bad_request` | Something in the request is missing or wrong |
 | 404 | `object_not_found` | Check `suggestions` |
 | 404 | `not_available_yet` | Belongs to a later stage |
+| 404 | `group_not_found`, `satellite_not_found` | Not one of the groups in `config.toml`, or not in any of them |
 | 404 | `event_not_found`, `image_not_found` | No such event or picture |
 | 404 | `not_found` | No such address |
 | 503 | `location_not_set` | `config.toml` has no latitude and longitude |
 | 503 | `not_ready` | The planet file is still downloading |
 | 503 | `lookup_unavailable` | Not built in, and SIMBAD cannot be reached |
-| 503 | `source_unavailable` | Nothing has arrived from NASA or NOAA yet |
+| 503 | `source_unavailable` | Nothing has arrived from NASA, NOAA or CelesTrak yet |
 | 500 | `internal_error` | A fault in the engine. See its log |

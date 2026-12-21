@@ -8,13 +8,16 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import httpx
+from skyfield.api import load, load_file
 
 from engine import __version__, clock
 from engine.api import models as m
 from engine.astro import tonight
 from engine.astro.catalogue import Catalogue, SkyObject
+from engine.astro.satellites import Point, Satellites, is_low, is_stale
 from engine.astro.sky import SUN_WARNING, Report, Sky
 from engine.collectors.base import USER_AGENT, Collector, SourceError
+from engine.collectors.celestrak import CelestrakCollector, Group, Orbit
 from engine.collectors.ephemeris import EphemerisCollector
 from engine.collectors.noaa import (
     AlertCollector,
@@ -32,7 +35,7 @@ from engine.events.log import EventLog, event_id
 from engine.store.db import Database
 
 log = logging.getLogger(__name__)
-STAGE = 2
+STAGE = 3
 # Older than this is reported as stale. NASA's pictures normally change several times an hour,
 # X-ray values every minute, and Kp values soon after each 3-hour period ends.
 IMAGE_STALE = timedelta(hours=2)
@@ -57,6 +60,21 @@ def calculated(simbad: bool = False) -> m.Meta:
     )
 
 
+def not_ready() -> ApiError:
+    return ApiError(
+        503,
+        "not_ready",
+        "The planet position file (31 MB) is still being fetched. "
+        "Try again in a minute, or see /health.",
+    )
+
+
+def pass_point(p: Point) -> m.PassPoint:
+    return m.PassPoint(
+        time=p.time, altitude=round(p.altitude, 1), azimuth=round(p.azimuth, 1) % 360
+    )
+
+
 def newest_xray(rows: list[XrayRow]) -> XrayRow | None:
     good = [r for r in rows if r.energy == "0.1-0.8nm" and r.flux > 0]
     return max(good, key=lambda r: r.time_tag, default=None)
@@ -75,6 +93,7 @@ class Engine:
         self.ephemeris = EphemerisCollector(self.db, self.client, folder)
         self.simbad = SimbadCollector(self.db, self.client, enabled=config.sources.simbad)
         self._sky: Sky | None = None
+        self._satellites: Satellites | None = None
         self.events = EventLog(self.db, config)
         self.observer = weather.Observer(
             config.location.latitude, config.location.longitude, self._sun_altitude
@@ -85,6 +104,7 @@ class Engine:
         self.xray = XrayCollector(self.db, self.client, enabled=noaa)
         self.kp = KpCollector(self.db, self.client, enabled=noaa, use=self._use_kp)
         self.alerts = AlertCollector(self.db, self.client, enabled=noaa, use=self._use_alerts)
+        self.celestrak = CelestrakCollector(self.db, self.client, config)
         self.collectors: list[Collector] = [
             self.ephemeris,
             self.simbad,
@@ -93,6 +113,7 @@ class Engine:
             self.xray,
             self.kp,
             self.alerts,
+            self.celestrak,
         ]
         self._storms = threading.Lock()  # two sources feed the same storms
         self._prepared = threading.Event()
@@ -159,6 +180,7 @@ class Engine:
 
     def load_sky(self) -> None:
         path = self.ephemeris.collect()
+        self._satellites = Satellites(load.timescale(builtin=True), load_file(str(path)))
         if self.config.location.is_set:
             self._sky = Sky(path, self.config)
 
@@ -175,12 +197,7 @@ class Engine:
         if not self.config.location.is_set:
             raise location_not_set()
         if self._sky is None:
-            raise ApiError(
-                503,
-                "not_ready",
-                "The planet position file (31 MB) is still being fetched. "
-                "Try again in a minute, or see /health.",
-            )
+            raise not_ready()
         return self._sky
 
     # ---- turning data into events
@@ -290,6 +307,121 @@ class Engine:
         if image is None:
             raise ApiError(503, "source_unavailable", "No picture has arrived from NASA yet.")
         return image
+
+    # ---- satellites
+
+    def satellite_group(self, name: str) -> Group:
+        if name not in self.celestrak.groups:
+            raise ApiError(
+                404,
+                "group_not_found",
+                f"The group '{name}' is not collected. Groups are chosen in config.toml.",
+                self.celestrak.groups,
+            )
+        group = self.celestrak.group(name)
+        if group is None:
+            message = "No satellite orbits have arrived from CelesTrak yet. See /health."
+            raise ApiError(503, "source_unavailable", message)
+        return group
+
+    def orbit(self, norad_id: int) -> Orbit:
+        held = [g for g in map(self.celestrak.group, self.celestrak.groups) if g]
+        if not held:
+            message = "No satellite orbits have arrived from CelesTrak yet. See /health."
+            raise ApiError(503, "source_unavailable", message)
+        matches = [o for g in held for o in g.orbits if o.norad_id == norad_id]
+        if not matches:
+            raise ApiError(
+                404, "satellite_not_found", f"No satellite {norad_id} in the collected groups."
+            )
+        return max(matches, key=lambda o: o.epoch)
+
+    @property
+    def tracker(self) -> Satellites:
+        if self._satellites is None:
+            raise not_ready()
+        return self._satellites
+
+    def satellites(self, name: str) -> tuple[m.SatellitesData, datetime | None]:
+        group = self.satellite_group(name)
+        at = clock.now()
+        found = []
+        for orbit in group.orbits:
+            for place in self.tracker.places(orbit, [at]):
+                found.append(
+                    m.SatelliteNow(
+                        norad_id=orbit.norad_id,
+                        name=orbit.name,
+                        lat=round(place.lat, 4),
+                        lon=round(place.lon, 4),
+                        altitude_km=round(place.altitude_km, 1),
+                        speed_km_s=round(place.speed_km_s, 3),
+                        sunlit=place.sunlit,
+                        orbit_epoch=orbit.epoch,
+                        orbit_age_hours=round((at - orbit.epoch).total_seconds() / 3600, 1),
+                        orbit_stale=is_stale(orbit, at),
+                    )
+                )
+        newest = max((o.epoch for o in group.orbits), default=None)
+        return m.SatellitesData(group=name, time=at, satellites=found), newest
+
+    def track(self, norad_id: int, minutes: int) -> m.TrackData:
+        orbit = self.orbit(norad_id)
+        at = clock.now()
+        step = 30 if minutes <= 180 else 60
+        times = [at + timedelta(seconds=s) for s in range(0, minutes * 60 + 1, step)]
+        return m.TrackData(
+            norad_id=norad_id,
+            name=orbit.name,
+            orbit_epoch=orbit.epoch,
+            orbit_stale=is_stale(orbit, at),
+            points=[
+                m.TrackPoint(
+                    time=p.time,
+                    lat=round(p.lat, 4),
+                    lon=round(p.lon, 4),
+                    altitude_km=round(p.altitude_km, 1),
+                    sunlit=p.sunlit,
+                )
+                for p in self.tracker.places(orbit, times)
+            ],
+        )
+
+    def passes(self, norad_id: int, days: int) -> m.PassesData:
+        place = self.config.location
+        if place.latitude is None or place.longitude is None:
+            raise location_not_set()
+        orbit = self.orbit(norad_id)
+        settings = self.config.satellites
+        since = clock.now()
+        until = since + timedelta(days=days)
+        found = self.tracker.passes(
+            orbit,
+            (place.latitude, place.longitude, place.elevation_m),
+            since,
+            until,
+            settings.minimum_altitude,
+            settings.dark_sun_altitude,
+        )
+        return m.PassesData(
+            norad_id=norad_id,
+            name=orbit.name,
+            orbit_epoch=orbit.epoch,
+            orbit_stale=is_stale(orbit, since),
+            since=since,
+            until=until,
+            passes=[
+                m.SatellitePass(
+                    start=pass_point(p.start),
+                    highest=pass_point(p.highest),
+                    end=pass_point(p.end),
+                    enters_shadow=p.enters_shadow,
+                    leaves_shadow=p.leaves_shadow,
+                )
+                for p in found
+            ],
+            note=None if is_low(orbit) else "orbit_too_high",
+        )
 
     def events_stale(self) -> bool:
         return any(c.is_late() for c in (self.flares, self.kp, self.alerts))

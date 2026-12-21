@@ -4,7 +4,7 @@ A private astronomy engine for one person. It works out where things are in the 
 rise and set, and what is worth looking at tonight, and answers questions through an API. It has no
 screens of its own. The Atlas app will provide those.
 
-**Built so far:** stage 1, the sky, and stage 2, the live Sun. See `CHANGELOG.md`.
+**Built so far:** stage 1, the sky, stage 2, the live Sun, and stage 3, satellites. See `CHANGELOG.md`.
 
 ## Set it up
 
@@ -37,6 +37,10 @@ With the engine running, open these in your browser on the same PC:
 - <http://127.0.0.1:8787/api/v1/sun>
 - <http://127.0.0.1:8787/api/v1/sun/image/0171>: NASA's latest picture. The time printed on it is UTC
 - <http://127.0.0.1:8787/api/v1/events>
+- <http://127.0.0.1:8787/api/v1/satellites>: ISS (ZARYA) is the space station. Compare its `lat` and
+  `lon` with any public ISS tracker. It moves about 7.7 km every second, so reload both together
+- <http://127.0.0.1:8787/api/v1/satellites/25544/passes>: when you can see the space station. Compare
+  with NASA's Spot the Station or Heavens-Above, set to the same place
 
 Times end in `Z`, which means UTC. That is UK time in winter, and one hour behind it in summer.
 To compare with the free Stellarium app, set the same place and time there and look at its
@@ -64,7 +68,7 @@ After 7 days only one a day is kept. The total never goes over `max_gb`. Change 
 | `location_not_set` | Fill in `config.toml`, then stop and start the engine |
 | `not_ready` | The NASA file is still downloading. Wait a minute |
 | `lookup_unavailable` | The online name lookup is down. Built-in objects still work |
-| `source_unavailable` | Nothing has arrived from NASA or NOAA yet. Look at `/health` |
+| `source_unavailable` | Nothing has arrived from NASA, NOAA or CelesTrak yet. Look at `/health` |
 | A source is `blocked` in `/health` | It refused access, so the engine stopped asking. Find out why first, then run `uv run observatory-engine --unblock NAME` |
 | `config.toml needs fixing` | The message names the setting |
 

@@ -1,6 +1,7 @@
 """Settings from config.toml. Every setting has a default, so the file is optional."""
 
 import os
+import re
 import tomllib
 from pathlib import Path
 from typing import Literal
@@ -70,6 +71,7 @@ class Sources(Section):
     simbad: bool = True
     sdo: bool = True
     noaa: bool = True
+    celestrak: bool = True
 
 
 SUN_IMAGES = {
@@ -89,6 +91,20 @@ class Sun(Section):
         if unknown := set(value) - SUN_IMAGES:
             raise ValueError(f"unknown: {sorted(unknown)}. Choose from {sorted(SUN_IMAGES)}")
         return value
+
+
+class SatelliteSettings(Section):
+    groups: list[str] = ["stations", "visual", "weather"]
+    minimum_altitude: float = Field(10, ge=0, le=80)
+    dark_sun_altitude: float = Field(-6, ge=-18, le=0)
+
+    @field_validator("groups")
+    @classmethod
+    def plain_names(cls, value: list[str]) -> list[str]:
+        for name in value:
+            if not re.fullmatch(r"[a-z0-9-]{1,30}", name):
+                raise ValueError(f"'{name}' is not a CelesTrak group name, such as weather")
+        return list(dict.fromkeys(value))
 
 
 class Scoring(Section):
@@ -129,6 +145,7 @@ class Config(Section):
     favourites: Favourites = Favourites()
     alerts: Alerts = Alerts()  # type: ignore[call-arg]
     sun: Sun = Sun()
+    satellites: SatelliteSettings = SatelliteSettings()  # type: ignore[call-arg]
     scoring: Scoring = Scoring()  # type: ignore[call-arg]
     storage: Storage = Storage()  # type: ignore[call-arg]
 

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Observatory engine",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "servers": [
     {
@@ -674,9 +674,10 @@
     "/api/v1/satellites": {
       "get": {
         "tags": [
-          "Stage 3 (draft)"
+          "Stage 3: satellites"
         ],
-        "summary": "Positions now, for one group",
+        "summary": "Satellites",
+        "description": "Where each satellite in a group is now. Works without a location.",
         "operationId": "satellites_api_v1_satellites_get",
         "parameters": [
           {
@@ -685,6 +686,7 @@
             "required": false,
             "schema": {
               "type": "string",
+              "maxLength": 30,
               "default": "stations",
               "title": "Group"
             }
@@ -731,17 +733,16 @@
               }
             }
           }
-        },
-        "x-stage": 3,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/satellites/{norad_id}/track": {
       "get": {
         "tags": [
-          "Stage 3 (draft)"
+          "Stage 3: satellites"
         ],
-        "summary": "Path over the ground",
+        "summary": "Track",
+        "description": "The path over the ground from now on. Works without a location.",
         "operationId": "track_api_v1_satellites__norad_id__track_get",
         "parameters": [
           {
@@ -750,6 +751,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 999999999,
+              "minimum": 1,
               "title": "Norad Id"
             }
           },
@@ -807,17 +810,16 @@
               }
             }
           }
-        },
-        "x-stage": 3,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/satellites/{norad_id}/passes": {
       "get": {
         "tags": [
-          "Stage 3 (draft)"
+          "Stage 3: satellites"
         ],
-        "summary": "Visible passes",
+        "summary": "Passes",
+        "description": "Passes that could be seen from my location: sunlit, in a dark sky, and high enough.",
         "operationId": "passes_api_v1_satellites__norad_id__passes_get",
         "parameters": [
           {
@@ -826,7 +828,21 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 999999999,
+              "minimum": 1,
               "title": "Norad Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10,
+              "minimum": 1,
+              "default": 3,
+              "title": "Days"
             }
           }
         ],
@@ -871,9 +887,7 @@
               }
             }
           }
-        },
-        "x-stage": 3,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/asteroids/approaches": {
@@ -2636,12 +2650,41 @@
             "type": "string",
             "title": "Name"
           },
+          "orbit_epoch": {
+            "type": "string",
+            "title": "Orbit Epoch"
+          },
+          "orbit_stale": {
+            "type": "boolean",
+            "title": "Orbit Stale"
+          },
+          "since": {
+            "type": "string",
+            "title": "Since"
+          },
+          "until": {
+            "type": "string",
+            "title": "Until"
+          },
           "passes": {
             "items": {
               "$ref": "#/components/schemas/SatellitePass"
             },
             "type": "array",
             "title": "Passes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "orbit_too_high"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Why passes are never listed for this satellite: it is too high and faint"
           }
         },
         "additionalProperties": false,
@@ -2649,7 +2692,12 @@
         "required": [
           "norad_id",
           "name",
-          "passes"
+          "orbit_epoch",
+          "orbit_stale",
+          "since",
+          "until",
+          "passes",
+          "note"
         ],
         "title": "PassesData"
       },
@@ -3018,7 +3066,8 @@
         "properties": {
           "norad_id": {
             "type": "integer",
-            "title": "Norad Id"
+            "title": "Norad Id",
+            "description": "Catalogue number. Can have six digits or more"
           },
           "name": {
             "type": "string",
@@ -3051,7 +3100,8 @@
           },
           "orbit_epoch": {
             "type": "string",
-            "title": "Orbit Epoch"
+            "title": "Orbit Epoch",
+            "description": "When the orbit was measured"
           },
           "orbit_age_hours": {
             "type": "number",
@@ -3059,7 +3109,8 @@
           },
           "orbit_stale": {
             "type": "boolean",
-            "title": "Orbit Stale"
+            "title": "Orbit Stale",
+            "description": "Too old to trust the position"
           }
         },
         "additionalProperties": false,
@@ -3081,7 +3132,8 @@
       "SatellitePass": {
         "properties": {
           "start": {
-            "$ref": "#/components/schemas/PassPoint"
+            "$ref": "#/components/schemas/PassPoint",
+            "description": "When it can first be seen, not always when it rises"
           },
           "highest": {
             "$ref": "#/components/schemas/PassPoint"
@@ -3089,16 +3141,15 @@
           "end": {
             "$ref": "#/components/schemas/PassPoint"
           },
-          "event_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Event Id"
+          "enters_shadow": {
+            "type": "boolean",
+            "title": "Enters Shadow",
+            "description": "It fades out in mid-sky at the end"
+          },
+          "leaves_shadow": {
+            "type": "boolean",
+            "title": "Leaves Shadow",
+            "description": "It appears in mid-sky at the start"
           }
         },
         "additionalProperties": false,
@@ -3107,7 +3158,8 @@
           "start",
           "highest",
           "end",
-          "event_id"
+          "enters_shadow",
+          "leaves_shadow"
         ],
         "title": "SatellitePass"
       },
@@ -3782,6 +3834,14 @@
             "type": "string",
             "title": "Name"
           },
+          "orbit_epoch": {
+            "type": "string",
+            "title": "Orbit Epoch"
+          },
+          "orbit_stale": {
+            "type": "boolean",
+            "title": "Orbit Stale"
+          },
           "points": {
             "items": {
               "$ref": "#/components/schemas/TrackPoint"
@@ -3795,6 +3855,8 @@
         "required": [
           "norad_id",
           "name",
+          "orbit_epoch",
+          "orbit_stale",
           "points"
         ],
         "title": "TrackData"
@@ -3821,6 +3883,10 @@
           "altitude_km": {
             "type": "number",
             "title": "Altitude Km"
+          },
+          "sunlit": {
+            "type": "boolean",
+            "title": "Sunlit"
           }
         },
         "additionalProperties": false,
@@ -3829,7 +3895,8 @@
           "time",
           "lat",
           "lon",
-          "altitude_km"
+          "altitude_km",
+          "sunlit"
         ],
         "title": "TrackPoint"
       },

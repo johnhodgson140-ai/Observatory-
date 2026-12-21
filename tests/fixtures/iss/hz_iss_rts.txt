@@ -1,0 +1,177 @@
+API VERSION: 1.2
+API SOURCE: NASA/JPL Horizons API
+
+
+
+*******************************************************************************
+Ephemeris / API_USER Mon Dec 21 14:16:47 2026 Pasadena, USA      / Horizons    
+*******************************************************************************
+Target body name: International Space Station (spacecraft) (-125544) {source: iss}
+Center body name: Earth (399)                     {source: DE441}
+Center-site name: (user defined site below)
+*******************************************************************************
+Start time      : A.D. 2026-Dec-21 14:00:00.0000 UT      
+Stop  time      : A.D. 2026-Dec-24 14:00:00.0000 UT      
+Step-size       : 1 minutes
+*******************************************************************************
+Target pole/equ : undefined
+Target radii    : undefined                                                    
+Center geodetic : .0005, 51.4769, .046            {E-lon(deg),Lat(deg),Alt(km)}
+Center cylindric: .0005, 3980.6882, 4966.79815    {E-lon(deg),Dxy(km),Dz(km)}
+Center pole/equ : ITRF93                          {East-longitude positive}
+Center radii    : 6378.137, 6378.137, 6356.752 km {Equator_a, b, pole_c}       
+Target primary  : Earth
+Vis. interferer : MOON (R_eq= 1737.400) km        {source: DE441}
+Rel. light bend : Sun                             {source: DE441}
+Rel. lght bnd GM: 1.3271E+11 km^3/s^2                                          
+Atmos refraction: NO (AIRLESS)
+RA format       : DEG
+Time format     : CAL 
+Calendar mode   : Mixed Julian/Gregorian
+RTS-only print  : GEO      
+RTS elevation   : 10.0000000000000       degrees
+EOP file        : eop.261218.p270316                                           
+EOP coverage    : DATA-BASED 1962-JAN-20 TO 2026-DEC-18. PREDICTS-> 2027-MAR-15
+Units conversion: 1 au= 149597870.700 km, c= 299792.458 km/s, 1 day= 86400.0 s 
+*******************************************************************************
+ Date__(UT)__HR:MN     Azi____(a-app)___Elev             delta      deldot
+**************************************************************************
+$$SOE
+ 2026-Dec-22 02:27  r  158.090942  12.319720  1.3593404818E+03  -2.1748410
+ 2026-Dec-22 02:30  s  103.781587   9.062580  1.5579258383E+03   3.9586955
+ 2026-Dec-22 04:01  r  233.082462  10.687392  1.4539201491E+03  -6.5922238
+ 2026-Dec-22 04:04  t  168.649947  49.120477  5.4509942700E+02  -0.8734664
+ 2026-Dec-22 04:08  s   79.678726   6.670630  1.7295123099E+03   6.7298997
+ 2026-Dec-22 05:38  r  268.122001  13.825418  1.2831286958E+03  -6.6995446
+ 2026-Dec-22 05:41  t   63.747927  79.479983  4.2776210964E+02   1.1509145
+ 2026-Dec-22 05:45  s   87.145306   5.448340  1.8234047651E+03   6.8698222
+ 2026-Dec-22 07:15 Nr  277.394050  15.608848  1.1978155135E+03  -6.5721244
+ 2026-Dec-22 07:18 Nt  153.230302  57.589604  4.9073445078E+02   2.5695248
+ 2026-Dec-22 07:21 Ns  114.868431   9.347449  1.5288864507E+03   6.7707220
+ 2026-Dec-22 08:52 *r  257.392164  12.947693  1.3208519188E+03  -4.4775914
+ 2026-Dec-22 08:54 *e  214.218924  19.795577  1.0284365004E+03   0.1915060
+ 2026-Dec-22 08:56 *t  172.598297  12.157272  1.3560134005E+03   4.6482220
+ 2026-Dec-23 03:13  r  219.688477  11.353286  1.4147759483E+03  -6.2575853
+ 2026-Dec-23 03:16  t  148.452723  36.504645  6.7278176057E+02   0.4098653
+ 2026-Dec-23 03:20  s   79.642881   4.934564  1.8724166974E+03   6.6098939
+ 2026-Dec-23 04:50  r  261.071987  16.861730  1.1472485330E+03  -6.6059494
+ 2026-Dec-23 04:53  t   84.914120  62.007966  4.7317012344E+02   3.2332921
+ 2026-Dec-23 04:56  s   83.178945   9.104951  1.5526791714E+03   6.8155402
+ 2026-Dec-23 06:26 Ar  278.557013  10.540793  1.4636167349E+03  -6.7826465
+ 2026-Dec-23 06:30 At  115.494915  51.485968  5.2660572868E+02   4.1821709
+ 2026-Dec-23 06:33 As  105.407417   7.688677  1.6452318523E+03   6.8400981
+ 2026-Dec-23 08:03 *r  270.628933  10.908786  1.4374187920E+03  -5.8675330
+ 2026-Dec-23 08:06 *e  203.041408  27.524193  8.2032297447E+02   0.8756487
+ 2026-Dec-23 08:09 *s  148.116575   8.140551  1.6062440594E+03   6.1281925
+ 2026-Dec-24 02:25  r  205.218788  11.027150  1.4339736477E+03  -5.7252886
+ 2026-Dec-24 02:27  t  169.899085  24.366940  9.0183176855E+02  -2.3654043
+ 2026-Dec-24 02:31  s   85.604107   7.775968  1.6491302939E+03   6.0842864
+ 2026-Dec-24 04:01  r  252.638744  11.323685  1.4185428798E+03  -6.7565505
+ 2026-Dec-24 04:05  t   91.166076  47.223915  5.6020769279E+02   4.5483320
+ 2026-Dec-24 04:08  s   80.787373   7.151492  1.6926005354E+03   6.8421453
+ 2026-Dec-24 05:38  r  276.398748  13.021668  1.3247274485E+03  -6.7259098
+ 2026-Dec-24 05:41  t   97.585124  86.457363  4.2168889216E+02   0.4198415
+ 2026-Dec-24 05:45  s   97.792232   5.943138  1.7809991817E+03   6.8672374
+ 2026-Dec-24 07:15 Nr  272.145843  14.119619  1.2661211669E+03  -6.1345660
+ 2026-Dec-24 07:18 Ne  184.718422  36.224041  6.7198236511E+02   2.0693659
+ 2026-Dec-24 07:21 Ns  135.010713   8.088497  1.6118799306E+03   6.5130196
+$$EOE
+*******************************************************************************
+Column meaning:
+ 
+TIME
+
+  Times PRIOR to 1962 are UT1, a mean-solar time closely related to the
+prior but now-deprecated GMT. Times AFTER 1962 are in UTC, the current
+civil or "wall-clock" time-scale. UTC is kept within 0.9 seconds of UT1
+using integer leap-seconds for 1972 and later years.
+
+  Conversion from the internal Barycentric Dynamical Time (TDB) of solar
+system dynamics to the non-uniform civil UT time-scale requested for output
+has not been determined for UTC times after the next July or January 1st.
+Therefore, the last known leap-second is used as a constant over future
+intervals.
+
+  Time tags refer to the UT time-scale conversion from TDB on Earth
+regardless of observer location within the solar system, although clock
+rates may differ due to the local gravity field and no analog to "UT"
+may be defined for that location.
+
+  Any 'b' symbol in the 1st-column denotes a B.C. date. First-column blank
+(" ") denotes an A.D. date.
+ 
+CALENDAR SYSTEM
+
+  Mixed calendar mode was active such that calendar dates after AD 1582-Oct-15
+(if any) are in the modern Gregorian system. Dates prior to 1582-Oct-5 (if any)
+are in the Julian calendar system, which is automatically extended for dates
+prior to its adoption on 45-Jan-1 BC.  The Julian calendar is useful for
+matching historical dates. The Gregorian calendar more accurately corresponds
+to the Earth's orbital motion and seasons. A "Gregorian-only" calendar mode is
+available if such physical events are the primary interest.
+
+  NOTE: "n.a." in output means quantity "not available" at the print-time.
+ 
+SOLAR PRESENCE (OBSERVING SITE)
+  Time tag is followed by a blank, then a solar-presence condition code:
+
+       '*'  Daylight (refracted solar upper-limb on or above apparent horizon)
+       'C'  Civil twilight/dawn
+       'N'  Nautical twilight/dawn
+       'A'  Astronomical twilight/dawn
+       ' '  Night OR geocentric ephemeris
+
+LUNAR PRESENCE WITH TARGET RISE/TRANSIT/SET EVENT MARKER (OBSERVING SITE)
+  The solar-presence code column is immediately followed by another marker:
+
+       'm'  Refracted upper-limb of Moon on or above apparent horizon
+       ' '  Refracted upper-limb of Moon below apparent horizon OR geocentric
+
+  The lunar presence marker (an ongoing state) can be over-ridden by a target
+  event marker if an event has occurred since the last output step:
+
+       'r'  Rise          (target body on or went above cut-off RTS elevation)
+       'e'  Elevation max (target body maximum elevation angle has occurred)
+       't'  Transit       (target body at or passed through observer meridian)
+       's'  Set           (target body on or went below cut-off RTS elevation)
+ 
+RTS MARKERS (GEOMETRIC)
+  Rise and set are relative to the specified elevation cut-off angle, with
+respect to the reference ellipsoid geometric horizon (perpendicular to the
+local zenith). Yellow-light refraction is considered (Earth sites only).
+Accuracy is < or = to twice the requested search step-size.
+ 
+ 'Azi____(a-app)___Elev' =
+  Airless apparent azimuth and elevation of target center. Compensated
+for light-time, the gravitational deflection of light, stellar aberration,
+precession and nutation. Azimuth is measured clockwise from north:
+
+  North(0) -> East(90) -> South(180) -> West(270) -> North (360)
+
+Elevation angle is with respect to a plane perpendicular to the reference
+surface local zenith direction. TOPOCENTRIC ONLY.  Units: DEGREES
+ 
+ 'delta      deldot' =
+   Apparent range ("delta", light-time aberrated) and range-rate ("delta-dot")
+of the target center relative to the observer. A positive "deldot" means the
+target center is moving away from the observer, negative indicates movement
+toward the observer.  Units: KM and KM/S
+
+Computations by ...
+
+    Solar System Dynamics Group, Horizons On-Line Ephemeris System
+    4800 Oak Grove Drive, Jet Propulsion Laboratory
+    Pasadena, CA  91109   USA
+
+    General site: https://ssd.jpl.nasa.gov/
+    Mailing list: https://ssd.jpl.nasa.gov/email_list.html
+    System news : https://ssd.jpl.nasa.gov/horizons/news.html
+    User Guide  : https://ssd.jpl.nasa.gov/horizons/manual.html
+    Connect     : browser        https://ssd.jpl.nasa.gov/horizons/app.html#/x
+                  API            https://ssd-api.jpl.nasa.gov/doc/horizons.html
+                  command-line   telnet ssd.jpl.nasa.gov 6775
+                  e-mail/batch   https://ssd.jpl.nasa.gov/ftp/ssd/horizons_batch.txt
+                  scripts        https://ssd.jpl.nasa.gov/ftp/ssd/SCRIPTS
+    Inquiries   : Jon.D.Giorgini@jpl.nasa.gov
+
+*******************************************************************************

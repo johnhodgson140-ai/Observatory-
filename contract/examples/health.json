@@ -1,7 +1,7 @@
 {
   "data": {
-    "version": "0.2.0",
-    "stage": 2,
+    "version": "0.3.0",
+    "stage": 3,
     "status": "ok",
     "location_set": true,
     "started_at": "2026-12-21T22:05:00Z",
@@ -68,6 +68,15 @@
         "last_error_at": null,
         "last_error": null,
         "next_check": "2026-12-21T22:10:00Z"
+      },
+      {
+        "name": "celestrak",
+        "title": "CelesTrak satellite orbits",
+        "status": "ok",
+        "last_success": "2026-12-21T22:05:00Z",
+        "last_error_at": null,
+        "last_error": null,
+        "next_check": "2026-12-22T00:05:00Z"
       }
     ]
   },

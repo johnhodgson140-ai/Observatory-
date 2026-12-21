@@ -26,9 +26,15 @@ class SourceError(Exception):
     """A source failed. `retry_after` is what the source itself asked for."""
 
     def __init__(
-        self, message: str, *, blocked: bool = False, retry_after: timedelta | None = None
+        self,
+        message: str,
+        *,
+        status: int | None = None,
+        blocked: bool = False,
+        retry_after: timedelta | None = None,
     ) -> None:
         super().__init__(message)
+        self.status = status  # the HTTP status, if there was a reply
         self.blocked = blocked
         self.retry_after = retry_after
 
@@ -84,6 +90,7 @@ def request(
             if reply.status_code != 200:
                 raise SourceError(
                     f"{host} replied {reply.status_code}",
+                    status=reply.status_code,
                     blocked=reply.status_code == 403,
                     retry_after=retry_after(reply.headers.get("Retry-After"), clock.now()),
                 )

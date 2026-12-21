@@ -36,6 +36,11 @@ class FakeInternet:
             return httpx.Response(
                 200, content=PICTURE.read_bytes(), headers={"Last-Modified": changed}
             )
+        if request.url.host == "celestrak.org":
+            group = request.url.params["GROUP"]
+            self.calls[group] += 1
+            file = FIXTURES / "celestrak" / f"{group}.csv"
+            return httpx.Response(200, content=file.read_bytes())
         if str(request.url).startswith(SITE) and path in NOAA_FILES:
             return httpx.Response(200, content=(FIXTURES / "noaa" / NOAA_FILES[path]).read_bytes())
         return httpx.Response(503)

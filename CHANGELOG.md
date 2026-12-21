@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0: stage 3, satellites
+
+- `/satellites`, `/satellites/{norad_id}/track` and `/satellites/{norad_id}/passes`
+- Orbits from CelesTrak for space stations, bright satellites and weather satellites
+- New `[satellites]` settings
+
+Contract changes to stage 3, which was a draft until now:
+
+- Tracks and passes have `orbit_epoch` and `orbit_stale`, and each track point has `sunlit`
+- Passes have `since`, `until`, `enters_shadow`, `leaves_shadow` and `note`, and no `event_id`
+
 ## 0.2.0: stage 2, the live Sun
 
 - `/sun`, `/sun/image/{wavelength}`, `/events`, `/events/{id}` and `/stream`
