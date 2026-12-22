@@ -136,6 +136,8 @@
 - **The engine writes the answer from single sentences, each with evidence.** Plain rules remove ones whose
   times, numbers or names are not in the evidence. Then the model is asked about the rest. If it
   does not clearly say yes, the sentence goes.
+- **A sentence is also removed if its evidence rules it out**, such as "a storm" when Kp is 2. A small real
+  model wrote exactly that, and approved it.
 - **"The engine has no data" needs a lookup first**, because it is a claim too.
 - **The owner's exact place is not sent.** Altitudes are rounded to whole degrees.
 - **Jarvis never runs by itself**, because of OpenAI's terms and limits.
