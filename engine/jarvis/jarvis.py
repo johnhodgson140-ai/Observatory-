@@ -36,6 +36,8 @@ found so far. Either ask for lookups, or write the answer.
 - To answer, leave "lookups" empty and fill "sentences". Each is one short sentence of plain British
   English with one or two facts, and "evidence" lists the IDs that prove all of it, such as ["E2"].
 - Use only the evidence. Your own knowledge is not evidence, even if you are certain.
+- Start each sentence with an ordinary word, such as The or There, or a name from the evidence.
+- Name at most 6 pieces of evidence for one sentence.
 - Copy numbers, times and names exactly as the evidence has them. Give times in UTC, and add "your
   time" if the evidence does. Do not convert, add up or estimate.
 - Status "candidate" means not confirmed. Say so. "retracted" means that its source withdrew it.
@@ -195,6 +197,8 @@ class Jarvis:
             names = [str(i) for i in ids] if isinstance(ids, list) else []
             # An invented ID is as bad as none.
             cited = [held[i] for i in dict.fromkeys(names)] if set(names) <= set(held) else []
+            if any(text == earlier for earlier, _ in claims):
+                continue
             if why := reason_to_drop(text, cited, self._is_name):
                 log.info("Jarvis: left out %r because %s", text[:200], why)
             else:

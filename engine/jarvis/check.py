@@ -34,29 +34,28 @@ HEDGED = re.compile(
 )  # fmt: skip
 SURE = re.compile(r"\b(?<!not )(?<!not yet )(?<!not been )(?<!yet been )(?<!un)confirmed\b", re.I)
 WITHDRAWN = re.compile(r"\b(withdrawn|withdrew|retracted|false alarm|cancelled)\b", re.I)
-NEGATIVE = re.compile(r"\b(not|none|no|never|isn't|aren't)\b", re.I)
+NEGATIVE = re.compile(
+    r"\b(not?|none|never|below|without|zero|neither|nor|\w+n't)\b|(?<![\d.,:])0(?![\d.,:])", re.I
+)
 DOING = re.compile(r"\bI\b|\b(?i:we|my|our)\b")
-COMMON = set(
-    [
-        "UTC",
-        "GMT",
-        "BST",
-        "Sun",
-        "Moon",
-        "Earth",
-        "The",
-        "A",
-        "An",
-        "It",
-        "Its",
-        "There",
-        "No",
-        "None",
-        "This",
-        "That",
-        "These",
-        "Those",
-    ]
+MOST_CITED = 6
+COMMON = set(["UTC", "GMT", "BST", "Sun", "Moon", "Earth"])
+# A sentence starts with a capital, so its first word could hide a name that the evidence lacks.
+# It has to be one of these, or in the evidence.
+OPENERS = set(
+    re.findall(
+        r"\w+",
+        """
+        been were will than very
+        a about after all also an and another any around as at because before below
+        between both but by clouds current currently data during each early earlier either
+        every few for from had has have here however if in into it its just last later many
+        more most neither next no none nor not nothing now of on one only other over several
+        since so some that the their then there these they this those today tomorrow tonight
+        two three four five six seven eight nine ten under until up when where whether which
+        while with within yesterday you your zero
+        """,
+    )
 )
 
 Named = Callable[[str], bool]
@@ -68,6 +67,8 @@ def reason_to_drop(text: str, cited: Sequence[Evidence], is_name: Named = lambda
         return "it is empty or too long"
     if not cited:
         return "it names no evidence"
+    if len(cited) > MOST_CITED:
+        return "it names too much evidence for one sentence"
     if re.search(r"https?:|www\.|\]\(", text):
         return "it has a link of its own"
     if DOING.search(text.replace("’", "'")):
@@ -78,11 +79,20 @@ def reason_to_drop(text: str, cited: Sequence[Evidence], is_name: Named = lambda
     states = {e.status for e in cited}
     if "confirmed" not in states and "candidate" in states and SURE.search(text):
         return "it calls a candidate confirmed"
+    if not NEGATIVE.search(text):
+        for e in cited:
+            said = re.search(rf"\b({e.rules_out})\b", text, re.I) if e.rules_out else None
+            others = " ".join(o.text for o in cited if not o.rules_out)
+            if said and said[0].casefold() not in others.casefold():
+                return f"its evidence rules out {said[0]!r}"
     known = " ".join(e.text for e in cited)
     for problem in (_times(text, known), _numbers(text, known, len(cited)),
                     _names(text, known, is_name)):  # fmt: skip
         if problem:
             return problem
+    words = {w for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in OPENERS}
+    if words and not any(w[:4] in known.lower() for w in words):
+        return "it shares no word with its evidence"
     return ""
 
 
@@ -153,8 +163,7 @@ def _names(text: str, known: str, is_name: Named) -> str:
             bare = re.sub(r"['’]s?$", "", word)
             if len(bare) < 2 or not bare[0].isupper() or bare in COMMON or bare.casefold() in have:
                 continue
-            # The first word always has a capital, so it only counts if it is a name in the sky.
-            if place == 0 and not is_name(bare):
+            if place == 0 and bare.casefold() in OPENERS and not is_name(bare):
                 continue
             return f"its evidence does not mention {bare}"
     return ""

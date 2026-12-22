@@ -25,6 +25,12 @@ EVENT_TYPES = [
     "solar_flare", "geomagnetic_storm", "aurora_chance", "solar_radio_burst", "fireball",
     "asteroid_approach", "cosmic_alert",
 ]  # fmt: skip
+CALLED = {
+    "solar_flare": "flares?", "geomagnetic_storm": "storms?", "aurora_chance": "auroras?",
+    "solar_radio_burst": "bursts?", "fireball": "fireballs?", "asteroid_approach": "asteroids?",
+    "cosmic_alert": "gravitational waves?|neutrinos?|cosmic alerts?",
+}  # fmt: skip
+IMPACT = "hits?|hitting|impacts?|collides?|collisions?|strikes?"
 ENGINE = "Observatory engine"
 CALCULATED = "Engine calculation using NASA JPL DE440s"
 CALCULATED_URL = "https://ssd.jpl.nasa.gov/planets/eph_export.html"
@@ -43,6 +49,7 @@ class Evidence:
     event_id: str | None = None
     status: Status | None = None
     past_picture: bool = False
+    rules_out: str = ""  # a pattern: what this shows is not so, unless said with a "no" or "not"
     id: str = ""
 
     def shown(self) -> dict[str, Any]:
@@ -181,7 +188,7 @@ def event_evidence(desk: Desk, e: m.Event) -> Evidence:
     }  # fmt: skip
     return Evidence(
         e.title, {k: v for k, v in facts.items() if v is not None}, e.source, e.source_url, e.id,
-        e.status,
+        e.status, rules_out=IMPACT if e.type == "asteroid_approach" else "",
     )  # fmt: skip
 
 
@@ -200,8 +207,10 @@ def events(desk: Desk, look: Look) -> list[Evidence]:
         "there_are_more": more is not None, "sources_with_problems": desk.troubles(WATCHERS),
         "note": "The log only has what the engine collected while it was running.",
     }  # fmt: skip
+    missing = set(types or EVENT_TYPES) - {e.type for e in found} if more is None else set()
+    absent = "|".join(CALLED[t] for t in EVENT_TYPES if t in missing)
     return [
-        Evidence("Search of the event log", summary, ENGINE),
+        Evidence("Search of the event log", summary, ENGINE, rules_out=absent),
         *(event_evidence(desk, e) for e in found),
     ]
 
@@ -226,7 +235,9 @@ def sun(desk: Desk, _: Look) -> list[Evidence]:
             "out_of_date": data.kp.stale,
         }  # fmt: skip
         link = "https://www.spaceweather.gov/products/planetary-k-index"
-        out.append(Evidence("The planetary K-index (geomagnetic activity)", kp, "NOAA SWPC", link))
+        title = "The planetary K-index (geomagnetic activity)"
+        calm = "" if data.kp.g_scale else "storms?|stormy"
+        out.append(Evidence(title, kp, "NOAA SWPC", link, rules_out=calm))
     week = {
         "period": "the last 7 days", "number_of_flares": len(data.flares),
         "newest_first": [
@@ -235,7 +246,9 @@ def sun(desk: Desk, _: Look) -> list[Evidence]:
         ],
         "sources_with_problems": desk.troubles(("noaa_flares", "noaa_xray", "noaa_kp")),
     }  # fmt: skip
-    out.append(Evidence("Recent solar flares, strong and weak", week, "NOAA SWPC", url))
+    strong = any(f.flare_class[:1] in "MX" for f in data.flares)
+    weak = "" if strong else "strong|major|powerful"
+    out.append(Evidence("Recent solar flares", week, "NOAA SWPC", url, rules_out=weak))
     return out
 
 
@@ -275,7 +288,10 @@ def sky_object(desk: Desk, look: Look) -> list[Evidence]:
         "warnings": [w.message for w in o.warnings],
         "clouds": "The engine does not know if your sky is cloudy.",
     }  # fmt: skip
-    return [Evidence(f"{o.name} from your location", facts, CALCULATED, CALCULATED_URL)]
+    now = r"(is|are|can be seen) (now|currently|visible|up|high|above)|currently visible"
+    down = "" if o.above_horizon else now
+    title = f"{o.name} from your location"
+    return [Evidence(title, facts, CALCULATED, CALCULATED_URL, rules_out=down)]
 
 
 def compass(azimuth: float) -> str:
@@ -336,7 +352,7 @@ def asteroids(desk: Desk, look: Look) -> list[Evidence]:
         "from": desk.time(data.since), "to": desk.time(data.until),
         "number_passing_within_19_moon_distances": len(data.approaches), "note": data.note,
     }  # fmt: skip
-    out = [Evidence("Asteroids passing Earth", summary, "NASA JPL CNEOS", link)]
+    out = [Evidence("Asteroids passing Earth", summary, "NASA JPL CNEOS", link, rules_out=IMPACT)]
     nearest = sorted(data.approaches, key=lambda a: a.distance_km)[:10]
     for a in nearest:
         facts = {
