@@ -31,7 +31,7 @@ FLARE = Evidence(
     "M2.1 solar flare",
     {"summary": "A moderate flare peaked at 20:41 UTC.", "class": "M2.1", "kp": 5.33,
      "peak": "Monday 21 December 2026, 20:41 UTC", 
-     "note": "It was passing. K-index", "distance_km": 305865, "found": 5},
+     "note": "It was passing. K-index", "distance_km": 305865, "found": 5, "score": 0.9},
     "NOAA SWPC", "https://www.spaceweather.gov/", "evt_1", "confirmed",
 )  # fmt: skip
 BURST = Evidence("Possible solar radio burst", {"score": 0.71}, "e-CALLISTO", None, "evt_2",
@@ -108,7 +108,11 @@ def test_supported_sentences(text: str) -> None:
     ("There were 21 flares.", "21"),  # only the day of a date
     ("There were 7 flares.", "7"),
     ("There were seven flares.", "seven"),
+    ("There was 1 flare.", "1"),
+    ("The K-index had 5.4 flares.", "5.4"),
+    ("The score was 1.", "1"),
     ("There was dancing.", "shares no word"),
+    ("The flare came with a solar radio burst.", "radio"),  # from a small real model
     ("The K-index was 5.4.", "5.4"),
     ("It passed 306,000 km away.", "306,000"),
     ("It passed about 3 million km away.", "3"),

@@ -138,6 +138,10 @@
   does not clearly say yes, the sentence goes.
 - **A sentence is also removed if its evidence rules it out**, such as "a storm" when Kp is 2. A small real
   model wrote exactly that, and approved it.
+- **The checks were tried on a small real model** (Qwen 3.5 0.8B, far weaker than Sol), made to answer all
+  20 questions even when it had nothing to say. It approved nearly everything it wrote. The plain rules
+  removed 27 of its 58 sentences. Three of the 31 left were still wrong or meaningless. So the second check matters, and it
+  is only as good as the model. Sol itself has not been tried.
 - **"The engine has no data" needs a lookup first**, because it is a claim too.
 - **The owner's exact place is not sent.** Altitudes are rounded to whole degrees.
 - **Jarvis never runs by itself**, because of OpenAI's terms and limits.

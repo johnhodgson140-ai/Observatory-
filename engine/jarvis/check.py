@@ -39,6 +39,12 @@ NEGATIVE = re.compile(
 )
 DOING = re.compile(r"\bI\b|\b(?i:we|my|our)\b")
 MOST_CITED = 6
+# Kinds of event. One can only be spoken of if the evidence mentions it.
+KINDS = re.compile(
+    r"\b(flare|storm|aurora|radio|burst|fireball|meteor|asteroid|comet|eclipse|supernova|explo[ds]"
+    r"|black hole|neutrino|gravitational|merge|collision|occultation|conjunction|transit|alien)",
+    re.I,
+)
 COMMON = set(["UTC", "GMT", "BST", "Sun", "Moon", "Earth"])
 # A sentence starts with a capital, so its first word could hide a name that the evidence lacks.
 # It has to be one of these, or in the evidence.
@@ -90,6 +96,9 @@ def reason_to_drop(text: str, cited: Sequence[Evidence], is_name: Named = lambda
                     _names(text, known, is_name)):  # fmt: skip
         if problem:
             return problem
+    for kind in KINDS.findall(text):
+        if kind.casefold() not in known.casefold():
+            return f"its evidence does not mention {kind!r}"
     words = {w for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in OPENERS}
     if words and not any(w[:4] in known.lower() for w in words):
         return "it shares no word with its evidence"
@@ -136,7 +145,7 @@ def _numbers(text: str, known: str, pieces: int) -> str:
     for code in CODE.findall(said):
         if code.casefold() not in codes and code.casefold() not in joined:
             return f"its evidence does not have {code}"
-    have = [*_values(held), float(pieces)]
+    have = [*_values(held), *([float(pieces)] if pieces > 1 else [])]
     said = CODE.sub(" ", said)
     for match in NUMBER.finditer(said):
         value = float(match[0].replace(",", ""))
@@ -145,8 +154,11 @@ def _numbers(text: str, known: str, pieces: int) -> str:
         for word, size in (("thousand", 1e3), ("million", 1e6), ("billion", 1e9)):
             if after.startswith(word):
                 value, step = value * size, step * size
-        slack = step / 2 + 1e-9
-        if ROUGH.search(said[: match.start()][-25:]):
+        rough = ROUGH.search(said[: match.start()][-25:])
+        # "1 moon" must not pass because of a brightness of 0.9.
+        exact = value < 100 and step == 1 and not rough
+        slack = 1e-9 if exact else step / 2 + 1e-9
+        if rough:
             slack = max(slack, abs(value) * 0.05)
         if not any(abs(h - value) <= slack for h in have):
             return f"its evidence does not have the number {match[0]}"
