@@ -14,7 +14,7 @@ Only cosmic alerts need an account, which is free and optional.
 
 1. **Install uv**, the tool that fetches Python and everything else.
    - Windows: open PowerShell and run `winget install astral-sh.uv`
-   - Linux: open a terminal and run `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Mac or Linux: open a terminal and run `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
    Close that window and open a new one afterwards.
 2. **Open the project folder** in PowerShell or a terminal: `cd` followed by the folder's path.
@@ -25,6 +25,8 @@ Only cosmic alerts need an account, which is free and optional.
    and `longitude` and type your numbers. Most of the UK has a negative longitude. The file never
    goes into Git.
 5. **Start it:** `uv run observatory-engine`
+   - Or double-click `start-windows.cmd` or `start-mac.command`. The first time, it makes the settings
+     file for you and opens it.
 
    The first start downloads one 31 MB file from NASA. Leave the window open. Press Ctrl+C to stop.
 
