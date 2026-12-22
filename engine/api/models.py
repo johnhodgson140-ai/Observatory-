@@ -1,4 +1,4 @@
-"""The shared contract as code. Models marked DRAFT belong to stages not built yet."""
+"""The shared contract as code."""
 
 from datetime import UTC, datetime
 from typing import Annotated, Any, Generic, Literal, TypeVar
@@ -474,7 +474,7 @@ class PhotoTag(Model):
     telescope: str | None = Field(None, min_length=1, max_length=100)
 
 
-# ---------------------------------------------------------------- stage 7 (DRAFT)
+# ---------------------------------------------------------------- stage 7
 
 
 class AskRequest(Model):
@@ -485,19 +485,33 @@ class Citation(Model):
     title: str
     event_id: str | None
     url: str | None
+    source: str
+    status: Literal["candidate", "confirmed", "retracted"] | None = Field(
+        description="Of the event. null if it is not about one"
+    )
+
+
+class Statement(Model):
+    text: str
+    citations: list[int] = Field(description="Places in `citations`, counted from 0")
 
 
 class AskData(Model):
     question: str
-    answer: str
+    answer: str = Field(description="All the statements, then anything Jarvis could not answer")
     answered: bool = Field(description="false when the engine has no data to answer from")
+    statements: list[Statement]
     citations: list[Citation]
+    left_out: int = Field(description="Sentences thrown away because no evidence supported them")
+    report_id: str | None = Field(description="Set if a report was asked for. See /reports/{id}")
+    model: str
 
 
 class ReportRequest(Model):
     title: str | None = Field(None, max_length=200)
     since: Time
     until: Time
+    explain: bool = Field(False, description="Add a part written by the AI. Needs Jarvis")
 
 
 class ReportData(Model):
@@ -507,4 +521,9 @@ class ReportData(Model):
     created_at: Time
     since: Time
     until: Time
-    pdf_url: str | None
+    pdf_url: str | None = Field(description="null until `status` is `ready`")
+    message: str | None = Field(description="Why it failed, or why the AI part is missing")
+
+
+class ReportsData(Model):
+    reports: list[ReportData]

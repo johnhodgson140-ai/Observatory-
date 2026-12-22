@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Observatory engine",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "servers": [
     {
@@ -1449,9 +1449,10 @@
     "/api/v1/jarvis/ask": {
       "post": {
         "tags": [
-          "Stage 7 (draft)"
+          "Stage 7: Jarvis and reports"
         ],
-        "summary": "An answer built only from engine data",
+        "summary": "Ask",
+        "description": "An answer built only from engine data. Takes from about 10 seconds to a few minutes.",
         "operationId": "ask_api_v1_jarvis_ask_post",
         "requestBody": {
           "content": {
@@ -1504,17 +1505,66 @@
               }
             }
           }
-        },
-        "x-stage": 7,
-        "x-draft": true
+        }
       }
     },
     "/api/v1/reports": {
+      "get": {
+        "tags": [
+          "Stage 7: Jarvis and reports"
+        ],
+        "summary": "Reports",
+        "description": "The newest 200, newest first.",
+        "operationId": "reports_api_v1_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reply_ReportsData_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
-          "Stage 7 (draft)"
+          "Stage 7: Jarvis and reports"
         ],
-        "summary": "Create a PDF report",
+        "summary": "Make Report",
+        "description": "Starts making a PDF. Ask for it by its ID until `status` is `ready`.",
         "operationId": "make_report_api_v1_reports_post",
         "requestBody": {
           "content": {
@@ -1567,17 +1617,76 @@
               }
             }
           }
-        },
-        "x-stage": 7,
-        "x-draft": true
+        }
+      }
+    },
+    "/api/v1/reports/{id}.pdf": {
+      "get": {
+        "tags": [
+          "Stage 7: Jarvis and reports"
+        ],
+        "summary": "Report File",
+        "description": "The PDF itself.",
+        "operationId": "report_file_api_v1_reports__id__pdf_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not available and nothing is cached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/reports/{id}": {
       "get": {
         "tags": [
-          "Stage 7 (draft)"
+          "Stage 7: Jarvis and reports"
         ],
-        "summary": "Fetch a report",
+        "summary": "Report",
+        "description": "One report, and whether it is ready.",
         "operationId": "report_api_v1_reports__id__get",
         "parameters": [
           {
@@ -1586,6 +1695,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 64,
               "title": "Id"
             }
           }
@@ -1631,9 +1741,7 @@
               }
             }
           }
-        },
-        "x-stage": 7,
-        "x-draft": true
+        }
       }
     }
   },
@@ -2076,12 +2184,20 @@
           },
           "answer": {
             "type": "string",
-            "title": "Answer"
+            "title": "Answer",
+            "description": "All the statements, then anything Jarvis could not answer"
           },
           "answered": {
             "type": "boolean",
             "title": "Answered",
             "description": "false when the engine has no data to answer from"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/Statement"
+            },
+            "type": "array",
+            "title": "Statements"
           },
           "citations": {
             "items": {
@@ -2089,6 +2205,27 @@
             },
             "type": "array",
             "title": "Citations"
+          },
+          "left_out": {
+            "type": "integer",
+            "title": "Left Out",
+            "description": "Sentences thrown away because no evidence supported them"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id",
+            "description": "Set if a report was asked for. See /reports/{id}"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
           }
         },
         "additionalProperties": false,
@@ -2097,7 +2234,11 @@
           "question",
           "answer",
           "answered",
-          "citations"
+          "statements",
+          "citations",
+          "left_out",
+          "report_id",
+          "model"
         ],
         "title": "AskData"
       },
@@ -2144,6 +2285,27 @@
               }
             ],
             "title": "Url"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "candidate",
+                  "confirmed",
+                  "retracted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "Of the event. null if it is not about one"
           }
         },
         "additionalProperties": false,
@@ -2151,7 +2313,9 @@
         "required": [
           "title",
           "event_id",
-          "url"
+          "url",
+          "source",
+          "status"
         ],
         "title": "Citation"
       },
@@ -3601,6 +3765,23 @@
         ],
         "title": "Reply[ReportData]"
       },
+      "Reply_ReportsData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReportsData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Reply[ReportsData]"
+      },
       "Reply_SatellitesData_": {
         "properties": {
           "data": {
@@ -3760,7 +3941,20 @@
                 "type": "null"
               }
             ],
-            "title": "Pdf Url"
+            "title": "Pdf Url",
+            "description": "null until `status` is `ready`"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Why it failed, or why the AI part is missing"
           }
         },
         "additionalProperties": false,
@@ -3772,7 +3966,8 @@
           "created_at",
           "since",
           "until",
-          "pdf_url"
+          "pdf_url",
+          "message"
         ],
         "title": "ReportData"
       },
@@ -3799,6 +3994,12 @@
             "type": "string",
             "format": "date-time",
             "title": "Until"
+          },
+          "explain": {
+            "type": "boolean",
+            "title": "Explain",
+            "description": "Add a part written by the AI. Needs Jarvis",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -3808,6 +4009,23 @@
           "until"
         ],
         "title": "ReportRequest"
+      },
+      "ReportsData": {
+        "properties": {
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ReportData"
+            },
+            "type": "array",
+            "title": "Reports"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reports"
+        ],
+        "title": "ReportsData"
       },
       "SatelliteNow": {
         "properties": {
@@ -4439,6 +4657,29 @@
           "note"
         ],
         "title": "SpectrogramsData"
+      },
+      "Statement": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "citations": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Citations",
+            "description": "Places in `citations`, counted from 0"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "citations"
+        ],
+        "title": "Statement"
       },
       "SunData": {
         "properties": {

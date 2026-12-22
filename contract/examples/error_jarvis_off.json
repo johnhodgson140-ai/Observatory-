@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "jarvis_off",
+    "message": "Jarvis is turned off. It uses your ChatGPT account, so it stays off until you turn it on in config.toml. README.md has the steps.",
+    "suggestions": []
+  }
+}

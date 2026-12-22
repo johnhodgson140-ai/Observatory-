@@ -3,7 +3,7 @@
     uv run python scripts/export_contract.py
 
 They are made by the engine from saved replies, for Greenwich at a fixed moment, so they never
-change by themselves. Examples for later stages are written by hand and are not touched.
+change by themselves.
 """
 
 import asyncio
@@ -27,7 +27,15 @@ from engine.events.cosmic import GCN, LVK, read_notice, record_notice
 from engine.events.log import event_id
 from engine.radio.spectrum import read_name
 from engine.service import Engine
-from tests.fakes import FakeAstroquery, FakeInternet, made_up_fits, use_fake_detector
+from tests.fakes import (
+    FakeAstroquery,
+    FakeInternet,
+    FakeModel,
+    lookup,
+    made_up_fits,
+    say,
+    use_fake_detector,
+)
 
 ROOT = Path(__file__).parents[1]
 CONTRACT = ROOT / "contract"
@@ -46,7 +54,7 @@ GENERATED = {
     "sky_tonight.json": "/sky/tonight",
     "error_object_not_found.json": "/objects/Jupitr",
     "error_bad_request.json": "/objects/search?q=",
-    "error_not_available_yet.json": "/reports/any",
+    "error_report_not_found.json": "/reports/rep_none",
     "asteroid_approaches.json": "/asteroids/approaches?days=3",
     "sites_best.json": "/sites/best?object=Jupiter",
     "radio_spectrograms.json": "/radio/spectrograms",
@@ -92,7 +100,8 @@ EXAMPLES: dict[str, Any] = {
     "sky_tonight.json": m.Reply[m.TonightData],
     "error_object_not_found.json": m.ErrorReply,
     "error_bad_request.json": m.ErrorReply,
-    "error_not_available_yet.json": m.ErrorReply,
+    "error_report_not_found.json": m.ErrorReply,
+    "error_jarvis_off.json": m.ErrorReply,
     "error_location_not_set.json": m.ErrorReply,
     "error_source_down.json": m.ErrorReply,
     "error_event_not_found.json": m.ErrorReply,
@@ -121,11 +130,13 @@ EXAMPLES: dict[str, Any] = {
     "archive_photo_tag_request.json": m.PhotoTag,
     "archive_photo_tag.json": m.Reply[m.Photo],
     "error_photo_not_found.json": m.ErrorReply,
-    "draft/jarvis_ask_request.json": m.AskRequest,
-    "draft/jarvis_ask.json": m.Reply[m.AskData],
-    "draft/jarvis_ask_no_answer.json": m.Reply[m.AskData],
-    "draft/report_request.json": m.ReportRequest,
-    "draft/report.json": m.Reply[m.ReportData],
+    "jarvis_ask_request.json": m.AskRequest,
+    "jarvis_ask.json": m.Reply[m.AskData],
+    "jarvis_ask_no_answer.json": m.Reply[m.AskData],
+    "report_request.json": m.ReportRequest,
+    "report_pending.json": m.Reply[m.ReportData],
+    "report.json": m.Reply[m.ReportData],
+    "reports.json": m.Reply[m.ReportsData],
 }
 
 
@@ -155,10 +166,14 @@ def build(ephemeris: Path) -> dict[str, str]:
         out["examples/error_location_not_set.json"] = text(reply)
         reply = client.get(f"{PREFIX}/sun").json()
         out["examples/error_no_sun_data.json"] = text(reply)
+        question = {"question": "Were there any strong solar flares today?"}
+        reply = client.post(f"{PREFIX}/jarvis/ask", json=question).json()
+        out["examples/error_jarvis_off.json"] = text(reply)
+        out["examples/jarvis_ask_request.json"] = text(question)
         nowhere.close()
 
         engine = Engine(
-            Config.model_validate({**base, "location": GREENWICH}),
+            Config.model_validate({**base, "location": GREENWICH, "jarvis": {"enabled": True}}),
             FakeInternet().client,
         )
         engine.ephemeris.path = ephemeris
@@ -204,6 +219,29 @@ def build(ephemeris: Path) -> dict[str, str]:
                 alert = notice.alert
             reply = client.get(f"{PREFIX}/events/{event_id(GCN, alert)}").json()
             out[f"examples/{file}"] = text(reply)
+        # What the model says is written here. Everything else in these replies is the engine's.
+        fact, seen = "An M2.1 solar flare peaked at 20:41 UTC.", {"number": 1, "supported": True}
+        engine.jarvis.model = FakeModel(
+            lookup("events", types=["solar_flare"], days=1),
+            say((fact, ["E2"])),
+            {"results": [seen]},
+            say(cannot="outside"),
+        )
+        reply = client.post(f"{PREFIX}/jarvis/ask", json=question).json()
+        out["examples/jarvis_ask.json"] = text(reply)
+        other = {"question": "What will the weather be next month?"}
+        reply = client.post(f"{PREFIX}/jarvis/ask", json=other).json()
+        out["examples/jarvis_ask_no_answer.json"] = text(reply)
+        wanted = {"title": "This week", "since": "2026-12-14T00:00:00Z",
+                  "until": "2026-12-21T22:00:00Z", "explain": False}  # fmt: skip
+        out["examples/report_request.json"] = text(wanted)
+        with patch("engine.reports.secrets.token_hex", return_value="0123456789abcdef"):
+            reply = client.post(f"{PREFIX}/reports", json=wanted).json()
+        out["examples/report_pending.json"] = text(reply)
+        engine.reports.make(reply["data"]["id"])
+        ready = f"{PREFIX}/reports/{reply['data']['id']}"
+        out["examples/report.json"] = text(client.get(ready).json())
+        out["examples/reports.json"] = text(client.get(f"{PREFIX}/reports").json())
         out["examples/stream.txt"] = asyncio.run(stream_example(engine))
         with patch("engine.clock.now", return_value=MOMENT + timedelta(hours=8)):
             out["examples/sun_stale.json"] = text(client.get(f"{PREFIX}/sun").json())

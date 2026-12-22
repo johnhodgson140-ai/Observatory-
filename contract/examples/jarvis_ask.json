@@ -1,0 +1,34 @@
+{
+  "data": {
+    "question": "Were there any strong solar flares today?",
+    "answer": "An M2.1 solar flare peaked at 20:41 UTC.",
+    "answered": true,
+    "statements": [
+      {
+        "text": "An M2.1 solar flare peaked at 20:41 UTC.",
+        "citations": [
+          0
+        ]
+      }
+    ],
+    "citations": [
+      {
+        "title": "M2.1 solar flare",
+        "event_id": "evt_MOXEUF7SL5OZAZATOS4SNGAF",
+        "url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+        "source": "NOAA SWPC",
+        "status": "confirmed"
+      }
+    ],
+    "left_out": 0,
+    "report_id": null,
+    "model": "gpt-6.2-sol"
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Engine data, told by AI",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

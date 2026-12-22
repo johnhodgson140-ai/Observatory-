@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "report_not_found",
+    "message": "There is no report 'rep_none'.",
+    "suggestions": []
+  }
+}

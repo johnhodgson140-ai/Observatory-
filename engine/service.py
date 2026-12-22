@@ -46,11 +46,14 @@ from engine.events import space_weather as weather
 from engine.events.log import EventLog, event_id
 from engine.images.facts import TERMS, known_telescope
 from engine.images.photos import PhotoFolder
+from engine.jarvis.codex import Codex
+from engine.jarvis.jarvis import Jarvis
 from engine.keys import Keys
+from engine.reports import Reports
 from engine.store.db import Database
 
 log = logging.getLogger(__name__)
-STAGE = 6
+STAGE = 7
 # Older than this is reported as stale. NASA's pictures normally change several times an hour,
 # X-ray values every minute, and Kp values soon after each 3-hour period ends.
 IMAGE_STALE = timedelta(hours=2)
@@ -162,6 +165,13 @@ class Engine:
             self.mast,
             self.eso,
         ]
+        ask = config.jarvis
+        self.codex = Codex(folder / "jarvis", ask.program, ask.model, ask.effort)
+        self.jarvis = Jarvis(
+            self, self.codex, ask.model, enabled=ask.enabled, second_check=ask.second_check,
+            seconds=ask.max_seconds,
+        )  # fmt: skip
+        self.reports = Reports(self)
         self._radio_events = threading.Lock()  # two sources feed the same bursts
         self._storms = threading.Lock()  # two sources feed the same storms
         self._prepared = threading.Event()
@@ -186,6 +196,7 @@ class Engine:
             threading.Thread(target=self.gcn.run, args=(self._stop,), name="gcn", daemon=True)
         )
         self.searches.start()
+        self.reports.start()
         self._threads = jobs
         for job in jobs:
             job.start()
@@ -238,6 +249,9 @@ class Engine:
 
     def close(self) -> None:
         self._stop.set()
+        self.jarvis.stop.set()
+        self.codex.close()
+        self.reports.close()
         for source in (self.radio, self.photos, self.mast, self.eso):
             source.stop.set()
         self._prepared.set()

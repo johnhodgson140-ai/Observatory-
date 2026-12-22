@@ -104,6 +104,32 @@ class FakeTap:
         return SimpleNamespace(to_table=lambda: rows)
 
 
+class FakeModel:
+    """Plays the model: gives these replies in turn, or calls them if they are functions."""
+
+    def __init__(self, *replies: Any) -> None:
+        self.replies = list(replies)
+        self.asked: list[str] = []
+
+    def ask(self, rules: str, question: str, shape: dict[str, Any], seconds: float) -> Any:
+        self.asked.append(question)
+        reply = self.replies.pop(0)
+        return reply(rules, question, shape, seconds) if callable(reply) else reply
+
+
+def lookup(tool: str, **options: Any) -> dict[str, Any]:
+    blank = {"object": None, "types": None, "since": None, "until": None, "days": None}
+    return {"lookups": [{"tool": tool, **blank, **options}], "sentences": [], "cannot": None}
+
+
+def say(*sentences: tuple[str, list[str]], cannot: str | None = None) -> dict[str, Any]:
+    return {
+        "lookups": [],
+        "sentences": [{"text": t, "evidence": e} for t, e in sentences],
+        "cannot": cannot,
+    }
+
+
 def use_fake_detector(engine: Any, fault: str = "none") -> None:
     """Swap FlareSense for tests/fake_detector.py, whether or not the real one is installed."""
     detector = engine.detector

@@ -184,10 +184,20 @@ class SunImageCollector(Collector):
 
     def newest(self, wavelength: str) -> Image | None:
         row = self._newest_row(wavelength)
-        if row is None:
-            return None
+        return self._image(row) if row else None
+
+    def newest_between(self, wavelength: str, since: datetime, until: datetime) -> Image | None:
+        """The last one fetched in a time range, if it is still kept."""
+        row = self.db.one(
+            "SELECT * FROM sun_images WHERE wavelength = ? AND fetched_at >= ? AND fetched_at < ? "
+            "ORDER BY fetched_at DESC LIMIT 1",
+            wavelength, clock.iso(since), clock.iso(until),
+        )  # fmt: skip
+        return self._image(row) if row and (self.folder / row["file"]).exists() else None
+
+    def _image(self, row: Any) -> Image:
         return Image(
-            wavelength=wavelength,
+            wavelength=row["wavelength"],
             path=self.folder / row["file"],
             sha256=row["sha256"],
             published_at=http_time(row["last_modified"]),

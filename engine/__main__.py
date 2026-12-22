@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from engine import __version__
 from engine.api.app import create_app
 from engine.config import Config, load_config
+from engine.errors import ApiError
 from engine.keys import load_keys
 from engine.service import Engine
 
@@ -35,6 +36,9 @@ def main() -> None:
     parser.add_argument(
         "--unblock", metavar="SOURCE", help="allow a source to be tried again after a 403"
     )
+    parser.add_argument(
+        "--jarvis-login", action="store_true", help="sign Jarvis in to your ChatGPT account"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     # httpx logs whole addresses, which could hold keys in later stages.
@@ -49,6 +53,14 @@ def main() -> None:
         engine.close()
         print(f"{args.unblock} will be tried again.")
         return
+    if args.jarvis_login:
+        try:
+            done = engine.codex.login()
+        except ApiError as exc:
+            sys.exit(exc.message)
+        finally:
+            engine.close()
+        sys.exit(None if done else "Signing in did not work. Try again.")
     logging.info("Observatory engine %s on %s", __version__, platform.system())
     if not config.location.is_set:
         logging.warning("No location yet. Fill in latitude and longitude in config.toml.")

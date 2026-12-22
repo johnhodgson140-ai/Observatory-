@@ -75,6 +75,20 @@ enabled = true
 # in single quotes, such as 'C:\Users\Me\Pictures\Space'
 folder = "my_photos"
 
+[jarvis]
+# Jarvis answers questions using your ChatGPT account. README.md has the steps. When this is true, your
+# questions and the engine data needed to answer them are sent to OpenAI. Your exact location and the
+# names of your files are not, but rising and setting times could show roughly where you are.
+enabled = false
+# OpenAI's Codex program. If it is not found, write its full path in single quotes.
+program = "codex"
+model = "gpt-6.2-sol"
+# low, medium or high. Higher is slower and uses more of your plan.
+effort = "medium"
+# Ask the model a second time whether the evidence supports each sentence.
+second_check = true
+max_seconds = 180
+
 [radio]
 # Station and receiver number. Names are in https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/
 # These two cover opposite halves of the day. 6 at most.

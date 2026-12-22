@@ -1,0 +1,23 @@
+{
+  "data": {
+    "reports": [
+      {
+        "id": "rep_0123456789abcdef",
+        "title": "This week",
+        "status": "ready",
+        "created_at": "2026-12-21T22:05:00Z",
+        "since": "2026-12-14T00:00:00Z",
+        "until": "2026-12-21T22:00:00Z",
+        "pdf_url": "/api/v1/reports/rep_0123456789abcdef.pdf",
+        "message": null
+      }
+    ]
+  },
+  "meta": {
+    "generated_at": "2026-12-21T22:05:00Z",
+    "source": "Observatory event log",
+    "source_url": null,
+    "source_time": null,
+    "stale": false
+  }
+}

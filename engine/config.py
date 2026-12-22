@@ -134,6 +134,15 @@ class Photos(Section):
     folder: Path = Path("my_photos")
 
 
+class JarvisSettings(Section):
+    enabled: bool = False  # it sends questions and answers to OpenAI, so it has to be asked for
+    program: str = Field("codex", min_length=1, max_length=300)
+    model: str = Field("gpt-6.2-sol", pattern=r"^[a-z0-9.-]{1,60}$")
+    effort: Literal["low", "medium", "high"] = "medium"
+    second_check: bool = True
+    max_seconds: int = Field(180, ge=20, le=600)
+
+
 class Scoring(Section):
     strength: float = Field(0.5, ge=0)
     rarity: float = Field(0.3, ge=0)
@@ -186,6 +195,7 @@ class Config(Section):
     satellites: SatelliteSettings = SatelliteSettings()  # type: ignore[call-arg]
     radio: RadioSettings = RadioSettings()
     photos: Photos = Photos()
+    jarvis: JarvisSettings = JarvisSettings()  # type: ignore[call-arg]
     scoring: Scoring = Scoring()  # type: ignore[call-arg]
     storage: Storage = Storage()  # type: ignore[call-arg]
 

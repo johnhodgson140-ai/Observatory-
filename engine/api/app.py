@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, FastAPI, Header, Path, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
@@ -34,6 +34,12 @@ Name = Annotated[str, Path(min_length=1, max_length=64)]
 def error(status: int, code: str, message: str, suggestions: list[str] | None = None) -> Any:
     body = {"code": code, "message": message, "suggestions": suggestions or []}
     return JSONResponse({"error": body}, status_code=status)
+
+
+def only_json(content_type: Annotated[str, Header(include_in_schema=False)] = "") -> None:
+    """Other web pages can send plain forms without asking first, but not JSON."""
+    if content_type.split(";")[0].strip().lower() != "application/json":
+        raise ApiError(400, "bad_request", "Send JSON, with Content-Type: application/json.")
 
 
 def stage_one(engine: Engine) -> APIRouter:
@@ -316,53 +322,57 @@ def stage_six(engine: Engine) -> APIRouter:
         data = engine.my_photos(untagged)
         return m.Reply(data=data, meta=meta("My photos", engine.photos.is_late()))
 
-    @r.post("/archive/photos/{id}/tag")
+    @r.post("/archive/photos/{id}/tag", dependencies=[Depends(only_json)])
     def tag(
         id: Annotated[str, Path(max_length=64)],
         body: m.PhotoTag,
-        content_type: Annotated[str, Header(include_in_schema=False)] = "",
     ) -> m.Reply[m.Photo]:
         """Say what a photo shows. The file itself is not touched."""
-        # Other web pages can send plain forms without asking first, but not JSON.
-        if content_type.split(";")[0].strip().lower() != "application/json":
-            raise ApiError(400, "bad_request", "Send JSON, with Content-Type: application/json.")
         return m.Reply(data=engine.tag_photo(id, body), meta=meta("My photos", False))
 
     return r
 
 
-def planned() -> APIRouter:
-    """Later stages. The shapes are drafts, and every call says so."""
-    r = APIRouter(responses=ERRORS)
+def stage_seven(engine: Engine) -> APIRouter:
+    r = APIRouter(responses=ERRORS, tags=["Stage 7: Jarvis and reports"])
 
-    def add(stage: int, method: str, path: str, model: Any, handler: Any, text: str) -> None:
-        extra: dict[str, Any] = {"x-stage": stage, "x-draft": True}
-        kwargs: dict[str, Any] = {}
-        if isinstance(model, str):
-            kwargs = {"response_class": Response, "response_model": None}
-            extra["responses"] = {"200": {"description": text, "content": {model: {}}}}
-        else:
-            kwargs = {"response_model": m.Reply[model]}
-        r.add_api_route(
-            path, handler, methods=[method], tags=[f"Stage {stage} (draft)"],
-            summary=text, openapi_extra=extra, **kwargs,
+    def meta(source: str) -> m.Meta:
+        return m.Meta(
+            generated_at=clock.now(), source=source, source_url=None, source_time=None,
+            stale=engine.events_stale(),
         )  # fmt: skip
 
-    def later(stage: int) -> ApiError:
-        return ApiError(404, "not_available_yet", f"This arrives in stage {stage}.")
+    @r.post("/jarvis/ask", dependencies=[Depends(only_json)])
+    def ask(body: m.AskRequest) -> m.Reply[m.AskData]:
+        """An answer built only from engine data. Takes from about 10 seconds to a few minutes."""
+        return m.Reply(data=engine.jarvis.ask(body.question), meta=meta("Engine data, told by AI"))
 
-    def ask(body: m.AskRequest) -> None:
-        raise later(7)
+    @r.post("/reports", dependencies=[Depends(only_json)])
+    def make_report(body: m.ReportRequest) -> m.Reply[m.ReportData]:
+        """Starts making a PDF. Ask for it by its ID until `status` is `ready`."""
+        data = engine.reports.create(body.title, body.since, body.until, explain=body.explain)
+        return m.Reply(data=data, meta=meta("Observatory event log"))
 
-    def make_report(body: m.ReportRequest) -> None:
-        raise later(7)
+    @r.get("/reports")
+    def reports() -> m.Reply[m.ReportsData]:
+        """The newest 200, newest first."""
+        data = m.ReportsData(reports=engine.reports.all())
+        return m.Reply(data=data, meta=meta("Observatory event log"))
 
-    def report(id: str) -> None:
-        raise later(7)
+    @r.get(
+        "/reports/{id}.pdf",
+        response_class=FileResponse,
+        responses={200: {"description": "The report", "content": {"application/pdf": {}}}},
+    )
+    def report_file(id: Annotated[str, Path(max_length=64)]) -> Response:
+        """The PDF itself."""
+        return FileResponse(engine.reports.file(id), media_type="application/pdf")
 
-    add(7, "POST", "/jarvis/ask", m.AskData, ask, "An answer built only from engine data")
-    add(7, "POST", "/reports", m.ReportData, make_report, "Create a PDF report")
-    add(7, "GET", "/reports/{id}", m.ReportData, report, "Fetch a report")
+    @r.get("/reports/{id}")
+    def report(id: Annotated[str, Path(max_length=64)]) -> m.Reply[m.ReportData]:
+        """One report, and whether it is ready."""
+        return m.Reply(data=engine.reports.get(id), meta=meta("Observatory event log"))
+
     return r
 
 
@@ -417,7 +427,7 @@ def create_app(engine: Engine) -> FastAPI:
     app.include_router(stage_four(engine), prefix=PREFIX)
     app.include_router(stage_five(engine), prefix=PREFIX)
     app.include_router(stage_six(engine), prefix=PREFIX)
-    app.include_router(planned(), prefix=PREFIX)
+    app.include_router(stage_seven(engine), prefix=PREFIX)
     _tidy_schema(app)
     return app
 
