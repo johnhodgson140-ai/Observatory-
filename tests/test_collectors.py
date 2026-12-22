@@ -10,9 +10,11 @@ import pytest
 from engine import clock
 from engine.collectors.base import FIRST_WAIT, Collector, SourceError, download, retry_after
 from engine.collectors.ephemeris import EphemerisCollector
+from engine.collectors.noaa import KpCollector
 from engine.collectors.simbad import SimbadCollector
 from engine.store.db import Database
 from tests.conftest import FIXTURES
+from tests.fakes import FakeInternet
 
 REPLY = (FIXTURES / "simbad" / "made_up_reply.json").read_text("utf-8")
 EMPTY = '{"metadata": [{"name": "main_id"}], "data": []}'
@@ -177,3 +179,15 @@ def test_database_reopens_without_repeating_migrations(tmp_path: Path) -> None:
     second = Database(tmp_path / "a.sqlite3")
     assert second.version == version == 6 and mode and mode[0] == "wal"
     second.close()
+
+
+def test_stopping_is_not_a_failure(tmp_path: Path) -> None:
+    """It used to leave a source in trouble the next time the engine started."""
+    client = FakeInternet().client
+    db = Database(tmp_path / "x.sqlite3")
+    source = KpCollector(db, client)
+    client.close()
+    with pytest.raises(SourceError, match="stopping"):
+        source.collect()
+    assert source.health().status == "waiting"
+    db.close()

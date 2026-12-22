@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
-from pydantic import AwareDatetime
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -127,8 +126,8 @@ def stage_two(engine: Engine) -> APIRouter:
 
     @r.get("/events")
     def events(
-        since: AwareDatetime | None = None,
-        until: AwareDatetime | None = None,
+        since: m.When | None = None,
+        until: m.When | None = None,
         type: Annotated[
             str | None, Query(max_length=200, description="One or more, with commas")
         ] = None,
@@ -261,7 +260,7 @@ def stage_five(engine: Engine) -> APIRouter:
         station: Annotated[
             str | None, Query(max_length=50, description="Such as GLASGOW or GLASGOW_01")
         ] = None,
-        since: AwareDatetime | None = None,
+        since: m.When | None = None,
         limit: Annotated[int, Query(ge=1, le=500)] = 100,
     ) -> m.Reply[m.SpectrogramsData]:
         """Spectra held, newest first. The last 24 hours unless `since` is given."""

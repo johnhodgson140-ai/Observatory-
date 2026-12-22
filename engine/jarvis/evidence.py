@@ -7,20 +7,24 @@ Left out on purpose, because it goes to OpenAI: your exact location and the name
 """
 
 import json
+import logging
+import math
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from engine import clock
 from engine.api import models as m
 from engine.astro.catalogue import normalise
 from engine.errors import ApiError
 
+log = logging.getLogger(__name__)
 EVENT_TYPES = [
     "solar_flare", "geomagnetic_storm", "aurora_chance", "solar_radio_burst", "fireball",
     "asteroid_approach", "cosmic_alert",
@@ -70,9 +74,9 @@ class Look(BaseModel):
     tool: str
     object: str | None = Field(None, max_length=100)
     types: list[str] | None = Field(None, max_length=10)
-    since: AwareDatetime | None = None
-    until: AwareDatetime | None = None
-    days: int | None = None
+    since: m.When | None = None
+    until: m.When | None = None
+    days: int | None = Field(None, ge=0, le=366)
 
 
 @dataclass
@@ -85,6 +89,7 @@ class Desk:
     report: m.ReportData | None = None
     looked: bool = False  # a lookup has worked
     stop: threading.Event = field(default_factory=threading.Event)
+    until: float = math.inf  # on the time.monotonic clock
 
     def look(self, asked: Any) -> list[Evidence]:
         """Do one lookup. A problem is evidence too, so that Jarvis can say what went wrong."""
@@ -99,6 +104,9 @@ class Desk:
                 self.looked = True
             except ApiError as exc:
                 pieces = [self._problem(exc.message)]
+            except Exception:
+                log.exception("Jarvis: looking up %s went wrong", look.tool)
+                pieces = [self._problem("Looking that up went wrong.")]
         self.keep(pieces)
         return pieces
 
@@ -434,7 +442,8 @@ def pictures(desk: Desk, look: Look) -> list[Evidence]:
     name = desk.name(look)
     data: m.ArchiveData = desk.engine.archive_images(name)
     for _ in range(20):  # a first search takes up to a minute
-        if not any(s.status == "searching" for s in data.searches) or desk.stop.wait(2):
+        waiting = any(s.status == "searching" for s in data.searches)
+        if not waiting or time.monotonic() > desk.until or desk.stop.wait(2):
             break
         data = desk.engine.archive_images(name)
     summary = {

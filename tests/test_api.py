@@ -146,6 +146,8 @@ def test_errors(client: TestClient) -> None:
     assert typo["code"] == "object_not_found" and typo["suggestions"] == ["Jupiter"]
     assert get(client, "/objects/HD 1", 503)["error"]["code"] == "lookup_unavailable"
     assert get(client, "/objects/search", 400)["error"]["code"] == "bad_request"
+    for far in ("0001-01-01T00:00:00%2B14:00", "9999-12-31T23:59:59-14:00"):
+        assert get(client, f"/events?since={far}", 400)["error"]["code"] == "bad_request"
     assert get(client, "/nowhere", 404)["error"]["code"] == "not_found"
     assert get(client, "/reports/any", 404)["error"]["code"] == "report_not_found"
     assert get(client, "/health")["data"]["status"] == "degraded"

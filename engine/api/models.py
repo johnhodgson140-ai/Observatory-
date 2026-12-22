@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Annotated, Any, Generic, Literal, TypeVar
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PlainSerializer
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, PlainSerializer
 
 T = TypeVar("T")
 
@@ -13,6 +13,15 @@ def _utc(value: datetime) -> str:
 
 
 Time = Annotated[AwareDatetime, PlainSerializer(_utc, return_type=str, when_used="json")]
+
+
+def _sensible(value: datetime) -> datetime:
+    if not 1900 <= value.year <= 2200:
+        raise ValueError("the year must be between 1900 and 2200")
+    return value
+
+
+When = Annotated[AwareDatetime, AfterValidator(_sensible)]  # a time somebody asks for
 Fraction = Annotated[float, Field(ge=0, le=1)]
 Ra = Annotated[float, Field(ge=0, lt=360, description="Right ascension, ICRS, degrees")]
 Dec = Annotated[float, Field(ge=-90, le=90, description="Declination, ICRS, degrees")]
@@ -509,8 +518,8 @@ class AskData(Model):
 
 class ReportRequest(Model):
     title: str | None = Field(None, max_length=200)
-    since: Time
-    until: Time
+    since: When
+    until: When
     explain: bool = Field(False, description="Add a part written by the AI. Needs Jarvis")
 
 

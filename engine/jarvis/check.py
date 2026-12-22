@@ -17,6 +17,7 @@ WORDS = "two three four five six seven eight nine ten eleven twelve"
 NUMBER_WORDS = {word: n for n, word in enumerate(WORDS.split(), start=2)}
 MONTHS = list(calendar.month_name)[1:]
 MONTH = "|".join(MONTHS)
+ZONED = re.compile(r"\b(\d{1,2}:\d{2})(?::\d{2})? ([A-Z]{3,4})\b")
 TIME = re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")
 DATE = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)? ({MONTH})\b|\b({MONTH}) (\d{{1,2}})\b")
 ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?")
@@ -117,6 +118,11 @@ def _times(text: str, known: str) -> str:
     for time in TIME.findall(text):
         if time[:5].zfill(5) not in have:
             return f"its evidence does not have the time {time}"
+    # In summer the evidence has both UTC and UK time, which must not be swapped.
+    for time, zone in ZONED.findall(text):
+        zones = {z for t, z in ZONED.findall(known) if t.zfill(5) == time.zfill(5)}
+        if zones and zone not in zones:
+            return f"its evidence does not have {time} {zone}"
     for day, month in _dates(text) - _dates(known):
         return f"its evidence does not have the date {day} {MONTHS[month - 1]}"
     for _, year in YEAR.findall(text):

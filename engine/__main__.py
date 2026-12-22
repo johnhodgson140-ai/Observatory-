@@ -3,6 +3,7 @@
 import argparse
 import logging
 import platform
+import socket
 import sys
 import tomllib
 
@@ -30,6 +31,12 @@ def read_config() -> Config:
         sys.exit(1)
 
 
+def is_running(port: int) -> bool:
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="observatory-engine")
     parser.add_argument("--version", action="version", version=__version__)
@@ -44,6 +51,10 @@ def main() -> None:
     # httpx logs whole addresses, which could hold keys in later stages.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     config = read_config()
+    if not args.unblock and is_running(config.api.port):
+        what = "Stop it first" if args.jarvis_login else "Is the engine already running? If not"
+        rest = ", then sign in." if args.jarvis_login else ", change `port` in config.toml."
+        sys.exit(f"Something is already using port {config.api.port}. {what}{rest}")
     engine = Engine(config, keys=load_keys())
     if args.unblock:
         source = next((c for c in engine.collectors if c.name == args.unblock), None)

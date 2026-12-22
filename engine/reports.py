@@ -49,8 +49,10 @@ class Reports:
         self.folder: Path = engine.config.storage.data_dir / "reports"
         self._waiting: queue.Queue[str | None] = queue.Queue()
         self._thread: threading.Thread | None = None
-        # Work that was cut off by a restart is never going to finish.
-        with engine.db.transaction() as db:
+
+    def _tidy(self) -> None:
+        """Work that was cut off by a restart is never going to finish."""
+        with self.engine.db.transaction() as db:
             db.execute(
                 "UPDATE reports SET status = 'failed', message = 'The engine stopped before it was "
                 "finished. Ask for it again.' WHERE status = 'pending'"
@@ -108,6 +110,7 @@ class Reports:
     # ---- in the background
 
     def start(self) -> None:
+        self._tidy()
         self._thread = threading.Thread(target=self._work, name="reports", daemon=True)
         self._thread.start()
 

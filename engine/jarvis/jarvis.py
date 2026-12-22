@@ -166,8 +166,9 @@ class Jarvis:
         return reply if isinstance(reply, dict) else {}
 
     def _ask(self, question: str) -> m.AskData:
-        desk = Desk(self.engine, question, stop=self.stop)
         until = time.monotonic() + self.seconds
+        # Half the time at most for waiting on archives, so that there is time to answer.
+        desk = Desk(self.engine, question, stop=self.stop, until=until - self.seconds / 2)
         for turn in range(ROUNDS + 1):
             reply = self._put(desk, until, may_look=turn < ROUNDS)
             wanted = entries(reply, "lookups")

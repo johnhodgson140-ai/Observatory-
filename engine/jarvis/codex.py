@@ -50,7 +50,8 @@ class Codex:
         self.home = self.folder / "codex"
         # "chatgpt" makes sure that a paid API key is never used.
         self.provider = 'forced_login_method = "chatgpt"'
-        self._ready: str | None = None  # the rules it was set up with
+        self._ready: tuple[str, str] | None = None  # the rules and version it was checked with
+        self._checked = ""  # the settings that passed the check
         self._running: subprocess.Popen[str] | None = None
         self._lock = threading.Lock()
         self.stop = threading.Event()
@@ -64,6 +65,7 @@ class Codex:
         return path
 
     def _run(self, home: Path, *words: str, text: str = "", seconds: float = 30) -> tuple[int, str]:
+        home.mkdir(parents=True, exist_ok=True)
         env = {k: v for k, v in os.environ.items() if k.upper() in PASSED_ON}
         env |= {"CODEX_HOME": str(home), "NO_PROXY": "127.0.0.1," + env.get("NO_PROXY", "")}
         options: dict[str, Any] = {}
@@ -152,10 +154,11 @@ class Codex:
         return "\n".join(lines) + "\n"
 
     def prepare(self, rules: str) -> None:
-        """Write the settings, and check what they do. Once for each start of the engine."""
-        if self._ready == rules:
+        """Write the settings, and check what they do. Again if Codex has been updated since."""
+        version = self._run(self.folder / "check", "--version")[1].strip()
+        if self._ready == (rules, version):
+            self._write()
             return
-        self._path()
         self.home.mkdir(parents=True, exist_ok=True)
         settings = self._settings(rules)
         offered = self._offered(settings)
@@ -165,10 +168,14 @@ class Codex:
                 "This version of Codex gives its model tools that the engine could not switch off, "
                 "so Jarvis has not started. The engine's log names them."
             )
-        (self.home / "config.toml").write_text(
-            settings.replace("{provider}", self.provider), "utf-8"
-        )
-        self._ready = rules
+        self._checked = settings
+        self._write()
+        self._ready = (rules, version)
+
+    def _write(self) -> None:
+        """Before every question, so that nothing else can have changed the settings meanwhile."""
+        text = self._checked.replace("{provider}", self.provider)
+        (self.home / "config.toml").write_text(text, "utf-8")
 
     def _offered(self, settings: str) -> set[str]:
         """The names of all the tools that Codex gives the model with these settings."""
@@ -193,6 +200,7 @@ class Codex:
     def login(self) -> bool:
         """For the owner, in a window. Codex opens OpenAI's own sign-in page in the browser."""
         self.home.mkdir(parents=True, exist_ok=True)
+        # The strict settings are put back before the first question.
         (self.home / "config.toml").write_text(
             'cli_auth_credentials_store = "file"\nforced_login_method = "chatgpt"\n', "utf-8"
         )

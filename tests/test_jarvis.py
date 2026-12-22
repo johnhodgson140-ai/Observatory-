@@ -129,6 +129,13 @@ def test_unsupported_sentences(text: str, why: str) -> None:
     assert why in reason_to_drop(text, [FLARE], lambda name: name == "Jupiter")
 
 
+def test_summer_time_is_not_utc() -> None:
+    summer = Evidence("Flare", {"peak": "Tuesday 21 July 2026, 20:41 UTC (Tuesday 21 July, "
+                                "21:41 BST your time)"}, "NOAA")  # fmt: skip
+    assert reason_to_drop("The flare peaked at 20:41 UTC, 21:41 BST your time.", [summer]) == ""
+    assert "21:41 UTC" in reason_to_drop("The flare peaked at 21:41 UTC.", [summer])
+
+
 def test_every_sentence_needs_evidence() -> None:
     assert "no evidence" in reason_to_drop("The Sun is a star.", [])
     assert "too much" in reason_to_drop("There was a flare.", [FLARE] * 7)
@@ -294,6 +301,16 @@ def test_bad_lookups_become_a_plain_problem(engine: Engine) -> None:
         assert found.title == "Problem", asked
 
 
+def test_a_broken_lookup_does_not_end_the_question(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(engine, "tonight", lambda: 1 / 0)
+    desk = Desk(engine, "")
+    assert desk.look({"tool": "tonight"})[0].title == "Problem"
+    for odd in ({"days": 10**12}, {"days": -1}, {"until": "9999-12-31T23:59:59-14:00"}):
+        assert desk.look({"tool": "events", **odd})[0].title == "Problem"
+
+
 def test_the_model_cannot_send_a_name_of_its_own(
     engine: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -377,7 +394,9 @@ def test_finds_every_tool() -> None:
 FAKE_CODEX = """#!{python}
 import json, os, sys, urllib.request, pathlib
 home = pathlib.Path(os.environ["CODEX_HOME"])
-if sys.argv[1] == "features":
+if sys.argv[1] == "--version":
+    print("codex", "{tool}")
+elif sys.argv[1] == "features":
     print("shell_tool stable true\\nold removed true\\nother stable false")
 elif sys.argv[1] == "debug":
     print(json.dumps({{"models": [{{"slug": "gpt-6.2-sol", "shell_type": "unified_exec"}}]}}))
@@ -411,6 +430,22 @@ def test_will_not_start_if_codex_offers_tools(tmp_path: Path) -> None:
         fake_codex(tmp_path, "shell").ask(RULES, "Hello", ANSWER, 20)
     assert caught.value.code == "jarvis_off"
     assert not (tmp_path / "jarvis" / "codex" / "config.toml").exists()
+
+
+@unix
+def test_settings_are_put_back_and_updates_are_checked(tmp_path: Path) -> None:
+    """Signing in, or an update, while the engine runs must not bring the tools back."""
+    good = fake_codex(tmp_path, "request_user_input")
+    good.ask(RULES, "Hello", ANSWER, 20)
+    strict = (good.home / "config.toml").read_text()
+    good.login()
+    assert (good.home / "config.toml").read_text() != strict
+    good.ask(RULES, "Hello", ANSWER, 20)
+    assert (good.home / "config.toml").read_text() == strict
+    fake_codex(tmp_path, "shell")  # takes the place of the first
+    with pytest.raises(ApiError) as caught:
+        good.ask(RULES, "Hello", ANSWER, 20)
+    assert caught.value.code == "jarvis_off"
 
 
 @unix

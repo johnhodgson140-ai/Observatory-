@@ -176,9 +176,11 @@ class Collector(ABC):
                 result = self.parse(self.fetch(request))
                 self.store(result)
             except SourceError as exc:
+                self._check_open()
                 self._failed(exc)
                 raise
             except Exception as exc:
+                self._check_open()
                 # An unexpected reply must not take anything else down with it.
                 log.exception("%s: unexpected failure", self.name)
                 error = SourceError(f"unexpected reply ({type(exc).__name__})")
@@ -186,6 +188,11 @@ class Collector(ABC):
                 raise error from exc
             self._succeeded()
             return result
+
+    def _check_open(self) -> None:
+        """A download cut off by stopping the engine is not the source's fault."""
+        if self.client.is_closed:
+            raise SourceError("the engine is stopping") from None
 
     def _row(self) -> Any:
         return self.db.one("SELECT * FROM source_status WHERE name = ?", self.name)

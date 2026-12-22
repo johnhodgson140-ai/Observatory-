@@ -108,6 +108,9 @@ def test_failure_and_restart(engine: Engine, monkeypatch: pytest.MonkeyPatch) ->
         engine.reports.file(waiting.id)
     cut_off = engine.reports.create(None, since, NOW, explain=False)
     again = type(engine.reports)(engine)
+    assert again.get(cut_off.id).status == "pending", "other commands leave it alone"
+    again.start()
+    again.close()
     assert again.get(cut_off.id).status == "failed" and "stopped" in str(
         again.get(cut_off.id).message
     )
@@ -126,7 +129,8 @@ def test_api(engine: Engine) -> None:
     assert [r["id"] for r in client.get(f"{PREFIX}/reports").json()["data"]["reports"]] == [
         report["id"]
     ]
-    for bad in ({**MONTH, "until": MONTH["since"]}, {**MONTH, "since": "2020-01-01T00:00:00Z"},
+    far = {"since": "0001-01-01T00:00:00+14:00", "until": "0001-01-02T00:00:00+14:00"}
+    for bad in (far, {**MONTH, "until": MONTH["since"]}, {**MONTH, "since": "2020-01-01T00:00:00Z"},
                 {"since": MONTH["since"]}):  # fmt: skip
         assert client.post(f"{PREFIX}/reports", json=bad).status_code == 400
     assert client.post(f"{PREFIX}/reports", content="{}").status_code == 400

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1: final audit
+
+- Jarvis checks its settings before every question, and again if Codex is updated while the engine runs
+- UK summer time is no longer accepted as UTC in an answer
+- One lookup going wrong no longer ends a question
+- Impossible years give `bad_request`, not a server error
+- Starting the engine twice gives a plain message
+- Stopping during a download no longer counts as that source failing
+
 ## 0.7.0: stage 7, Jarvis and reports
 
 - `/jarvis/ask`, through your own ChatGPT account. Off until you turn it on
