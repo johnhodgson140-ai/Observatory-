@@ -76,6 +76,7 @@ class Desk:
     question: str
     found: list[Evidence] = field(default_factory=list)
     report: m.ReportData | None = None
+    looked: bool = False  # a lookup has worked
     stop: threading.Event = field(default_factory=threading.Event)
 
     def look(self, asked: Any) -> list[Evidence]:
@@ -88,6 +89,7 @@ class Desk:
         else:
             try:
                 pieces = tool(self, look)
+                self.looked = True
             except ApiError as exc:
                 pieces = [self._problem(exc.message)]
         self.keep(pieces)
@@ -97,6 +99,10 @@ class Desk:
         for piece in pieces:
             piece.id = f"E{len(self.found) + 1}"
             self.found.append(piece)
+
+    def nothing_looked_up(self) -> None:
+        text = "Nothing has been looked up yet, so it is not known whether there is data."
+        self.keep([self._problem(text)])
 
     @staticmethod
     def _problem(message: str) -> Evidence:
@@ -229,7 +235,7 @@ def sun(desk: Desk, _: Look) -> list[Evidence]:
         ],
         "sources_with_problems": desk.troubles(("noaa_flares", "noaa_xray", "noaa_kp")),
     }  # fmt: skip
-    out.append(Evidence("Solar flares of every size", week, "NOAA SWPC", url))
+    out.append(Evidence("Recent solar flares, strong and weak", week, "NOAA SWPC", url))
     return out
 
 

@@ -63,6 +63,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]
 "scripts/*" = ["S101"]
+"voice/*" = ["S101"]
 
 [tool.mypy]
 strict = true

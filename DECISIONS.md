@@ -119,14 +119,28 @@
   saved.
 - **Tagging needs a JSON request**, so an unrelated web page cannot change tags.
 
-## Decided early for stage 7
+## Stage 7
 
-- **Jarvis will use the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):
-  "Sol 6.2" at medium effort. This replaces Ollama and Qwen in the original plan. To settle in stage 7:
-  - OpenAI's route for this is its Codex program signed in with ChatGPT. Check that the plan offers
-    that model, and OpenAI's current terms and limits for this kind of use.
-  - The plan says the model gets no shell or file access. A user report says Codex cannot switch off
-    all its tools and can still read local files, so it would need to be isolated.
-  - Questions and the engine data used to answer them will go to OpenAI. The exact location should be
-    left out unless the owner agrees.
-  - No paid API key, because the budget is £0. Jarvis must say so clearly when a limit is reached.
+- **Jarvis uses the owner's ChatGPT account, not a local model** (owner's choice, 21 December 2026):
+  GPT-6.2 Sol at medium effort. This replaces Ollama and Qwen in the original plan.
+- **It goes through OpenAI's Codex program with every tool taken away.** Codex is made for writing code.
+  Turning its features off was not enough: with its real settings, Sol was still offered a way to run
+  code. The engine replaces the model's entry in Codex's list of models, which removes it.
+- **The engine checks this at every start.** It points Codex at a stand-in on this PC and reads which tools
+  it offers. If any but a harmless one is left, as after a Codex update, Jarvis does not start.
+- **Any answer in which a tool was used is thrown away.**
+- **Codex gets its own settings folder and a short list of environment variables**, so it sees no engine
+  keys, no OpenAI API key (which would cost money), and none of the owner's own Codex settings.
+- **The model never calls anything itself.** It asks for lookups from a fixed list, and the engine does
+  them: at most 3 rounds of 5. Names it makes up are not sent to SIMBAD or the archives.
+- **The engine writes the answer from single sentences, each with evidence.** Plain rules remove ones whose
+  times, numbers or names are not in the evidence. Then the model is asked about the rest. If it
+  does not clearly say yes, the sentence goes.
+- **"The engine has no data" needs a lookup first**, because it is a claim too.
+- **The owner's exact place is not sent.** Altitudes are rounded to whole degrees.
+- **Jarvis never runs by itself**, because of OpenAI's terms and limits.
+- **The graphics card is not used**, so nothing has to be freed for FlareSense.
+- **Reports are made without AI** unless `explain` is asked for. That part is marked and comes after the facts.
+- **Voice is a program of its own** in `voice/`, with its own packages. It only uses the API. The
+  "Alan" voice was not used, because its recordings are "All rights reserved".
+- **Voice stops listening while it speaks**, so it cannot wake itself. You cannot interrupt it.

@@ -28,9 +28,11 @@ Browsers may only use it from addresses listed under `allowed_origins` in `confi
 | `GET /archive/images/{id}/preview` | A JPEG, at most 1600 pixels a side |
 | `GET /archive/photos?untagged=` | Every photo in my folder, and files that cannot be read. `untagged=true` gives only those with no known object |
 | `POST /archive/photos/{id}/tag` | Say what a photo shows. JSON: `{"object": "M57", "telescope": null}`. `{}` removes the tag. Replies with the photo |
+| `POST /jarvis/ask` | JSON: `{"question": "..."}`, up to 500 characters. **Can take minutes**, so show that it is working. One question at a time |
+| `POST /reports` | JSON: `since`, `until` (with time zones, at most 366 days), and if you like `title` and `explain`. Replies at once with `status` `pending` |
+| `GET /reports`, `GET /reports/{id}` | Ask every few seconds until `status` is `ready` or `failed` |
+| `GET /reports/{id}.pdf` | The PDF, when ready. Use `pdf_url` |
 | `GET /stream` | Live updates, described below |
-
-Everything else in the contract is described as a draft and returns 404 `not_available_yet`.
 
 ## Things worth knowing
 
@@ -114,6 +116,21 @@ Everything else in the contract is described as a draft and returns 404 `not_ava
   means unknown, so ask the user. `object_text` is what the file itself says.
 - `file_url` leads to the full file at the archive, which can be several GB. Never fetch it by itself.
 
+### Jarvis and reports
+
+- **Show `statements`, each with its citations**, or `answer` as one piece. `citations` in a statement are
+  positions in the main `citations` list, from 0. Use `event_id` to open the event, and `url` to link out.
+- **Always show the `status` of a citation.** `candidate` is not confirmed, and `retracted` was withdrawn.
+  It is `null` for things that are not events.
+- **`answered` is `false`** when nothing in the engine supports an answer. `answer` then says so. That is
+  a normal reply, not an error.
+- **`left_out`** counts sentences the engine removed because its data did not support them.
+- **Say that an AI wrote it.** `model` names which one.
+- **Only send a question when the person asks one**, never on a timer. It uses their ChatGPT plan.
+- **`report_id`** is set if they asked for a report. Follow it with `GET /reports/{id}`.
+- **`explain: true`** adds a part written by the AI to a report, kept apart and marked. If Jarvis is off,
+  the report is still made, and `message` says why that part is missing.
+
 ### Events
 
 - **An event keeps its `id` for good.** When NOAA revises something, the same event changes.
@@ -168,14 +185,18 @@ If no heartbeat comes for 60 seconds, treat the connection as lost. See `contrac
 |---|---|---|
 | 400 | `bad_request` | Something in the request is missing or wrong |
 | 404 | `object_not_found` | Check `suggestions` |
-| 404 | `not_available_yet` | Belongs to a later stage |
 | 404 | `group_not_found`, `satellite_not_found` | Not one of the groups in `config.toml`, or not in any of them |
 | 404 | `station_not_found` | Not collected. `suggestions` lists the receivers in `config.toml` |
 | 404 | `photo_not_found` | No such photo, or no picture for it |
+| 404 | `report_not_found` | No such report, or its PDF is not ready |
 | 404 | `event_not_found`, `image_not_found` | No such event or picture |
 | 404 | `not_found` | No such address |
 | 503 | `location_not_set` | `config.toml` has no latitude and longitude |
 | 503 | `not_ready` | The planet file is still downloading |
 | 503 | `lookup_unavailable` | Not built in, and SIMBAD cannot be reached |
 | 503 | `source_unavailable` | Nothing has arrived from that source yet |
+| 503 | `jarvis_off`, `jarvis_not_signed_in` | Needs setting up on the PC. Show the message |
+| 503 | `jarvis_busy` | Still answering another question |
+| 503 | `jarvis_limit` | The ChatGPT plan's limit is used up for now |
+| 503 | `jarvis_failed` | No usable reply. Trying again is fine |
 | 500 | `internal_error` | A fault in the engine. See its log |

@@ -4,9 +4,8 @@ A private astronomy engine for one person. It works out where things are in the 
 rise and set, and what is worth looking at tonight, and answers questions through an API. It has no
 screens of its own. The Atlas app will provide those.
 
-**Built so far:** stage 1, the sky, stage 2, the live Sun, stage 3, satellites,
-stage 4, fireballs, asteroids, cosmic alerts and observing sites, stage 5, solar radio, and stage 6,
-public archives and your own photos. See `CHANGELOG.md`.
+**All seven stages are built:** the sky, the live Sun, satellites, fireballs and cosmic alerts, solar
+radio, public archives and your own photos, and Jarvis with PDF reports. See `CHANGELOG.md`.
 
 ## Set it up
 
@@ -96,6 +95,75 @@ gravitational waves before then. The other kinds can be quiet for days, which is
   `http://127.0.0.1:8787` to see the picture
 - <http://127.0.0.1:8787/api/v1/archive/photos>: your own photos
 
+## Jarvis (optional)
+
+Jarvis answers questions from the engine's data. It uses your own ChatGPT account through Codex,
+OpenAI's free program, so it costs nothing beyond the plan you already have.
+
+**Know this first:**
+
+- Your questions, and the engine data needed to answer them, go to OpenAI. Your latitude, longitude and
+  file names are left out. Times of sunset and heights of objects are sent, and someone could work out
+  roughly where you live from them.
+- OpenAI may train on them unless you turn that off, in ChatGPT under Settings, Data controls.
+- Each question uses 2 to 5 messages of your plan's Codex limit. Jarvis says so when the limit is reached.
+  If you ever bought extra ChatGPT credits, those could be used after that.
+- OpenAI documents this way of using Codex, but recommends its paid API for automation, and its terms
+  forbid "automatically or programmatically extracting data or Output". So Jarvis only runs when you ask
+  something, never by itself. `SOURCES.md` has the links. Whether to use it is your decision.
+
+**Set it up:**
+
+1. Install Node.js from <https://nodejs.org>, then run `npm install -g @openai/codex@0.179.0`. That is
+   the version this was tested with.
+2. In `config.toml`, under `[jarvis]`, set `enabled = true`.
+3. Stop the engine and run `uv run observatory-engine --jarvis-login`. Sign in with ChatGPT in the
+   browser window it opens. The sign-in is kept in `data/jarvis/`. Treat that folder like a password.
+4. Start the engine. Then ask something, in PowerShell:
+
+   ```
+   $body = '{"question": "Were there any strong solar flares this week?"}'
+   Invoke-RestMethod http://127.0.0.1:8787/api/v1/jarvis/ask -Method Post -ContentType application/json -Body $body | ConvertTo-Json -Depth 6
+   ```
+
+   On Linux: `curl -s http://127.0.0.1:8787/api/v1/jarvis/ask --json '{"question": "Any flares this week?"}'`
+
+**Then test it:** `uv run python scripts/check_jarvis.py` asks 20 questions, some of which it cannot
+answer. Read the replies it saves before you rely on Jarvis.
+
+Every sentence must point to engine data. The engine removes ones with times, numbers or names that are
+not in that data, then asks the model to check the rest. This catches most mistakes, not all, so follow
+the links for anything that matters.
+
+## Talk to Jarvis (optional)
+
+Voice is a separate program in the `voice` folder. It needs a microphone and about 800 MB of space. The
+wake phrase, speech recognition and voice run on your processor. Sound is never saved or sent anywhere.
+
+1. Leave the engine running. In a second window, open the folder: `cd voice`
+2. `uv run jarvis_voice.py --download` fetches the models (205 MB), once.
+3. `uv run jarvis_voice.py --list` shows your microphones and speakers.
+   On Ubuntu this may first need `sudo apt install libportaudio2`.
+4. `uv run jarvis_voice.py --microphone ReSpeaker`, or the number from the list. Say "Hey Jarvis", wait
+   for the beep, then ask.
+
+If the ReSpeaker is not in the list: Seeed says the version with a XIAO ESP32S3 board comes with
+different firmware, which a PC does not see until you install the USB one
+([guide](https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/)). If it hears you badly, try
+`--channel 2`. **This has not been tested with a real microphone.**
+
+## Reports
+
+A report is a PDF of what the engine collected between two times, for up to a year. Ask Jarvis for one,
+or without Jarvis, in PowerShell:
+
+```
+$body = '{"since": "2026-12-14T00:00:00Z", "until": "2026-12-21T00:00:00Z"}'
+Invoke-RestMethod http://127.0.0.1:8787/api/v1/reports -Method Post -ContentType application/json -Body $body
+```
+
+Then open <http://127.0.0.1:8787/api/v1/reports> and put its `pdf_url` after `http://127.0.0.1:8787`.
+
 ## Your own photos
 
 1. Ask [MicroObservatory](https://waps.cfa.harvard.edu/microobservatory/) or
@@ -146,6 +214,9 @@ downloaded: `file_url` is a link for you to follow.
 | `nasa_gcn` says it could not be reached | Your network may block port 9092, which GCN needs for outgoing connections |
 | `flaresense` is `off` | The detector is not installed. See above. Everything else still works |
 | An archive search says `failed` | The archive did not answer. The engine waits and tries again when you next ask. Older results still show |
+| `jarvis_off` | Its message says why: turned off, Codex missing, or a Codex version whose tools could not be switched off |
+| `jarvis_not_signed_in` | Stop the engine and run `uv run observatory-engine --jarvis-login` |
+| `jarvis_limit` | Your ChatGPT plan's limit is used up. Everything else still works |
 | `config.toml needs fixing` | The message names the setting |
 
 To start again from nothing, stop the engine and delete the `data` folder.
@@ -155,6 +226,8 @@ To start again from nothing, stop the engine and delete the `data` folder.
 ```
 uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run mypy
+cd voice && uv run --with pytest pytest      # voice
+CODEX_PROGRAM=/path/to/codex uv run pytest tests/test_jarvis.py     # also checks the real Codex
 uv run python scripts/export_contract.py     # after changing any API model, once data/de440s.bsp exists
 ```
 

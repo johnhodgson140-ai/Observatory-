@@ -178,9 +178,19 @@ def test_invented_evidence(engine: Engine) -> None:
 
 @pytest.mark.parametrize("cannot", ["no_data", "outside", "action"])
 def test_says_when_it_cannot(engine: Engine, cannot: str) -> None:
-    answer, model = ask(engine, "Who will win the election?", say(cannot=cannot))
+    answer, model = ask(engine, "Who will win?", *([say(cannot=cannot)] * 2))
     assert not answer.answered and answer.citations == [] and answer.statements == []
-    assert "engine" in answer.answer and len(model.asked) == 1
+    assert ("engine" in answer.answer) and len(model.asked) == (2 if cannot == "no_data" else 1)
+
+
+def test_no_data_needs_a_look_first(engine: Engine) -> None:
+    lazy = say(cannot="no_data")
+    answer, model = ask(engine, "Any flares?", lazy, lazy)
+    assert answer.answer == UNSUPPORTED and "Nothing has been looked up" in model.asked[1]
+    answer, _ = ask(
+        engine, "Any fireballs?", lazy, lookup("events", types=["fireball"], days=1), lazy
+    )
+    assert answer.answer == "The engine has no data about that."
 
 
 def test_part_of_a_question(engine: Engine) -> None:

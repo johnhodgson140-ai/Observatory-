@@ -22,6 +22,12 @@
 | MicroObservatory, Center for Astrophysics, Harvard & Smithsonian | My own photos | **Never contacted.** I fetch them myself | "© Copyright 2026 Smithsonian Institution. All Rights Reserved." Its `robots.txt` asks programs to stay away |
 | telescope.org, The Open University | My own photos | **Never contacted** | Personal, non-commercial use only |
 | Astroquery, Pillow | Asking the archives, making previews | Installed packages | BSD-3-Clause, MIT-CMU |
+| OpenAI, through [Codex](https://github.com/openai/codex) 0.179.0 | Jarvis | Only when you ask something | Your own ChatGPT account. See "Using ChatGPT for Jarvis" below. The program is Apache-2.0 |
+| ReportLab, with the DejaVu fonts | PDF reports | Installed packages | BSD, and the Bitstream Vera licence |
+| [openWakeWord](https://github.com/dscripka/openWakeWord) "hey jarvis" v0.1 | Voice | Fetched once, SHA-256 checked | David Scripka. Code Apache-2.0. **Model CC BY-NC-SA 4.0: not for commercial use** |
+| [faster-whisper base.en](https://huggingface.co/Systran/faster-whisper-base.en) | Voice | As above | OpenAI Whisper, converted by SYSTRAN. MIT |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) and its voice [cori](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/cori/medium) | Voice | As above | Program GPL-3.0. Voice made from the Hi-Fi TTS dataset, **CC BY 4.0**, NVIDIA, read by Cori Samuel for LibriVox |
+| pysilero-vad, sounddevice, CTranslate2, ONNX Runtime | Voice | Installed packages | MIT |
 | PyTorch and torchvision, Matplotlib | Running the model, drawing | Installed packages | BSD-style licences |
 | JPL Horizons' observatory list, from the Minor Planet Center | `engine/astro/data/observatories.json` | Bundled | Credit: NASA/JPL, IAU Minor Planet Center. Rebuilt with `scripts/build_sites.py` |
 
@@ -31,6 +37,22 @@ The link between Kp and how far south aurora can be seen comes from NOAA's
 Used only for testing, with saved replies in `tests/fixtures/`: JPL Horizons (NASA/JPL),
 Stellarium 23.4 (GPL) and NASA's published space station trajectory (NASA Johnson Space Center), LIGO/Virgo/KAGRA alerts from GraceDB, and the example
 alerts in NASA's `gcn-schema`.
+
+## Using ChatGPT for Jarvis
+
+Read on 21 and 22 December 2026:
+
+- Codex can be run by another program with a saved ChatGPT sign-in
+  ([docs](https://learn.chatgpt.com/docs/non-interactive-mode)). The same page calls API keys "the right
+  default for automation". Those cost money, so they are not used here.
+- GPT-6.2 Sol is in Codex on the Plus plan. OpenAI gives 17 to 180 Sol messages per five hours, and weekly
+  limits too ([limits](https://learn.chatgpt.com/docs/pricing)).
+- What you send may be used for training unless you turn that off
+  ([help page](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)).
+- The [terms for the UK and Europe](https://openai.com/policies/eu-terms-of-use/) do not allow
+  "automatically or programmatically extracting data or Output". Asking your own questions, one at a
+  time, seems to be the use that Codex's own documents describe, but OpenAI has not confirmed that
+  for this engine.
 
 ## Changes found in December 2026
 
@@ -57,6 +79,11 @@ alerts in NASA's `gcn-schema`.
   follows its documentation, and is tested with a made-up reply.
 - **GCN's live connection** needs an account. It is tested with the real client and a stand-in server, and
   the alerts are real ones replayed.
+
+- **Jarvis with GPT-6.2 Sol.** That needs your sign-in. The real Codex program was tested with stand-in
+  models. `scripts/check_jarvis.py` is the test to run on your PC.
+- **The ReSpeaker**, or any microphone. Voice was tested with speech made by a computer.
+- **Windows**, for the whole engine.
 
 ## Known problem: SIMBAD, December 2026
 

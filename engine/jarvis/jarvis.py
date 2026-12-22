@@ -169,12 +169,18 @@ class Jarvis:
         for turn in range(ROUNDS + 1):
             reply = self._put(desk, until, may_look=turn < ROUNDS)
             wanted = entries(reply, "lookups")
+            if turn == 0 and not wanted and reply.get("cannot") == "no_data":
+                desk.nothing_looked_up()  # "no data" is a claim too, so it has to look first
+                continue
             if not wanted or turn == ROUNDS:
                 break
             for asked in wanted[:LOOKS]:
                 desk.look(asked)
         claims, left_out = self._check(desk, reply, until)
-        return self._answer(desk, claims, left_out, str(reply.get("cannot")))
+        cannot = str(reply.get("cannot"))
+        if cannot == "no_data" and not desk.looked:
+            cannot = "None"
+        return self._answer(desk, claims, left_out, cannot)
 
     def _is_name(self, word: str) -> bool:
         return self.engine.catalogue.find(word) is not None

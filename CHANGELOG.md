@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0: stage 7, Jarvis and reports
+
+- `/jarvis/ask`, through your own ChatGPT account. Off until you turn it on
+- `/reports`: PDFs with facts, candidates, pictures, sources and an optional AI part
+- `voice/`: a separate program that answers to "Hey Jarvis"
+- `scripts/check_jarvis.py` asks 20 questions and saves the replies for you to read
+- New settings: `[jarvis]`
+
+Contract changes to stage 7, which was a draft until now:
+
+- Answers have `statements`, `left_out`, `report_id` and `model`. Citations have `source` and `status`
+- Reports have `message`, and requests have `explain`
+- New endpoints `GET /reports` and `GET /reports/{id}.pdf`
+- New error codes `jarvis_off`, `jarvis_not_signed_in`, `jarvis_busy`, `jarvis_limit`, `jarvis_failed` and
+  `report_not_found`. `not_available_yet` is no longer used, because everything is available
+
 ## 0.6.0: stage 6, archives and my own photos
 
 - `/archive/images`, with previews, from Hubble, Webb and the European Southern Observatory
